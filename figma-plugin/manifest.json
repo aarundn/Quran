@@ -1,0 +1,13 @@
+{
+  "name": "Quran App Screens",
+  "id": "quran-app-screens-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "Build screens", "command": "build" },
+    { "name": "Rebuild screens (replaces the generated ones)", "command": "rebuild" }
+  ]
+}

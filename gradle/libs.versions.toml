@@ -29,6 +29,7 @@ pagingRuntime = "3.3.6"
 roomCommon = "2.6.0"
 roomCompiler = "2.6.1"
 roomKtx = "2.6.0"
+annotation = "1.11.0"
 
 
 [libraries]
@@ -68,6 +69,7 @@ androidx-paging-common-android = { group = "androidx.paging", name = "paging-com
 androidx-paging-compose-android = { group = "androidx.paging", name = "paging-compose-android", version.ref = "pagingComposeAndroid" }
 androidx-room-common = { group = "androidx.room", name = "room-common", version.ref = "roomCommon" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomKtx" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 [plugins]
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 android-application = { id = "com.android.application", version.ref = "agp" }

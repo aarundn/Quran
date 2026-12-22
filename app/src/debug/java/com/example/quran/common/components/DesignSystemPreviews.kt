@@ -1,0 +1,202 @@
+package com.example.quran.common.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.example.quran.common.components.mushaf.AutoScrollBar
+import com.example.quran.common.components.mushaf.AutoScrollSpeed
+import com.example.quran.common.components.mushaf.MushafLine
+import com.example.quran.common.components.mushaf.MushafPage
+import com.example.quran.common.components.mushaf.MushafPageContent
+import com.example.quran.common.components.mushaf.MushafToolbar
+import com.example.quran.common.components.mushaf.SpeedSheet
+import com.example.quran.common.components.quran.AyahCard
+import com.example.quran.common.components.quran.BookmarkCard
+import com.example.quran.common.components.quran.LastReadCard
+import com.example.quran.common.components.quran.MiniPlayer
+import com.example.quran.common.components.quran.MushafEntryCard
+import com.example.quran.common.components.quran.PlayerArtwork
+import com.example.quran.common.components.quran.PlayerControls
+import com.example.quran.common.components.quran.QuranMenuItem
+import com.example.quran.common.components.quran.ReciterChip
+import com.example.quran.common.components.quran.ReciterRow
+import com.example.quran.common.components.quran.RiwayaCard
+import com.example.quran.common.components.quran.SurahBanner
+import com.example.quran.common.components.quran.SurahRow
+import com.example.quran.common.components.quran.TextSizeSheet
+import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.core.ui.theme.QuranTheme
+
+// Previews of the design system. They live in the debug source set, so they never ship.
+// Open this file in Android Studio and choose Split or Design to see them.
+
+private const val AYAH_1 = "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"
+private const val AYAH_2 = "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ"
+private const val AYAH_SHARH = "إِنَّ مَعَ الْعُسْرِ يُسْرًا"
+
+@Preview(name = "Basics", widthDp = 390, locale = "ar")
+@Composable
+fun BasicsPreview() = Sample {
+    var tab by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    QuranTopBar("القرآن الكريم", {}, navigationIcon = QuranIcons.Menu) { TopBarAction(QuranIcons.Search, "بحث") {} }
+    QuranTopBar("سورة الملك", {}) {
+        TopBarAction(QuranIcons.TextSize, "حجم الخط") {}
+        TopBarAction(QuranIcons.Search, "بحث") {}
+    }
+    QuranTabs(listOf("السور", "الأجزاء", "الصفحات"), tab, { tab = it })
+    Padded {
+        QuranSearchField(query, { query = it }, "ابحث باسم السورة")
+        QuranSearchField("الملك", {}, "ابحث باسم السورة")
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
+            QuranButton("حفظ", {})
+            QuranButton("إلغاء", {}, type = QuranButtonType.Secondary)
+            QuranButton("المزيد", {}, type = QuranButtonType.Tertiary)
+            QuranButton("مسح", {}, type = QuranButtonType.Text)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
+            QuranButton("تشغيل السورة", {}, size = QuranButtonSize.Medium, leadingIcon = QuranIcons.Play)
+            QuranButton("حفظ", {}, size = QuranButtonSize.Medium, enabled = false)
+        }
+        QuranProgressBar({ 0.4f })
+        SectionHeader("السور", note = "١١٤ سورة")
+        SurahRowSkeleton()
+        EmptyState(QuranIcons.Offline, "لا يوجد اتصال بالإنترنت", "تحقق من اتصالك بالشبكة ثم حاول مرة أخرى", "إعادة المحاولة", {})
+    }
+}
+
+@Preview(name = "Surah", widthDp = 390, locale = "ar")
+@Composable
+fun SurahPreview() = Sample {
+    Padded {
+        LastReadCard("سورة الملك", "الآية ٣", {})
+        MushafEntryCard("المصحف الكامل", "٦٠٤ صفحات • ٣٠ جزءًا", {})
+        Column {
+            SurahRow(1, "سورة الفاتحة", "مكية • ٧ آيات", {})
+            SurahRow(114, "سورة الناس", "مكية • ٦ آيات", {})
+        }
+        SurahBanner("سورة الملك", "مكية • ٣٠ آية", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", {})
+        AyahCard(1, AYAH_1, {}, {}, {})
+        AyahCard(2, AYAH_2, {}, {}, {}, playing = true, bookmarked = true, textSize = AyahTextSize.ExtraSmall)
+        BookmarkCard("سورة الشرح • الآية ٦", AYAH_SHARH, {}, {})
+    }
+}
+
+@Preview(name = "Reciters and player", widthDp = 390, locale = "ar")
+@Composable
+fun PlayerPreview() = Sample {
+    var warsh by remember { mutableStateOf(false) }
+    Padded {
+        ReciterRow("مشاري راشد العفاسي", "حفص عن عاصم", true, {}, {})
+        ReciterRow("محمود خليل الحصري", "حفص عن عاصم", false, {}, {})
+        RiwayaCard("حفص عن عاصم", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "٦ قرّاء", !warsh, { warsh = false })
+        RiwayaCard("ورش عن نافع", "مَلِكِ يَوْمِ اِ۬لدِّينِۖ", "٣ قرّاء", warsh, { warsh = true })
+        QuranMenuItem(QuranIcons.Mushaf, "المصحف", {}, value = "٦٠٤ صفحات")
+        QuranMenuItem(QuranIcons.Home, "الرئيسية", {})
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PlayerArtwork()
+            ReciterChip("مشاري راشد العفاسي", {})
+            PlayerControls(true, {}, {}, {}, {}, {})
+        }
+    }
+    MiniPlayer("سورة الملك • الآية ٢", "مشاري راشد العفاسي", true, { 0.4f }, {}, {}, {}, {})
+}
+
+@Preview(name = "Mushaf", widthDp = 390, locale = "ar")
+@Composable
+fun MushafPreview() = Sample {
+    var speed by remember { mutableStateOf(AutoScrollSpeed.X1) }
+    var playing by remember { mutableStateOf(true) }
+    MushafPage(samplePage)
+    MushafToolbar({}, {}, {}, {}, {})
+    AutoScrollBar(playing, speed, { playing = !playing }, { speed = it }, {}, {}, Modifier.padding(QuranSpacing.lg))
+    AutoScrollBar(false, AutoScrollSpeed.X0_5, {}, {}, {}, {}, Modifier.padding(horizontal = QuranSpacing.lg))
+}
+
+@Preview(name = "Sheets", widthDp = 390, locale = "ar")
+@Composable
+fun SheetsPreview() = Sample {
+    var size by remember { mutableStateOf(AyahTextSize.Medium) }
+    var speed by remember { mutableStateOf(AutoScrollSpeed.X1_5) }
+    TextSizeSheet(size, AYAH_SHARH, { size = it }, {}, { size = AyahTextSize.Medium })
+    SpeedSheet(speed, { speed = it }, {})
+}
+
+@Preview(name = "Basics, dark", widthDp = 390, locale = "ar")
+@Composable
+private fun BasicsDark() = Dark { BasicsPreview() }
+
+@Preview(name = "Surah, dark", widthDp = 390, locale = "ar")
+@Composable
+private fun SurahDark() = Dark { SurahPreview() }
+
+@Preview(name = "Reciters and player, dark", widthDp = 390, locale = "ar")
+@Composable
+private fun PlayerDark() = Dark { PlayerPreview() }
+
+@Preview(name = "Mushaf, dark", widthDp = 390, locale = "ar")
+@Composable
+private fun MushafDark() = Dark { MushafPreview() }
+
+private val samplePage = MushafPageContent(
+    number = 562,
+    surahName = "سورة الملك",
+    juzName = "الجزء التاسع والعشرون",
+    lines = listOf(MushafLine.Title("سُورَةُ المُلۡكِ"), MushafLine.Bismillah("بِسْـــــــــــــمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")) + listOf(
+        "تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ ۝١ ٱلَّذِى خَلَقَ",
+        "ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًۭاۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ ۝٢",
+        "ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍۢ طِبَاقًۭاۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن",
+        "تَفَـٰوُتٍۢۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍۢ ۝٣ ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ",
+        "يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًۭا وَهُوَ حَسِيرٌۭ ۝٤ وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ",
+        "ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًۭا لِّلشَّيَـٰطِينِۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ",
+        "ٱلسَّعِيرِ ۝٥ وَلِلَّذِينَ كَفَرُوا۟ بِرَبِّهِمْ عَذَابُ جَهَنَّمَۖ وَبِئْسَ ٱلْمَصِيرُ",
+        "۝٦ إِذَآ أُلْقُوا۟ فِيهَا سَمِعُوا۟ لَهَا شَهِيقًۭا وَهِىَ تَفُورُ ۝٧ تَكَادُ تَمَيَّزُ",
+        "مِنَ ٱلْغَيْظِۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌۭ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌۭ ۝٨",
+        "قَالُوا۟ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌۭ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ",
+        "إِلَّا فِى ضَلَـٰلٍۢ كَبِيرٍۢ ۝٩ وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ",
+        "ٱلسَّعِيرِ ۝١٠ فَٱعْتَرَفُوا۟ بِذَنۢبِهِمْ فَسُحْقًۭا لِّأَصْحَـٰبِ ٱلسَّعِيرِ ۝١١",
+        "إِنَّ ٱلَّذِينَ يَخْشَوْنَ رَبَّهُم بِٱلْغَيْبِ لَهُم مَّغْفِرَةٌۭ وَأَجْرٌۭ كَبِيرٌۭ ۝١٢",
+    ).map { MushafLine.Words(it.split(" ")) },
+)
+
+val LocalPreviewDark = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+@Composable
+fun Dark(content: @Composable () -> Unit) = CompositionLocalProvider(LocalPreviewDark provides true, content = content)
+
+@Composable
+private fun Sample(content: @Composable ColumnScope.() -> Unit) {
+    QuranTheme(darkTheme = LocalPreviewDark.current) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Column(Modifier.fillMaxWidth().background(QuranTheme.colors.background), content = content)
+        }
+    }
+}
+
+@Composable
+private fun Padded(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg), content = content)
+}
