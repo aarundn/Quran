@@ -1,11 +1,13 @@
 package com.example.quran.features.surah.presentation.home
 
-import com.example.quran.domain.model.Surah
-import com.example.quran.domain.model.SurahEntity
-
 
 data class HomeState(
-    val surahs: List<Surah> = emptyList(),
-    val isLoading: Boolean = false,
-    val isLoadingMore : Boolean = false
+    /** Null until something has been read; the last read card is hidden then. */
+    val lastRead: LastRead? = null
+)
+
+data class LastRead(
+    val surahNumber: Int,
+    val surahName: String,
+    val ayahNumber: Int
 )

@@ -12,6 +12,8 @@ import androidx.navigation.compose.NavHost
 import com.example.quran.core.QuranAppState
 import com.example.quran.features.surah.presentation.details.detailsRoute
 import com.example.quran.features.surah.presentation.home.homeRoute
+import com.example.quran.features.welcome.presentation.getstarted.getStartedRoute
+
 @Composable
 fun MainNavHost(
     appState: QuranAppState,
@@ -23,7 +25,7 @@ fun MainNavHost(
         startDestination = appState.mainStartDestination,
         enterTransition = {
             slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Left,
+                AnimatedContentTransitionScope.SlideDirection.Start,
                 animationSpec = tween(400)
             ) + fadeIn(animationSpec = tween(400))
         },
@@ -41,13 +43,14 @@ fun MainNavHost(
         },
         popExitTransition = {
             slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.Right,
+                AnimatedContentTransitionScope.SlideDirection.End,
                 animationSpec = tween(500)
             ) + fadeOut(tween(500))
         },
         modifier = modifier,
     )
     {
+        getStartedRoute(appState = appState)
         homeRoute(appState = appState)
         detailsRoute(appState = appState)
     }

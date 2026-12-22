@@ -20,6 +20,7 @@ import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 
 /** Bottom sheet with the design's handle, corners and spacing. Swipe or tap outside to close it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuranBottomSheet(
     onDismiss: () -> Unit,

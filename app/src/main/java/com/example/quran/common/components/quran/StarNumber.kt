@@ -6,8 +6,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranTheme
@@ -17,9 +19,14 @@ import com.example.quran.core.ui.theme.QuranTheme
 fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         QuranIcon(QuranIcons.StarFrame, tint = QuranTheme.colors.primary, size = size)
-        Text(number.toArabicDigits(), style = QuranTheme.typography.xSmall, color = QuranTheme.colors.heading)
+        Text(localizedDigits(number), style = QuranTheme.typography.xSmall, color = QuranTheme.colors.heading)
     }
 }
+
+/** ٥٦٢ when the app is in Arabic, 562 otherwise. */
+@Composable
+fun localizedDigits(number: Int): String =
+    if (stringResource(R.string.language_code) == "ar") number.toArabicDigits() else number.toString()
 
 /** 562 becomes ٥٦٢. */
 fun Int.toArabicDigits(): String = toString().map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")

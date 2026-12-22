@@ -1,20 +1,27 @@
 package com.example.quran.features.surah.presentation.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,123 +29,195 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.quran.R
-import com.example.quran.common.components.LoadingIndicator
-import com.example.quran.common.components.TopAppBar
-import com.example.quran.core.QuranAppState
+import com.example.quran.common.components.EmptyState
+import com.example.quran.common.components.QuranButton
+import com.example.quran.common.components.QuranButtonSize
+import com.example.quran.common.components.QuranButtonType
+import com.example.quran.common.components.QuranTopBar
+import com.example.quran.common.components.SectionHeader
+import com.example.quran.common.components.SkeletonBlock
+import com.example.quran.common.components.SurahRowSkeleton
+import com.example.quran.common.components.TopBarAction
+import com.example.quran.common.components.quran.LastReadCard
+import com.example.quran.common.components.quran.MushafEntryCard
+import com.example.quran.common.components.quran.SurahRow
+import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.core.ui.theme.QuranShapes
+import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.Surah
-import com.example.quran.domain.model.SurahEntity
-import com.example.quran.features.surah.presentation.components.Banner
-import com.example.quran.features.surah.presentation.components.SurahItem
+import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.features.surah.presentation.components.surahDetails
+import com.example.quran.features.surah.presentation.components.surahTitle
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+private const val SURAH_COUNT = 114
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
-    appState: QuranAppState,
     goToDetails: (Int) -> Unit
 ) {
-
-    val state = viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val surahs = viewModel.pagedSurahs.collectAsLazyPagingItems()
-    Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        topBar = {
-            TopAppBar(
-                title = stringResource(R.string.quran_app),
-                rightIcon = ImageVector.vectorResource(id = R.drawable.menu),
-                leftIcon = ImageVector.vectorResource(id = R.drawable.search),
-                onClick = {
-                    // TODO: Opening the drawer
-                }
-            )
-        }
-    ) { innerPadding ->
-
-                HomeContent(
-                    innerPadding,
-                    surahs = surahs,
-                    appState = appState,
-                    isLoadingMore = state.value.isLoadingMore,
-                    onLoadMore = {  },
-                    goToDetails = goToDetails
-                )
-
-        }
-    }
-
-
+    HomeContent(state = state, surahs = surahs, goToDetails = goToDetails, modifier = modifier)
+}
 
 @Composable
-private fun HomeContent(
-    innerPadding: PaddingValues,
+fun HomeContent(
+    state: HomeState,
     surahs: LazyPagingItems<Surah>,
-    isLoadingMore: Boolean = false,
-    appState: QuranAppState,
-    onLoadMore: (Int) -> Unit = {},
-    goToDetails: (Int) -> Unit
+    goToDetails: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val comingSoonText = stringResource(R.string.coming_soon)
+    // TODO: open the menu, search and Mushaf once those screens are built
+    val comingSoon: () -> Unit = {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(comingSoonText)
+        }
+    }
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = QuranTheme.colors.background,
+        topBar = {
+            QuranTopBar(
+                title = stringResource(R.string.holy_quran),
+                onNavigationClick = comingSoon,
+                navigationIcon = QuranIcons.Menu,
+                navigationDescription = stringResource(R.string.action_menu),
+            ) {
+                TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), comingSoon)
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { innerPadding ->
+        val refresh = surahs.loadState.refresh
+        when {
+            surahs.itemCount > 0 -> SurahList(state, surahs, innerPadding, goToDetails, onOpenMushaf = comingSoon)
+            refresh is LoadState.Error -> LoadError(refresh.error is IOException, surahs::retry, innerPadding)
+            else -> HomeSkeleton(innerPadding)
+        }
+    }
+}
 
-//    val listState = rememberLazyListState()
-//
-//    val shouldLoadMore by remember {
-//        derivedStateOf {
-//            val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-//            lastVisibleIndex >= surahs.size - 1 && surahs.isNotEmpty()
-//        }
-//    }
-//    if (shouldLoadMore && surahs.size < 114) {
-//        onLoadMore(surahs.size)
-//    }
+@Composable
+private fun SurahList(
+    state: HomeState,
+    surahs: LazyPagingItems<Surah>,
+    innerPadding: PaddingValues,
+    goToDetails: (Int) -> Unit,
+    onOpenMushaf: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier
-            .padding(innerPadding)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .fillMaxSize()
+            .padding(innerPadding),
+        contentPadding = PaddingValues(QuranSpacing.lg),
     ) {
         item {
-            Text(
-                text = stringResource(R.string.asslamualaikum),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
-        item {
-            Banner(modifier = Modifier)
+            Column(
+                modifier = Modifier.padding(bottom = QuranSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
+            ) {
+                Greeting(hasLastRead = state.lastRead != null)
+                state.lastRead?.let { lastRead ->
+                    LastReadCard(
+                        surahName = lastRead.surahName,
+                        ayah = stringResource(R.string.ayah_number, localizedDigits(lastRead.ayahNumber)),
+                        onContinue = { goToDetails(lastRead.surahNumber) },
+                    )
+                }
+                MushafEntryCard(
+                    title = stringResource(R.string.full_mushaf),
+                    details = stringResource(R.string.full_mushaf_details),
+                    onClick = onOpenMushaf,
+                )
+                SectionHeader(
+                    title = stringResource(R.string.surahs),
+                    note = stringResource(R.string.surah_count, localizedDigits(SURAH_COUNT)),
+                )
+            }
         }
         items(surahs.itemCount) { index ->
-            val currentSurahs = surahs[index]
-            SurahItem(
-                number = currentSurahs?.number ?: 0,
-                arabicName = currentSurahs?.name ?: "",
-                englishName = currentSurahs?.englishName ?: "",
-                surahType = currentSurahs?.revelationType ?: "",
-                versesCount = currentSurahs?.numberOfAyahs ?: 0,
-                onClick = {
-                    goToDetails(currentSurahs?.number ?: 0)
-                }
+            val surah = surahs[index] ?: return@items
+            SurahRow(
+                number = surah.number ?: 0,
+                name = surahTitle(surah),
+                details = surahDetails(surah),
+                onClick = { surah.number?.let(goToDetails) },
             )
-
         }
         when (surahs.loadState.append) {
-            is LoadState.Error -> {
-                item {
-                    Text(text = "Error loading more Surahs")
+            is LoadState.Loading -> item { SurahRowSkeleton() }
+            is LoadState.Error -> item {
+                Box(Modifier.fillMaxWidth().padding(QuranSpacing.lg), contentAlignment = Alignment.Center) {
+                    QuranButton(
+                        text = stringResource(R.string.action_retry),
+                        onClick = surahs::retry,
+                        type = QuranButtonType.Secondary,
+                        size = QuranButtonSize.Medium,
+                    )
                 }
             }
-
-            is LoadState.Loading -> {
-                item {
-                    LoadingIndicator()
-                }
-            }
-
             else -> {}
         }
     }
 }
 
+@Composable
+private fun Greeting(hasLastRead: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
+        Text(
+            text = stringResource(R.string.asslamualaikum),
+            style = QuranTheme.typography.h5,
+            color = QuranTheme.colors.heading,
+        )
+        Text(
+            text = stringResource(if (hasLastRead) R.string.continue_where_you_stopped else R.string.choose_surah),
+            style = QuranTheme.typography.small,
+            color = QuranTheme.colors.muted,
+        )
+    }
+}
 
+@Composable
+private fun LoadError(offline: Boolean, onRetry: () -> Unit, innerPadding: PaddingValues) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        EmptyState(
+            icon = if (offline) QuranIcons.Offline else QuranIcons.Info,
+            title = stringResource(if (offline) R.string.offline_title else R.string.load_error_title),
+            message = stringResource(if (offline) R.string.offline_message else R.string.load_error_message),
+            actionText = stringResource(R.string.action_retry),
+            onAction = onRetry,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        )
+    }
+}
 
-
+@Composable
+private fun HomeSkeleton(innerPadding: PaddingValues) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .verticalScroll(rememberScrollState(), enabled = false)
+            .padding(QuranSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
+    ) {
+        SkeletonBlock(180.dp, 32.dp)
+        SkeletonBlock(0.dp, 172.dp, Modifier.fillMaxWidth().height(172.dp), QuranShapes.lg)
+        SkeletonBlock(80.dp, 24.dp)
+        Column { repeat(6) { SurahRowSkeleton() } }
+    }
+}
