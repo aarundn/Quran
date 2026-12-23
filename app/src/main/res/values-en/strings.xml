@@ -75,4 +75,25 @@
     <string name="other_error_message">Try again in a moment</string>
     <string name="action_retry">Try again</string>
     <string name="coming_soon">Coming soon</string>
+
+    <!-- Menu and settings -->
+    <string name="menu_home">Home</string>
+    <string name="menu_mushaf">Mushaf</string>
+    <string name="menu_bookmarks">Bookmarks</string>
+    <string name="menu_reciter">Reciter</string>
+    <string name="menu_riwaya">Riwaya</string>
+    <string name="menu_about">About</string>
+    <string name="language_and_numbers">Language and numbers</string>
+    <string name="app_language">App language</string>
+    <string name="number_style">Number style</string>
+    <string name="arabic_digits">Arabic numbers</string>
+    <string name="latin_digits">Latin numbers</string>
+    <string name="number_style_note">The numbers change on every screen of the app. The Mushaf pages stay as they were printed.</string>
+    <string name="preview">Preview</string>
+    <string name="theme">Theme</string>
+    <string name="choose_theme">Choose the look of the app</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Automatic</string>
+    <string name="theme_note">Automatic follows the settings of your phone.</string>
 </resources>

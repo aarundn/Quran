@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.core.settings.AppTheme
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.BlueCard
 import com.example.quran.core.ui.theme.DarkColors
@@ -67,14 +68,15 @@ fun NumberStyleCard(sample: String, label: String, selected: Boolean, onSelect: 
     }
 }
 
-enum class ThemeChoice(internal val screens: List<ColorScheme>) {
-    Light(listOf(LightColors)),
-    Dark(listOf(DarkColors)),
-    System(listOf(LightColors, DarkColors)),
-}
+private val AppTheme.screens: List<ColorScheme>
+    get() = when (this) {
+        AppTheme.Light -> listOf(LightColors)
+        AppTheme.Dark -> listOf(DarkColors)
+        AppTheme.System -> listOf(LightColors, DarkColors)
+    }
 
 @Composable
-fun ThemeCard(choice: ThemeChoice, label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+fun ThemeCard(theme: AppTheme, label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
     Column(
@@ -93,7 +95,7 @@ fun ThemeCard(choice: ThemeChoice, label: String, selected: Boolean, onSelect: (
                 .padding(if (selected) 2.dp else 1.dp)
                 .clip(shape)
         ) {
-            choice.screens.forEach { MiniScreen(it, Modifier.weight(1f)) }
+            theme.screens.forEach { MiniScreen(it, Modifier.weight(1f)) }
         }
         Text(
             label,

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
+import com.example.quran.common.components.QuranBottomSheet
 import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.SheetContent
@@ -118,5 +119,18 @@ fun TextSizeSheet(
             QuranButton(stringResource(R.string.action_done), onDone, Modifier.weight(1f))
             QuranButton(stringResource(R.string.action_reset), onReset, Modifier.weight(1f), type = QuranButtonType.Secondary)
         }
+    }
+}
+
+@Composable
+fun TextSizeBottomSheet(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit, onDismiss: () -> Unit) {
+    QuranBottomSheet(onDismiss) {
+        TextSizeSheet(
+            size = size,
+            sample = stringResource(R.string.basmala),
+            onSizeChange = onSizeChange,
+            onDone = onDismiss,
+            onReset = { onSizeChange(AyahTextSize.Medium) },
+        )
     }
 }

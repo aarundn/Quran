@@ -9,7 +9,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
+import com.example.quran.core.MainViewModel
 import com.example.quran.core.QuranAppState
+import com.example.quran.features.settings.presentation.settingsRoutes
 import com.example.quran.features.surah.presentation.details.detailsRoute
 import com.example.quran.features.surah.presentation.home.homeRoute
 import com.example.quran.features.welcome.presentation.getstarted.getStartedRoute
@@ -17,6 +19,7 @@ import com.example.quran.features.welcome.presentation.getstarted.getStartedRout
 @Composable
 fun MainNavHost(
     appState: QuranAppState,
+    mainViewModel: MainViewModel,
     modifier: Modifier = Modifier,
 ) {
 
@@ -51,8 +54,9 @@ fun MainNavHost(
     )
     {
         getStartedRoute(appState = appState)
-        homeRoute(appState = appState)
-        detailsRoute(appState = appState)
+        homeRoute(appState, mainViewModel)
+        detailsRoute(appState, mainViewModel)
+        settingsRoutes(appState, mainViewModel)
     }
 
 }

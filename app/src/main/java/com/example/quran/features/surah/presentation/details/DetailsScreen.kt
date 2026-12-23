@@ -32,14 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
-import com.example.quran.common.components.QuranBottomSheet
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SkeletonBlock
 import com.example.quran.common.components.TopBarAction
 import com.example.quran.common.components.quran.AyahCard
 import com.example.quran.common.components.quran.Basmala
 import com.example.quran.common.components.quran.SurahBanner
-import com.example.quran.common.components.quran.TextSizeSheet
+import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
@@ -56,15 +55,22 @@ private const val READING_DELAY_MS = 1_000L
 private val surahsWithoutBasmala = setOf(1, 9)
 
 @Composable
-fun DetailsScreen(onBack: () -> Unit, viewModel: DetailsViewModel = hiltViewModel()) {
+fun DetailsScreen(
+    textSize: AyahTextSize,
+    onTextSizeChange: (AyahTextSize) -> Unit,
+    onBack: () -> Unit,
+    viewModel: DetailsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DetailsContent(state, viewModel.startAyah, onBack = onBack, onRead = viewModel::saveLastRead)
+    DetailsContent(state, viewModel.startAyah, textSize, onTextSizeChange, onBack, onRead = viewModel::saveLastRead)
 }
 
 @Composable
 fun DetailsContent(
     state: DetailsState,
     startAyah: Int,
+    textSize: AyahTextSize,
+    onTextSizeChange: (AyahTextSize) -> Unit,
     onBack: () -> Unit,
     onRead: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -79,8 +85,6 @@ fun DetailsContent(
             snackbar.showSnackbar(comingSoonText)
         }
     }
-    // TODO: keep the size in the settings, shared with the Mushaf
-    var textSize by rememberSaveable { mutableStateOf(AyahTextSize.Medium) }
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     val surah = state.surah
 
@@ -103,17 +107,7 @@ fun DetailsContent(
             AyahList(surah, state.ayahs, startAyah, textSize, onRead, comingSoon, innerPadding)
         }
     }
-    if (showTextSize && state.ayahs.isNotEmpty()) {
-        QuranBottomSheet(onDismiss = { showTextSize = false }) {
-            TextSizeSheet(
-                size = textSize,
-                sample = stringResource(R.string.basmala),
-                onSizeChange = { textSize = it },
-                onDone = { showTextSize = false },
-                onReset = { textSize = AyahTextSize.Medium },
-            )
-        }
-    }
+    if (showTextSize) TextSizeBottomSheet(textSize, onTextSizeChange, onDismiss = { showTextSize = false })
 }
 
 @Composable

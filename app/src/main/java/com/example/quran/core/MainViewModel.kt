@@ -1,0 +1,32 @@
+package com.example.quran.core
+
+import androidx.lifecycle.ViewModel
+import com.example.quran.core.settings.AppLanguage
+import com.example.quran.core.settings.AppSettings
+import com.example.quran.core.settings.AppTheme
+import com.example.quran.core.settings.NumberStyle
+import com.example.quran.core.settings.SettingsPreferences
+import com.example.quran.core.ui.theme.AyahTextSize
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val preferences: SettingsPreferences,
+) : ViewModel() {
+
+    val settings = preferences.settings
+
+    fun setTheme(theme: AppTheme) = update { copy(theme = theme) }
+
+    fun setLanguage(language: AppLanguage) = update {
+        val numbers = if (language == AppLanguage.Arabic) NumberStyle.Arabic else NumberStyle.Latin
+        if (language == this.language) this else copy(language = language, numbers = numbers)
+    }
+
+    fun setNumbers(numbers: NumberStyle) = update { copy(numbers = numbers) }
+
+    fun setTextSize(textSize: AyahTextSize) = update { copy(textSize = textSize) }
+
+    private fun update(change: AppSettings.() -> AppSettings) = preferences.save(settings.value.change())
+}

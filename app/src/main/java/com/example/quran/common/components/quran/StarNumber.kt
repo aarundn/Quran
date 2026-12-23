@@ -7,12 +7,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.core.settings.NumberStyle
 import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.core.ui.theme.LocalNumberStyle
 
 @Composable
 fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
@@ -26,9 +26,13 @@ fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
 fun localizedDigits(number: Int): String = localizedDigits(number.toString())
 
 @Composable
-fun localizedDigits(text: String): String =
-    if (stringResource(R.string.language_code) == "ar") text.toArabicDigits() else text
+fun localizedDigits(text: String): String = when (LocalNumberStyle.current) {
+    NumberStyle.Arabic -> text.toArabicDigits()
+    NumberStyle.Latin -> text.toLatinDigits()
+}
 
 fun Int.toArabicDigits(): String = toString().toArabicDigits()
 
 fun String.toArabicDigits(): String = map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+
+fun String.toLatinDigits(): String = map { if (it in '٠'..'٩') '0' + (it - '٠') else it }.joinToString("")

@@ -81,4 +81,25 @@
     <string name="other_error_message">حاول مرة أخرى بعد قليل</string>
     <string name="action_retry">إعادة المحاولة</string>
     <string name="coming_soon">قريبًا</string>
+
+    <!-- Menu and settings -->
+    <string name="menu_home">الرئيسية</string>
+    <string name="menu_mushaf">المصحف</string>
+    <string name="menu_bookmarks">العلامات المرجعية</string>
+    <string name="menu_reciter">القارئ</string>
+    <string name="menu_riwaya">الرواية</string>
+    <string name="menu_about">عن التطبيق</string>
+    <string name="language_and_numbers">اللغة والأرقام</string>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="number_style">شكل الأرقام</string>
+    <string name="arabic_digits">أرقام عربية</string>
+    <string name="latin_digits">أرقام لاتينية</string>
+    <string name="number_style_note">تتغيّر الأرقام في كل شاشات التطبيق، أما صفحات المصحف فتبقى كما طُبعت.</string>
+    <string name="preview">معاينة</string>
+    <string name="theme">المظهر</string>
+    <string name="choose_theme">اختر مظهر التطبيق</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_system">تلقائي</string>
+    <string name="theme_note">يتبع المظهر التلقائي إعدادات جهازك.</string>
 </resources>

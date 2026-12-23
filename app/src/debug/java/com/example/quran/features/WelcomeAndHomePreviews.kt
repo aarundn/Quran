@@ -1,12 +1,19 @@
 package com.example.quran.features
 
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.quran.core.settings.AppSettings
+import com.example.quran.core.settings.AppTheme
+import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.SurahInfo
+import com.example.quran.features.settings.presentation.LanguageScreen
+import com.example.quran.features.settings.presentation.ThemeScreen
 import com.example.quran.features.surah.presentation.details.DetailsContent
 import com.example.quran.features.surah.presentation.details.DetailsState
 import com.example.quran.features.surah.presentation.home.HomeContent
@@ -48,7 +55,24 @@ fun HomeServerErrorPreview() = Home(HomeState(error = DataError.Server))
 fun HomeErrorPreview() = Home(HomeState(error = DataError.Other))
 
 @Composable
-private fun Home(state: HomeState) = QuranTheme { HomeContent(state = state, onRetry = {}, goToDetails = { _, _ -> }) }
+private fun Home(state: HomeState, drawer: DrawerValue = DrawerValue.Closed) = QuranTheme {
+    HomeContent(state, AppSettings(), {}, {}, { _, _ -> }, {}, {}, rememberDrawerState(drawer))
+}
+
+@Preview(name = "Menu", locale = "ar", widthDp = 390, heightDp = 844)
+@Preview(name = "Menu, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
+@Composable
+fun MenuPreview() = Home(HomeState(sampleSurahs), DrawerValue.Open)
+
+@Preview(name = "Language", locale = "ar", widthDp = 390, heightDp = 844)
+@Preview(name = "Language, English", locale = "en", widthDp = 390, heightDp = 844)
+@Composable
+fun LanguagePreview() = QuranTheme { LanguageScreen(AppSettings(), {}, {}, {}) }
+
+@Preview(name = "Theme", locale = "ar", widthDp = 390, heightDp = 844)
+@Preview(name = "Theme, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
+@Composable
+fun ThemePreview() = QuranTheme { ThemeScreen(AppTheme.System, {}, {}) }
 
 @Preview(name = "Surah", locale = "ar", widthDp = 390, heightDp = 844)
 @Preview(name = "Surah, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
@@ -67,7 +91,7 @@ fun SurahPreview() = Surah(
 fun SurahLoadingPreview() = Surah(DetailsState())
 
 @Composable
-private fun Surah(state: DetailsState) = QuranTheme { DetailsContent(state, startAyah = 1, onBack = {}, onRead = {}) }
+private fun Surah(state: DetailsState) = QuranTheme { DetailsContent(state, startAyah = 1, AyahTextSize.Medium, {}, onBack = {}, onRead = {}) }
 
 private val sampleSurahs = listOf(
     SurahInfo(1, "الفَاتِحة", "Al-Fātiḥah", 7, medinan = false),

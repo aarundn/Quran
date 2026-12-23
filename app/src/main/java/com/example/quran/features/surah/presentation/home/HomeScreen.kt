@@ -1,5 +1,6 @@
 package com.example.quran.features.surah.presentation.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,15 +12,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,7 +43,10 @@ import com.example.quran.common.components.TopBarAction
 import com.example.quran.common.components.quran.LastReadCard
 import com.example.quran.common.components.quran.MushafEntryCard
 import com.example.quran.common.components.quran.SurahRow
+import com.example.quran.common.components.quran.TextSizeBottomSheet
+import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.features.surah.presentation.components.surahDetails
@@ -44,52 +55,78 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier,
+    settings: AppSettings,
+    onTextSizeChange: (AyahTextSize) -> Unit,
+    goToDetails: (surah: Int, ayah: Int) -> Unit,
+    goToLanguage: () -> Unit,
+    goToTheme: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
-    goToDetails: (surah: Int, ayah: Int) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state = state, onRetry = viewModel::load, goToDetails = goToDetails, modifier = modifier)
+    HomeContent(state, settings, viewModel::load, onTextSizeChange, goToDetails, goToLanguage, goToTheme)
 }
 
 @Composable
 fun HomeContent(
     state: HomeState,
+    settings: AppSettings,
     onRetry: () -> Unit,
+    onTextSizeChange: (AyahTextSize) -> Unit,
     goToDetails: (surah: Int, ayah: Int) -> Unit,
-    modifier: Modifier = Modifier,
+    goToLanguage: () -> Unit,
+    goToTheme: () -> Unit,
+    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: open the menu, search and Mushaf once those screens are built
+    var showTextSize by rememberSaveable { mutableStateOf(false) }
+    // TODO: open search, Mushaf, bookmarks, reciters, riwaya and about once those screens are built
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(comingSoonText)
         }
     }
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            QuranTopBar(
-                title = stringResource(R.string.holy_quran),
-                onNavigationClick = comingSoon,
-                navigationIcon = QuranIcons.Menu,
-                navigationDescription = stringResource(R.string.action_menu),
-            ) {
-                TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), comingSoon)
+    BackHandler(drawerState.isOpen) { scope.launch { drawerState.close() } }
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            HomeDrawer(settings) { item ->
+                scope.launch { drawerState.close() }
+                when (item) {
+                    DrawerItem.Home -> Unit
+                    DrawerItem.Language -> goToLanguage()
+                    DrawerItem.TextSize -> showTextSize = true
+                    DrawerItem.Theme -> goToTheme()
+                    else -> comingSoon()
+                }
             }
         },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { innerPadding ->
-        when {
-            state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
-            state.error != null -> ErrorState(state.error, onRetry, Modifier.padding(innerPadding))
-            else -> HomeSkeleton(innerPadding)
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            topBar = {
+                QuranTopBar(
+                    title = stringResource(R.string.holy_quran),
+                    onNavigationClick = { scope.launch { drawerState.open() } },
+                    navigationIcon = QuranIcons.Menu,
+                    navigationDescription = stringResource(R.string.action_menu),
+                ) {
+                    TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), comingSoon)
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { innerPadding ->
+            when {
+                state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
+                state.error != null -> ErrorState(state.error, onRetry, Modifier.padding(innerPadding))
+                else -> HomeSkeleton(innerPadding)
+            }
         }
     }
+    if (showTextSize) TextSizeBottomSheet(settings.textSize, onTextSizeChange, onDismiss = { showTextSize = false })
 }
 
 @Composable
@@ -122,7 +159,7 @@ private fun SurahList(
                 }
                 MushafEntryCard(
                     title = stringResource(R.string.full_mushaf),
-                    details = stringResource(R.string.full_mushaf_details),
+                    details = localizedDigits(stringResource(R.string.full_mushaf_details)),
                     action = state.lastRead?.let { stringResource(R.string.continue_from_page, localizedDigits(it.page)) }
                         ?: stringResource(R.string.open_mushaf),
                     onClick = onOpenMushaf,

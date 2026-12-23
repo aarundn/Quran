@@ -18,7 +18,7 @@ import com.example.quran.R
 import com.example.quran.common.navigation.MainNavHost
 
 @Composable
-fun QuranAppContent(appState: QuranAppState) {
+fun QuranAppContent(appState: QuranAppState, mainViewModel: MainViewModel) {
     val isOffline by appState.isOffline.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val offlineMessage = stringResource(R.string.offline_title)
@@ -27,7 +27,7 @@ fun QuranAppContent(appState: QuranAppState) {
         if (isOffline) snackbar.showSnackbar(offlineMessage, duration = SnackbarDuration.Long)
     }
     Box(Modifier.fillMaxSize()) {
-        MainNavHost(appState = appState)
+        MainNavHost(appState, mainViewModel)
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 }

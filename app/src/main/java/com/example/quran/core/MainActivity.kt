@@ -2,18 +2,26 @@ package com.example.quran.core
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.common.navigation.Destination
 import com.example.quran.core.network.NetworkMonitor
+import com.example.quran.core.settings.AppLanguage
+import com.example.quran.core.settings.AppTheme
+import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.core.ui.theme.QuranTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import javax.inject.Inject
-
-private const val DEFAULT_LANGUAGE = "ar"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -21,12 +29,17 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var networkMonitor: NetworkMonitor
 
+    private val viewModel: MainViewModel by viewModels()
+    private lateinit var shownLanguage: AppLanguage
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
+        // Hilt injects later than this, so the language is read directly.
+        shownLanguage = SettingsPreferences(newBase).settings.value.language
         applyOverrideConfiguration(
             Configuration().apply {
                 fontScale = 0f // 0 keeps the text size chosen on the phone
-                setLocale(Locale(DEFAULT_LANGUAGE))
+                setLocale(Locale(shownLanguage.code))
             }
         )
     }
@@ -35,13 +48,25 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val startDestination = Destination.GetStarted
+            val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val darkTheme = when (settings.theme) {
+                AppTheme.Light -> false
+                AppTheme.Dark -> true
+                AppTheme.System -> isSystemInDarkTheme()
+            }
+            LaunchedEffect(settings.language) {
+                if (settings.language != shownLanguage) recreate()
+            }
+            LaunchedEffect(darkTheme) {
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(bars, bars)
+            }
             val state = rememberQuranAppState(
-                mainStartDestination = startDestination,
+                mainStartDestination = Destination.GetStarted,
                 networkMonitor = networkMonitor,
             )
-            QuranTheme {
-                QuranAppContent(appState = state)
+            QuranTheme(darkTheme = darkTheme, numbers = settings.numbers) {
+                QuranAppContent(appState = state, mainViewModel = viewModel)
             }
         }
     }

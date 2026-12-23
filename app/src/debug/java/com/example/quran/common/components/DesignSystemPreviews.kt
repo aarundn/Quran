@@ -45,7 +45,7 @@ import com.example.quran.common.components.quran.PlayerControls
 import com.example.quran.common.components.quran.PlayerCover
 import com.example.quran.common.components.quran.PlayerTimeline
 import com.example.quran.common.components.quran.ThemeCard
-import com.example.quran.common.components.quran.ThemeChoice
+import com.example.quran.core.settings.AppTheme
 import com.example.quran.common.components.quran.QuranMenuItem
 import com.example.quran.common.components.quran.ReciterRow
 import com.example.quran.common.components.quran.RiwayaCard
@@ -141,7 +141,7 @@ fun PlayerPreview() = Sample {
 @Composable
 fun SettingsPreview() = Sample {
     var latin by remember { mutableStateOf(false) }
-    var theme by remember { mutableStateOf(ThemeChoice.Light) }
+    var theme by remember { mutableStateOf(AppTheme.Light) }
     Padded {
         QuranLogo(96.dp)
         OptionRow("العربية", true, {})
@@ -151,9 +151,9 @@ fun SettingsPreview() = Sample {
             NumberStyleCard("123", "أرقام لاتينية", latin, { latin = true }, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md)) {
-            ThemeCard(ThemeChoice.Light, "فاتح", theme == ThemeChoice.Light, { theme = ThemeChoice.Light }, Modifier.weight(1f))
-            ThemeCard(ThemeChoice.Dark, "داكن", theme == ThemeChoice.Dark, { theme = ThemeChoice.Dark }, Modifier.weight(1f))
-            ThemeCard(ThemeChoice.System, "تلقائي", theme == ThemeChoice.System, { theme = ThemeChoice.System }, Modifier.weight(1f))
+            ThemeCard(AppTheme.Light, "فاتح", theme == AppTheme.Light, { theme = AppTheme.Light }, Modifier.weight(1f))
+            ThemeCard(AppTheme.Dark, "داكن", theme == AppTheme.Dark, { theme = AppTheme.Dark }, Modifier.weight(1f))
+            ThemeCard(AppTheme.System, "تلقائي", theme == AppTheme.System, { theme = AppTheme.System }, Modifier.weight(1f))
         }
         LinkGroup {
             LinkRow(QuranIcons.Mail, "تواصل معنا", {})

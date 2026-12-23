@@ -1,10 +1,13 @@
 package com.example.quran.features.surah.presentation.home
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.quran.common.navigation.Destination.GetStarted
 import com.example.quran.common.navigation.Destination.Home
+import com.example.quran.core.MainViewModel
 import com.example.quran.core.QuranAppState
 
 fun NavController.navigateToHomeScreen() {
@@ -13,8 +16,16 @@ fun NavController.navigateToHomeScreen() {
         launchSingleTop = true
     }
 }
-fun NavGraphBuilder.homeRoute( appState: QuranAppState) {
+
+fun NavGraphBuilder.homeRoute(appState: QuranAppState, mainViewModel: MainViewModel) {
     composable<Home> {
-        HomeScreen(goToDetails = appState::goToDetail)
+        val settings by mainViewModel.settings.collectAsStateWithLifecycle()
+        HomeScreen(
+            settings = settings,
+            onTextSizeChange = mainViewModel::setTextSize,
+            goToDetails = appState::goToDetail,
+            goToLanguage = appState::goToLanguage,
+            goToTheme = appState::goToTheme,
+        )
     }
 }

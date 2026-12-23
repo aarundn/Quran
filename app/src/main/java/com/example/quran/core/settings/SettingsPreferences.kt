@@ -1,0 +1,47 @@
+package com.example.quran.core.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private const val THEME = "theme"
+private const val LANGUAGE = "language"
+private const val NUMBERS = "numbers"
+private const val TEXT_SIZE = "text_size"
+
+@Singleton
+class SettingsPreferences @Inject constructor(@ApplicationContext context: Context) {
+
+    private val preferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val _settings = MutableStateFlow(read())
+    val settings = _settings.asStateFlow()
+
+    fun save(settings: AppSettings) {
+        _settings.value = settings
+        preferences.edit {
+            putString(THEME, settings.theme.name)
+            putString(LANGUAGE, settings.language.name)
+            putString(NUMBERS, settings.numbers.name)
+            putString(TEXT_SIZE, settings.textSize.name)
+        }
+    }
+
+    private fun read() = AppSettings().let { default ->
+        AppSettings(
+            theme = preferences.enum(THEME, default.theme),
+            language = preferences.enum(LANGUAGE, default.language),
+            numbers = preferences.enum(NUMBERS, default.numbers),
+            textSize = preferences.enum(TEXT_SIZE, default.textSize),
+        )
+    }
+}
+
+private inline fun <reified T : Enum<T>> SharedPreferences.enum(key: String, default: T): T {
+    val name = getString(key, null)
+    return enumValues<T>().find { it.name == name } ?: default
+}

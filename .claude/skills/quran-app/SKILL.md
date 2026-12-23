@@ -25,7 +25,7 @@ Clean Architecture in one module, package `com.example.quran`:
 
 | Package | Holds |
 |---|---|
-| `core` | Activity, app state, theme (`core/ui/theme`), icons, network monitor |
+| `core` | Activity, `MainViewModel`, app state, settings, theme (`core/ui/theme`), icons, network monitor |
 | `common` | Shared components (`common/components`) and navigation |
 | `domain` | Models and repository interfaces, without Android code |
 | `data` | `remote` (Ktor APIs and DTOs), `local` (Room), `repository` (implementations) |
@@ -52,6 +52,11 @@ Clean Architecture in one module, package `com.example.quran`:
 
 - Arabic is the default and right to left. Put every text in both `values` and `values-en`.
 - Show numbers with `localizedDigits`. Use `start` and `end`, never left and right.
+
+## Settings
+
+- `MainViewModel` owns every setting of the whole app and saves it with `SettingsPreferences` (SharedPreferences). Add a new one to `AppSettings`.
+- Screens receive settings as parameters from their route. They do not read the preferences themselves.
 
 ## Data
 

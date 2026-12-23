@@ -12,5 +12,9 @@ sealed interface Destination {
     data object Home:Destination
     @Serializable
     data class Details(val surahId: Int, val ayah: Int = 1):Destination
+    @Serializable
+    data object Language:Destination
+    @Serializable
+    data object Theme:Destination
 
 }
