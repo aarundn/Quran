@@ -123,16 +123,12 @@ fun AyahText(
 
 // The King Fahd texts write some marks with codes that only its own fonts draw as intended.
 fun String.forQuranFont(font: QuranFont): String = when (font) {
-    QuranFont.Hafs -> withStandardTanween()
-    QuranFont.WarshEastern -> withStandardTanween()
+    QuranFont.Hafs, QuranFont.WarshMaghribi -> this
+    QuranFont.WarshEastern -> replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2') // tanween
         .replace('\u06EA', '\u065C') // dot below
         .replace('\u06DF', '\u0888') // dot in the middle
         .replace('\u06D2', '\u064A') // the Maghribi shape of a final ya
-    QuranFont.WarshMaghribi -> this
 }
-
-private fun String.withStandardTanween() =
-    replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')
 
 @Composable
 fun basmala(): String = stringResource(

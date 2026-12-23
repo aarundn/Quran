@@ -273,9 +273,9 @@ private fun PageLines(
     }
 }
 
-// The Maghribi font draws the ornament of an ayah number around any digits, the others around digits that follow U+06DD.
+// The King Fahd fonts draw the ornament of an ayah number around any digits, the other one around digits that follow U+06DD.
 private fun MushafWord.printed(font: QuranFont): String =
-    (if (isNumber && font != QuranFont.WarshMaghribi) "\u06DD$text" else text).forQuranFont(font)
+    (if (isNumber && font == QuranFont.WarshEastern) "\u06DD$text" else text).forQuranFont(font)
 
 private val MushafWord.ref get() = AyahRef(surah, ayah)
 

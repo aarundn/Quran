@@ -43,7 +43,7 @@ Clean Architecture in one module, package `com.example.quran`:
 - Read colors, text and shapes from `MaterialTheme`. The palette, type scale and shapes in `core/ui/theme` fill Material's own roles.
 - Add a custom value only when Material has no role for it. Those that exist: `BlueCard` and `OnBlueCard`, `QuranTheme.typography`, `AyahTextSize`, `QuranSpacing`.
 - Blue cards look the same in light and dark. Everything else must work in both.
-- Fonts: Thmanyah for headlines and `titleLarge`, IBM Plex Sans Arabic for the rest, Amiri Quran for ayahs in Hafs, for Warsh Scheherazade New with the usual dots or the King Fahd font with Maghribi dots (never modify these two files). `amiri_regular.ttf` is the colored Amiri Quran with its color tables removed, so the marks follow the text color.
+- Fonts: Thmanyah for headlines and `titleLarge`, IBM Plex Sans Arabic for the rest, the King Fahd font for ayahs in Hafs (`kfgqpc_hafs.ttf`), for Warsh Scheherazade New with the usual dots or the King Fahd font with Maghribi dots (never modify these files). In Hafs write the sukun as U+06E1: its font draws U+0652 as the circle of a silent letter.
 - Never commit `thmanyah_serif_display_bold.otf`: its license forbids sharing the file and the repository is public.
 - Reuse `common/components` and `QuranIcons` before drawing something new.
 - The design comes from `figma-plugin/code.js`; previews of it are in `logo/`.

@@ -53,7 +53,7 @@ fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
                 )
                 onDrawBehind {
                     scale(unit, pivot = Offset.Zero) { with(ornament) { draw(colors.primary, colors.surface) } }
-                    drawText(name, topLeft = Offset((size.width - name.size.width) / 2, (size.height - name.size.height) / 2 - 4 * unit))
+                    drawText(name, topLeft = Offset((size.width - name.size.width) / 2, (size.height - name.size.height) / 2 - unit))
                 }
             }
     )

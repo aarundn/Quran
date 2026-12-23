@@ -22,16 +22,15 @@ val PlexArabic = FontFamily(
  */
 val Thmanyah = FontFamily(Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold))
 
-val AmiriQuran = FontFamily(Font(R.font.amiri_regular))
-
-/** The font this Warsh text is written for. Its license allows sharing the file, but not changing it. */
+// The fonts our texts are written for. Their license allows sharing the files, but not changing them.
+val KfgqpcHafs = FontFamily(Font(R.font.kfgqpc_hafs))
 val KfgqpcWarsh = FontFamily(Font(R.font.kfgqpc_warsh))
 
 /** Has all the Warsh marks with the usual dots. */
 val ScheherazadeNew = FontFamily(Font(R.font.scheherazade_new))
 
 enum class QuranFont(val family: FontFamily) {
-    Hafs(AmiriQuran),
+    Hafs(KfgqpcHafs),
     WarshEastern(ScheherazadeNew),
     WarshMaghribi(KfgqpcWarsh),
 }
@@ -64,7 +63,7 @@ val AppTypography = Typography().run {
 }
 
 internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
-    fontFamily = AmiriQuran,
+    fontFamily = KfgqpcHafs,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),

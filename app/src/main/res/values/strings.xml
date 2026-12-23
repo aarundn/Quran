@@ -68,7 +68,8 @@
     <string name="timer_off">بدون</string>
     <string name="minutes">%1$s د</string>
 
-    <string name="basmala" translatable="false">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <!-- The font of Hafs draws U+0652 as the circle of a silent letter, so the sukun is U+06E1. -->
+    <string name="basmala" translatable="false">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</string>
     <string name="basmala_warsh" translatable="false">بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ</string>
     <string name="playback_position">موضع التلاوة</string>
     <string name="playback_speed">السرعة</string>
