@@ -33,9 +33,9 @@ class MushafPageTest {
     }
 
     @Test
-    fun shapesFitTheLinesOfHafs() {
-        val shapes = MushafShapes(File("src/main/assets/mushaf/hafs_shapes.bin").readBytes())
-        layout.forEachIndexed { index, page ->
+    fun shapesFitTheLines() = listOf("hafs", "warsh").forEach { name ->
+        val shapes = MushafShapes(File("src/main/assets/mushaf/${name}_shapes.bin").readBytes())
+        layoutOf(name).forEachIndexed { index, page ->
             val words = page.lines.filterIsInstance<LineLayout.Words>().map { it.count }
             assertEquals(words, shapes.lines(index + 1).map { it.words.size })
         }

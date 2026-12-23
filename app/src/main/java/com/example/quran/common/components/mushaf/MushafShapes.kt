@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.platform.LocalContext
-import com.example.quran.domain.model.Riwaya
+import com.example.quran.core.ui.theme.QuranFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.Buffer
@@ -17,8 +17,8 @@ import java.nio.ByteBuffer
 import android.graphics.Path as AndroidPath
 
 /**
- * The words of the Hafs Mushaf as drawn shapes, because Android cannot stretch letters to fill a line as the print does.
- * Made from the Madina font of DigitalKhatt (SIL Open Font License) for the lines of `hafs_lines.txt`.
+ * The words of a Mushaf as drawn shapes, because Android cannot stretch letters to fill a line as the print does.
+ * Made from the Madina font of DigitalKhatt (SIL Open Font License) for the lines of `hafs_lines.txt` and `warsh_lines.txt`.
  *
  * The file holds the glyphs, then the words made of them, then the lines of the basmala and of pages 1 to 604.
  * Lengths are in units of which [WIDTH] fill a line, and heights go up from the baseline.
@@ -100,16 +100,26 @@ class LineShape(val scaleX: Float, val words: List<WordShape>)
 
 class WordShape(val left: Int, val right: Int, val id: Int)
 
-/** Null while loading, and for Warsh, which has no shapes. */
+private val QuranFont.shapesFile: String?
+    get() = when (this) {
+        QuranFont.Hafs -> "mushaf/hafs_shapes.bin"
+        QuranFont.WarshEastern -> "mushaf/warsh_shapes.bin"
+        QuranFont.WarshMaghribi -> null
+    }
+
+val QuranFont.hasShapes: Boolean get() = shapesFile != null
+
+/** Null while loading, and for a font without shapes. */
 @Composable
-fun rememberMushafShapes(riwaya: Riwaya): MushafShapes? {
+fun rememberMushafShapes(font: QuranFont): MushafShapes? {
     val context = LocalContext.current
-    val shapes by produceState<MushafShapes?>(null, riwaya) {
-        value = if (riwaya == Riwaya.Hafs) context.readShapes() else null
+    val shapes by produceState<MushafShapes?>(null, font) {
+        value = null
+        value = font.shapesFile?.let { context.readShapes(it) }
     }
     return shapes
 }
 
-private suspend fun Context.readShapes() = withContext(Dispatchers.IO) {
-    MushafShapes(assets.open("mushaf/hafs_shapes.bin").use { it.readBytes() })
+private suspend fun Context.readShapes(file: String) = withContext(Dispatchers.IO) {
+    MushafShapes(assets.open(file).use { it.readBytes() })
 }

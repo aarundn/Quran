@@ -54,9 +54,11 @@ import com.example.quran.common.components.mushaf.AutoScrollSpeed
 import com.example.quran.common.components.mushaf.MushafPage
 import com.example.quran.common.components.mushaf.MushafToolbar
 import com.example.quran.common.components.mushaf.SpeedSheet
+import com.example.quran.common.components.mushaf.hasShapes
 import com.example.quran.common.components.mushaf.rememberMushafShapes
 import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.LocalQuranFont
 import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.AyahRef
@@ -164,8 +166,8 @@ private fun MushafReader(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val riwaya = LocalRiwaya.current
-    val shapes = rememberMushafShapes(riwaya)
+    val font = LocalQuranFont.current
+    val shapes = rememberMushafShapes(font)
     var showBars by rememberSaveable { mutableStateOf(true) }
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     var showSpeeds by rememberSaveable { mutableStateOf(false) }
@@ -207,7 +209,7 @@ private fun MushafReader(
                 val title = page?.let { stringResource(R.string.mushaf_surah, simpleArabic(it.surah.name)) }.orEmpty()
                 MushafPage(
                     number = number,
-                    page = page.takeIf { shapes != null || riwaya != Riwaya.Hafs },
+                    page = page.takeIf { shapes != null || !font.hasShapes },
                     surahTitle = title,
                     textSize = textSize,
                     bookmarked = number in bookmarks,

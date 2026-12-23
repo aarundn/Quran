@@ -189,7 +189,7 @@
     <string name="sources_audio">التلاوات</string>
     <string name="source_quran_text">نص حفص وورش من مجمع الملك فهد لطباعة المصحف الشريف</string>
     <string name="source_hafs_lines">مواضع الأسطر في مصحف حفص، مع تعديل صيغتها</string>
-    <string name="source_hafs_shapes">أشكال كلمات مصحف حفص، مأخوذة من خط المدينة</string>
+    <string name="source_mushaf_shapes">أشكال كلمات مصحفي حفص وورش، مأخوذة من خط المدينة</string>
     <string name="source_warsh_lines">مواضع الأسطر في مصحف ورش، مع تعديل صيغتها</string>
     <string name="source_mp3quran">التلاوات وأسماء القرّاء ومواقيت الآيات</string>
 </resources>
