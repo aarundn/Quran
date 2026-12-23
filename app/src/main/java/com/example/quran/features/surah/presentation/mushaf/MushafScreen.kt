@@ -54,6 +54,7 @@ import com.example.quran.common.components.mushaf.AutoScrollSpeed
 import com.example.quran.common.components.mushaf.MushafPage
 import com.example.quran.common.components.mushaf.MushafToolbar
 import com.example.quran.common.components.mushaf.SpeedSheet
+import com.example.quran.common.components.mushaf.rememberMushafShapes
 import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalRiwaya
@@ -163,6 +164,8 @@ private fun MushafReader(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val riwaya = LocalRiwaya.current
+    val shapes = rememberMushafShapes(riwaya)
     var showBars by rememberSaveable { mutableStateOf(true) }
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     var showSpeeds by rememberSaveable { mutableStateOf(false) }
@@ -203,11 +206,14 @@ private fun MushafReader(
                 val page by produceState<MushafPage?>(null, number) { value = loadPage(number) }
                 val title = page?.let { stringResource(R.string.mushaf_surah, simpleArabic(it.surah.name)) }.orEmpty()
                 MushafPage(
-                    number, page, title,
+                    number = number,
+                    page = page.takeIf { shapes != null || riwaya != Riwaya.Hafs },
+                    surahTitle = title,
                     textSize = textSize,
                     bookmarked = number in bookmarks,
                     recited = recited,
                     follow = number == followedPage,
+                    shapes = shapes,
                     onTap = { showBars = !showBars },
                     onAyahLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)

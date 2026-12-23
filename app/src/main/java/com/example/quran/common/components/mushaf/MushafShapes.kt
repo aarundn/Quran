@@ -1,0 +1,115 @@
+package com.example.quran.common.components.mushaf
+
+import android.content.Context
+import android.graphics.Matrix
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.platform.LocalContext
+import com.example.quran.domain.model.Riwaya
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.nio.Buffer
+import java.nio.ByteBuffer
+import android.graphics.Path as AndroidPath
+
+/**
+ * The words of the Hafs Mushaf as drawn shapes, because Android cannot stretch letters to fill a line as the print does.
+ * Made from the Madina font of DigitalKhatt (SIL Open Font License) for the lines of `hafs_lines.txt`.
+ *
+ * The file holds the glyphs, then the words made of them, then the lines of the basmala and of pages 1 to 604.
+ * Lengths are in units of which [WIDTH] fill a line, and heights go up from the baseline.
+ */
+class MushafShapes(file: ByteArray) {
+
+    private val data = ByteBuffer.wrap(file)
+    private val glyphStarts = IntArray(data.getShort().toInt()) { data.position().also { skipGlyph() } }
+    private val wordStarts = IntArray(data.getShort().toInt()) { data.position().also { skip(data.get().toInt() * GLYPH_IN_WORD) } }
+    private val pages = List(PAGES) { List(data.get().toInt()) { readLine() } }
+    private val glyphs = arrayOfNulls<AndroidPath>(glyphStarts.size)
+
+    val basmala: LineShape = pages[0].single()
+
+    /** The lines with words of an ayah, so without titles and basmalas. */
+    fun lines(page: Int): List<LineShape> = pages[page]
+
+    /** Draws [word] on a line where one unit is [unit] pixels. */
+    fun path(word: WordShape, line: LineShape, unit: Float, baseline: Float): Path {
+        val path = AndroidPath()
+        val matrix = Matrix()
+        val start = wordStarts[word.id]
+        repeat(data.get(start).toInt()) { index ->
+            val at = start + 1 + index * GLYPH_IN_WORD
+            val x = word.left + data.getShort(at + 2) * line.scaleX
+            matrix.setScale(line.scaleX * unit, -unit)
+            matrix.postTranslate(x * unit, baseline - data.getShort(at + 4) * unit)
+            path.addPath(glyph(data.getShort(at).toInt()), matrix)
+        }
+        return path.asComposePath()
+    }
+
+    private fun glyph(id: Int): AndroidPath = glyphs[id] ?: readGlyph(glyphStarts[id]).also { glyphs[id] = it }
+
+    private fun readGlyph(start: Int): AndroidPath {
+        val path = Path()
+        var at = start + 2
+        fun next() = data.getShort(at).toFloat().also { at += 2 }
+        repeat(data.getShort(start).toInt()) {
+            when (data.get(at++).toInt()) {
+                MOVE -> path.moveTo(next(), next())
+                LINE -> path.lineTo(next(), next())
+                CURVE -> path.cubicTo(next(), next(), next(), next(), next(), next())
+                else -> path.close()
+            }
+        }
+        return path.asAndroidPath()
+    }
+
+    private fun readLine(): LineShape {
+        val scaleX = data.getShort() / 10_000f
+        return LineShape(scaleX, List(data.get().toInt()) { WordShape(data.getShort().toInt(), data.getShort().toInt(), data.getShort().toInt()) })
+    }
+
+    private fun skipGlyph() = repeat(data.getShort().toInt()) {
+        when (data.get().toInt()) {
+            MOVE, LINE -> skip(4)
+            CURVE -> skip(12)
+            else -> Unit
+        }
+    }
+
+    // ByteBuffer has its own position(Int) only since Android 9.
+    private fun skip(bytes: Int) {
+        (data as Buffer).position(data.position() + bytes)
+    }
+
+    companion object {
+        const val WIDTH = 17_000f
+        private const val PAGES = 605
+        private const val GLYPH_IN_WORD = 6
+        private const val MOVE = 0
+        private const val LINE = 1
+        private const val CURVE = 2
+    }
+}
+
+class LineShape(val scaleX: Float, val words: List<WordShape>)
+
+class WordShape(val left: Int, val right: Int, val id: Int)
+
+/** Null while loading, and for Warsh, which has no shapes. */
+@Composable
+fun rememberMushafShapes(riwaya: Riwaya): MushafShapes? {
+    val context = LocalContext.current
+    val shapes by produceState<MushafShapes?>(null, riwaya) {
+        value = if (riwaya == Riwaya.Hafs) context.readShapes() else null
+    }
+    return shapes
+}
+
+private suspend fun Context.readShapes() = withContext(Dispatchers.IO) {
+    MushafShapes(assets.open("mushaf/hafs_shapes.bin").use { it.readBytes() })
+}

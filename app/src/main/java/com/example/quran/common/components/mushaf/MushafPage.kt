@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -70,11 +71,12 @@ import com.example.quran.domain.model.MushafWord
 private const val LINE_HEIGHT = 40f
 private const val LINES_PER_PAGE = 15
 private const val LARGEST_TEXT = 20f
+private const val BASELINE = 0.625f
 
 /**
  * Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading.
  * The printed lines fill the width at the medium size, so larger text runs on without them.
- * [recited] is highlighted, and [follow] scrolls to it.
+ * [recited] is highlighted, and [follow] scrolls to it. The printed lines are drawn with [shapes], or with the font without them.
  */
 @Composable
 fun MushafPage(
@@ -86,6 +88,7 @@ fun MushafPage(
     bookmarked: Boolean = false,
     recited: AyahRef? = null,
     follow: Boolean = false,
+    shapes: MushafShapes? = null,
     onTap: () -> Unit = {},
     onAyahLongPress: (AyahRef) -> Unit = {},
 ) {
@@ -116,7 +119,7 @@ fun MushafPage(
             } else if (textSize > AyahTextSize.Medium) {
                 RunningText(page.lines, textSize, recited, follow, onTap, onAyahLongPress)
             } else {
-                PageLines(page.lines, recited, follow, onTap, onAyahLongPress, Modifier.fillMaxWidth(width))
+                PageLines(page, shapes, recited, follow, onTap, onAyahLongPress, Modifier.fillMaxWidth(width))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
@@ -230,23 +233,36 @@ private fun RunningWords(
 
 @Composable
 private fun PageLines(
-    lines: List<MushafLine>,
+    page: MushafPage,
+    shapes: MushafShapes?,
     recited: AyahRef?,
     follow: Boolean,
     onTap: () -> Unit,
     onAyahLongPress: (AyahRef) -> Unit,
     modifier: Modifier,
 ) {
+    val lines = page.lines
     val color = MaterialTheme.colorScheme.onSurface
     val font = LocalQuranFont.current
     val basmala = basmala()
     val measurer = rememberTextMeasurer(cacheSize = 0)
     // Width of the longest line for text of size 1, with an ordinary space between words.
-    val widest = remember(lines, measurer, font) {
+    val widest = remember(lines, measurer, font, shapes) {
+        if (shapes != null) return@remember 1f
         val sample = quranText(100, 200).copy(fontFamily = font.family)
         lines.filterIsInstance<MushafLine.Words>().maxOf { line ->
             measurer.measure(line.words.joinToString(" ") { it.printed(font) }, sample, softWrap = false)
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
+        }
+    }
+    val lineShapes = remember(page, shapes) {
+        val left = shapes?.lines(page.number).orEmpty().iterator()
+        lines.map { line ->
+            when (line) {
+                is MushafLine.SurahTitle -> null
+                MushafLine.Basmala -> shapes?.basmala
+                is MushafLine.Words -> if (left.hasNext()) left.next() else null
+            }
         }
     }
     val firstRecited = lines.indexOfFirst { line -> line is MushafLine.Words && line.words.any { it.ref == recited } }
@@ -254,7 +270,16 @@ private fun PageLines(
         lines.forEachIndexed { index, line ->
             when (line) {
                 is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
-                MushafLine.Basmala -> PageLine(listOf(basmala.forQuranFont(font)), basmala, true, font, measurer, color) { LARGEST_TEXT * it / MUSHAF_WIDTH }
+                MushafLine.Basmala -> PageLine(
+                    words = listOf(basmala.forQuranFont(font)),
+                    description = basmala,
+                    centered = true,
+                    font = font,
+                    measurer = measurer,
+                    color = color,
+                    shapes = shapes,
+                    line = lineShapes[index],
+                ) { LARGEST_TEXT * it / MUSHAF_WIDTH }
                 is MushafLine.Words -> PageLine(
                     words = line.words.map { it.printed(font) },
                     description = line.words.joinToString(" ") { it.text },
@@ -262,6 +287,8 @@ private fun PageLines(
                     font = font,
                     measurer = measurer,
                     color = color,
+                    shapes = shapes,
+                    line = lineShapes[index],
                     ayahs = line.words.map { it.ref },
                     recited = recited,
                     follow = follow && index == firstRecited,
@@ -296,6 +323,8 @@ private fun PageLine(
     font: QuranFont,
     measurer: TextMeasurer,
     color: Color,
+    shapes: MushafShapes?,
+    line: LineShape?,
     ayahs: List<AyahRef> = emptyList(),
     recited: AyahRef? = null,
     follow: Boolean = false,
@@ -307,6 +336,7 @@ private fun PageLine(
     val requester = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
     val lefts = remember(words) { FloatArray(words.size) }
+    val rights = remember(words) { FloatArray(words.size) }
     val first = ayahs.indexOfFirst { it == recited }
     val last = ayahs.indexOfLast { it == recited }
     LaunchedEffect(recited, follow) {
@@ -332,30 +362,44 @@ private fun PageLine(
             .then(touch)
             .semantics { contentDescription = description }
             .drawWithCache {
-                val style = quranText(17, 40).copy(
-                    fontFamily = font.family,
-                    fontSize = fontPx(size.width).toSp(),
-                    lineHeight = size.height.toSp(),
-                    color = color,
-                )
-                val parts = words.map { measurer.measure(it, style, softWrap = false) }
-                val free = size.width - parts.sumOf { it.size.width }
-                val gaps = (parts.size - 1).coerceAtLeast(1)
-                val gap = if (centered) measurer.measure(" ", style).size.width.toFloat() else free / gaps
-                val margin = if (centered) (free - gap * (parts.size - 1)) / 2 else 0f
-                var right = size.width - margin
-                parts.forEachIndexed { index, part ->
-                    lefts[index] = right - part.size.width
-                    right = lefts[index] - gap
+                val drawWords: DrawScope.() -> Unit
+                if (shapes != null && line != null) {
+                    val unit = size.width / MushafShapes.WIDTH
+                    if (ayahs.isNotEmpty()) line.words.forEachIndexed { index, word ->
+                        lefts[index] = word.left * unit
+                        rights[index] = word.right * unit
+                    }
+                    val paths = line.words.map { shapes.path(it, line, unit, baseline = size.height * BASELINE) }
+                    drawWords = { paths.forEach { drawPath(it, color) } }
+                } else {
+                    val style = quranText(17, 40).copy(
+                        fontFamily = font.family,
+                        fontSize = fontPx(size.width).toSp(),
+                        lineHeight = size.height.toSp(),
+                        color = color,
+                    )
+                    val parts = words.map { measurer.measure(it, style, softWrap = false) }
+                    val free = size.width - parts.sumOf { it.size.width }
+                    val gaps = (parts.size - 1).coerceAtLeast(1)
+                    val gap = if (centered) measurer.measure(" ", style).size.width.toFloat() else free / gaps
+                    val margin = if (centered) (free - gap * (parts.size - 1)) / 2 else 0f
+                    var right = size.width - margin
+                    parts.forEachIndexed { index, part ->
+                        rights[index] = right
+                        lefts[index] = right - part.size.width
+                        right = lefts[index] - gap
+                    }
+                    drawWords = {
+                        parts.forEachIndexed { index, part ->
+                            drawText(part, topLeft = Offset(lefts[index], (size.height - part.size.height) / 2))
+                        }
+                    }
                 }
                 onDrawBehind {
                     if (first >= 0) {
-                        val width = lefts[first] + parts[first].size.width - lefts[last]
-                        drawRoundRect(highlight, Offset(lefts[last], 0f), Size(width, size.height), CornerRadius(size.height / 6))
+                        drawRoundRect(highlight, Offset(lefts[last], 0f), Size(rights[first] - lefts[last], size.height), CornerRadius(size.height / 6))
                     }
-                    parts.forEachIndexed { index, part ->
-                        drawText(part, topLeft = Offset(lefts[index], (size.height - part.size.height) / 2))
-                    }
+                    drawWords()
                 }
             }
     )

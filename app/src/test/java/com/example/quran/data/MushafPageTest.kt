@@ -1,5 +1,6 @@
 package com.example.quran.data
 
+import com.example.quran.common.components.mushaf.MushafShapes
 import com.example.quran.data.local.AyahPlace
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.PageLayout
@@ -29,6 +30,16 @@ class MushafPageTest {
         val lines = pages.flatMap { it.lines }
         assertEquals((1..114).toList(), lines.filterIsInstance<LineLayout.SurahTitle>().map { it.surah })
         assertEquals(basmalas, lines.count { it == LineLayout.Basmala })
+    }
+
+    @Test
+    fun shapesFitTheLinesOfHafs() {
+        val shapes = MushafShapes(File("src/main/assets/mushaf/hafs_shapes.bin").readBytes())
+        layout.forEachIndexed { index, page ->
+            val words = page.lines.filterIsInstance<LineLayout.Words>().map { it.count }
+            assertEquals(words, shapes.lines(index + 1).map { it.words.size })
+        }
+        assertEquals(4, shapes.basmala.words.size)
     }
 
     @Test

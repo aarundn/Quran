@@ -172,6 +172,7 @@
     <string name="sources_audio">Recitations</string>
     <string name="source_quran_text">The Hafs and Warsh text of the King Fahd Glorious Quran Printing Complex</string>
     <string name="source_hafs_lines">The lines of the Hafs Mushaf, converted to our format</string>
+    <string name="source_hafs_shapes">The shapes of the words of the Hafs Mushaf, made from the Madina font</string>
     <string name="source_warsh_lines">The lines of the Warsh Mushaf, converted to our format</string>
     <string name="source_mp3quran">Recitations, names of the reciters and ayah timings</string>
 </resources>

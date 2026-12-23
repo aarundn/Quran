@@ -34,6 +34,7 @@ private enum class Source(
 ) {
     QuranText(SourceGroup.Text, "quran-data-kfgqpc", "", "https://github.com/thetruetruth/quran-data-kfgqpc", R.string.source_quran_text),
     HafsLines(SourceGroup.Text, "quran_library", "MIT License", "https://github.com/alheekmahlib/quran_library", R.string.source_hafs_lines),
+    HafsShapes(SourceGroup.Text, "DigitalKhatt", "SIL Open Font License 1.1", "https://github.com/DigitalKhatt/madinafont", R.string.source_hafs_shapes),
     WarshLines(SourceGroup.Text, "quran-ws/quran-text", "CC BY 4.0", "https://github.com/quran-ws/quran-text", R.string.source_warsh_lines),
     Mp3Quran(SourceGroup.Audio, "mp3quran.net", "", "https://mp3quran.net", R.string.source_mp3quran),
 }
