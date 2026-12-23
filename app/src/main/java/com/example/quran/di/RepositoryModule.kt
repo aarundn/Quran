@@ -2,8 +2,10 @@ package com.example.quran.di
 
 import com.example.quran.data.repository.MushafRepositoryImpl
 import com.example.quran.data.repository.QuranRepositoryImpl
+import com.example.quran.data.repository.RecitationRepositoryImpl
 import com.example.quran.domain.repository.MushafRepository
 import com.example.quran.domain.repository.QuranRepository
+import com.example.quran.domain.repository.RecitationRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -21,4 +23,8 @@ abstract class RepositoryModule {
     @Singleton
     @Binds
     abstract fun bindMushafRepository(mushafRepositoryImpl: MushafRepositoryImpl): MushafRepository
+
+    @Singleton
+    @Binds
+    abstract fun bindRecitationRepository(recitationRepositoryImpl: RecitationRepositoryImpl): RecitationRepository
 }

@@ -36,3 +36,15 @@ data class AyahPlace(val surah: Int, val juz: Int, val page: Int)
 
 @Entity(tableName = "page_bookmark", primaryKeys = ["riwaya", "page"])
 data class PageBookmarkEntity(val riwaya: Riwaya, val page: Int)
+
+@Entity(tableName = "recitation")
+data class RecitationEntity(
+    @PrimaryKey val id: Int,
+    val riwaya: Riwaya,
+    val reciter: String,
+    val englishReciter: String,
+    val style: String,
+    val englishStyle: String,
+    val server: String,
+    val surahs: String,
+)

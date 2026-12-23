@@ -62,6 +62,7 @@ Clean Architecture in one module, package `com.example.quran`:
 
 - `@TextApi`: Hafs and Warsh text of the King Fahd Complex, fixed to one version, downloaded once into Room.
 - `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
+- Reciters come from `RecitationRepository`. A `Recitation` is one recording: `surahs` may be incomplete and its timings may be empty. Its timings count ayahs as our text of the same riwaya does.
 - Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. `index` gives the first page of each surah, juz and page. Each file fits one version of its text only, so check every ayah again if either changes.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
 - Changing a table needs a new database version and a `Migration` in `Db.kt`: marks and the reading place cannot be downloaded again.
