@@ -27,14 +27,9 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Every measure of a Mushaf page is relative to a text width of 362, as drawn in the design. */
 internal const val MUSHAF_WIDTH = 362f
 private const val TITLE_HEIGHT = 44f
 
-/**
- * Title of a surah, laid out like the Madinah Mushaf: as wide as the text, with arabesque at both
- * ends, a medallion on each side and the name on a plaque. It scales with its width.
- */
 @Composable
 fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -91,7 +86,6 @@ private class TitleOrnament {
         drawPath(plaqueLine, ink, style = Stroke(1f))
     }
 
-    /** Arabesque at one end: four curling vines around a flower. */
     private inner class Side(val sign: Int) {
         val vines = Path()
         val leaves = Path()
@@ -155,7 +149,6 @@ private class TitleOrnament {
         close()
     }
 
-    /** Straight top and bottom with stepped, rounded ends. */
     private fun plaque(inset: Float) = Path().apply {
         val top = 3.5f + inset
         val bottom = h - 3.5f - inset

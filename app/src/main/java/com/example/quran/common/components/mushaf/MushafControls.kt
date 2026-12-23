@@ -39,7 +39,6 @@ import com.example.quran.common.components.quran.PlayPauseButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** Auto scroll speeds, slowest first. */
 enum class AutoScrollSpeed(val label: String, val secondsPerPage: Int, @StringRes val pace: Int) {
     X0_5("٠٫٥×", 240, R.string.pace_0_5),
     X0_75("٠٫٧٥×", 160, R.string.pace_0_75),
@@ -51,7 +50,6 @@ enum class AutoScrollSpeed(val label: String, val secondsPerPage: Int, @StringRe
     val faster: AutoScrollSpeed? get() = entries.getOrNull(ordinal + 1)
 }
 
-/** Actions under the Mushaf. */
 @Composable
 fun MushafToolbar(
     onIndex: () -> Unit,
@@ -89,7 +87,6 @@ private fun RowScope.Tool(@DrawableRes icon: Int, label: String, onClick: () -> 
     }
 }
 
-/** Floats over the page while it scrolls by itself. Tapping the speed opens the [SpeedSheet]. */
 @Composable
 fun AutoScrollBar(
     playing: Boolean,
@@ -149,7 +146,6 @@ private fun StepButton(@DrawableRes icon: Int, description: String, target: Auto
     )
 }
 
-/** Content of the speed sheet. Put it inside a `QuranBottomSheet`. */
 @Composable
 fun SpeedSheet(speed: AutoScrollSpeed, onSpeedChange: (AutoScrollSpeed) -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

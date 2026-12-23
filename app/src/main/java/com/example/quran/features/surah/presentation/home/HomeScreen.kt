@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
-    goToDetails: (Int) -> Unit
+    goToDetails: (surah: Int, ayah: Int) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(state = state, onRetry = viewModel::load, goToDetails = goToDetails, modifier = modifier)
@@ -58,7 +58,7 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeState,
     onRetry: () -> Unit,
-    goToDetails: (Int) -> Unit,
+    goToDetails: (surah: Int, ayah: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -98,7 +98,7 @@ fun HomeContent(
 private fun SurahList(
     state: HomeState,
     innerPadding: PaddingValues,
-    goToDetails: (Int) -> Unit,
+    goToDetails: (surah: Int, ayah: Int) -> Unit,
     onOpenMushaf: () -> Unit,
 ) {
     LazyColumn(
@@ -119,7 +119,7 @@ private fun SurahList(
                         surahName = surahTitle(lastRead.surahName, lastRead.surahEnglishName),
                         position = stringResource(R.string.ayah_of, localizedDigits(lastRead.ayahNumber), localizedDigits(lastRead.ayahCount)),
                         progress = lastRead.ayahNumber.toFloat() / lastRead.ayahCount,
-                        onContinue = { goToDetails(lastRead.surahNumber) },
+                        onContinue = { goToDetails(lastRead.surahNumber, lastRead.ayahNumber) },
                     )
                 }
                 MushafEntryCard(
@@ -140,7 +140,7 @@ private fun SurahList(
                 number = surah.number,
                 name = surahTitle(surah.name, surah.englishName),
                 details = surahDetails(surah),
-                onClick = { goToDetails(surah.number) },
+                onClick = { goToDetails(surah.number, 1) },
             )
         }
     }

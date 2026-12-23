@@ -1,5 +1,8 @@
 package com.example.quran.di
 
+import com.example.quran.core.network.ConnectivityNetworkMonitor
+import com.example.quran.core.network.NetworkMonitor
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,12 +19,10 @@ import kotlinx.serialization.json.Json
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/** Client for the Quran text in Hafs and Warsh, from the King Fahd Complex. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class TextApi
 
-/** Client for reciters, recitations and ayah timings, from mp3quran.net. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class AudioApi
@@ -30,6 +31,15 @@ annotation class AudioApi
 private const val TEXT_BASE_URL =
     "https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@281dbbe8eed1370daa5a023b6cd81655cbfd6473/"
 private const val AUDIO_BASE_URL = "https://www.mp3quran.net/api/v3/"
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class NetworkMonitorModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindNetworkMonitor(monitor: ConnectivityNetworkMonitor): NetworkMonitor
+}
 
 @Module
 @InstallIn(SingletonComponent::class)

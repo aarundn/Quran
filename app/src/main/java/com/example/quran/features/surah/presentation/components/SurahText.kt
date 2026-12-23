@@ -8,7 +8,6 @@ import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.domain.model.SurahInfo
 import java.text.Normalizer
 
-/** "مكية • ٧ آيات" */
 @Composable
 fun surahDetails(surah: SurahInfo): String = stringResource(
     R.string.surah_details,
@@ -16,12 +15,10 @@ fun surahDetails(surah: SurahInfo): String = stringResource(
     pluralStringResource(R.plurals.ayah_count, surah.ayahCount, localizedDigits(surah.ayahCount)),
 )
 
-/** "سورة الفاتحة" in Arabic, "Al-Fātiḥah" in other languages. */
 @Composable
 fun surahTitle(name: String, englishName: String): String =
     if (stringResource(R.string.language_code) == "ar") stringResource(R.string.surah_name, simpleArabic(name)) else englishName
 
-/** "الفَاتِحة" becomes "الفاتحة", which is easier to read in a list. */
 internal fun simpleArabic(name: String): String =
     Normalizer.normalize(name, Normalizer.Form.NFC)
         .replace(marks, "")

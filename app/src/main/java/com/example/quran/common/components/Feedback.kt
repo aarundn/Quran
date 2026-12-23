@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** List heading with an optional note on the other side, such as a count. */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, note: String? = null) {
     Row(
@@ -49,7 +48,6 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, note: String? = 
     }
 }
 
-/** Message for an empty, failed or offline screen, with one way forward. */
 @Composable
 fun EmptyState(
     @DrawableRes icon: Int,
@@ -78,7 +76,6 @@ fun EmptyState(
     }
 }
 
-/** Pulsing placeholder shown while content loads. */
 @Composable
 fun SkeletonBlock(width: Dp, height: Dp, modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.small) {
     val transition = rememberInfiniteTransition(label = "skeleton")
@@ -92,7 +89,6 @@ fun SkeletonBlock(width: Dp, height: Dp, modifier: Modifier = Modifier, shape: S
     )
 }
 
-/** Placeholder with the shape of a surah row. */
 @Composable
 fun SurahRowSkeleton(modifier: Modifier = Modifier) {
     Row(

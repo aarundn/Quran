@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** Bottom sheet with the design's handle, corners and spacing. Swipe or tap outside to close it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuranBottomSheet(
@@ -47,7 +46,6 @@ fun QuranBottomSheet(
     }
 }
 
-/** Padding and spacing inside a sheet. */
 @Composable
 fun SheetContent(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(

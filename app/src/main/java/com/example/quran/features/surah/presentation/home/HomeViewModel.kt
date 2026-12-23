@@ -3,6 +3,7 @@ package com.example.quran.features.surah.presentation.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val quranRepository: QuranRepository,
+    networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     // TODO: use the riwaya the reader chose, once there is a screen to choose it
@@ -33,9 +35,13 @@ class HomeViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch {
+            networkMonitor.isOnline.collect { online ->
+                if (online && error.value == HomeError.Offline) load()
+            }
+        }
     }
 
-    /** Downloads the text the first time. Also used to try again after an error. */
     fun load() {
         error.value = null
         viewModelScope.launch {

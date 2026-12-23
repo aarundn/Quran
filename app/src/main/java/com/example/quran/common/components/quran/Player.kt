@@ -49,7 +49,6 @@ import com.example.quran.core.ui.theme.OnBlueCard
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 
-/** Playback bar at the bottom of a surah. Tapping it opens the full player. */
 @Composable
 fun MiniPlayer(
     title: String,
@@ -85,7 +84,6 @@ fun MiniPlayer(
     }
 }
 
-/** Blue cover of the full player, with the name of the surah in the star. */
 @Composable
 fun PlayerCover(surahName: String, modifier: Modifier = Modifier) {
     Box(
@@ -97,7 +95,6 @@ fun PlayerCover(surahName: String, modifier: Modifier = Modifier) {
             .starRipple(144.dp to 1f, 208.dp to 0.28f, 288.dp to 0.16f, 384.dp to 0.09f),
         contentAlignment = Alignment.Center,
     ) {
-        // Long names, such as Al-Munafiqun, wrap inside the star.
         Text(
             surahName,
             style = if (surahName.length <= 6) QuranTheme.typography.surahName else MaterialTheme.typography.titleLarge,
@@ -108,7 +105,6 @@ fun PlayerCover(surahName: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Title of the surah, its reciter, and a button to keep the ayah. */
 @Composable
 fun NowPlaying(
     title: String,
@@ -134,7 +130,6 @@ fun NowPlaying(
     }
 }
 
-/** The ayah being recited, with its place in the surah above it. */
 @Composable
 fun CurrentAyah(position: String, text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -143,7 +138,6 @@ fun CurrentAyah(position: String, text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Time played and total time, in milliseconds. Dragging moves the thumb and seeks on release. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerTimeline(position: Long, duration: Long, onSeek: (Long) -> Unit, modifier: Modifier = Modifier) {
@@ -181,7 +175,6 @@ fun PlayerTimeline(position: Long, duration: Long, onSeek: (Long) -> Unit, modif
     }
 }
 
-/** 75000 becomes 1:15, and an hour or more becomes 1:02:05. */
 internal fun formatTime(milliseconds: Long): String {
     val seconds = milliseconds.coerceAtLeast(0) / 1000
     fun two(value: Long) = value.toString().padStart(2, '0')
@@ -190,7 +183,6 @@ internal fun formatTime(milliseconds: Long): String {
     return if (hours > 0) "$hours:${two(minutes)}:${two(seconds % 60)}" else "$minutes:${two(seconds % 60)}"
 }
 
-/** Main buttons of the full player. */
 @Composable
 fun PlayerControls(
     playing: Boolean,
@@ -206,7 +198,6 @@ fun PlayerControls(
     }
 }
 
-/** Speed, repeat and sleep timer, each with its name. [speed] is a number such as 1 or 1.5. */
 @Composable
 fun ListeningTools(
     speed: String,
@@ -255,7 +246,6 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
     )
 }
 
-/** Shows the current reciter and opens the list to change it. */
 @Composable
 fun ReciterChip(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(

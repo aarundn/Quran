@@ -20,13 +20,11 @@ data class QuranAyahEntity(
     val number: Int,
     val text: String,
     val juz: Int,
-    /** Where the ayah starts in the printed Mushaf, and the lines it covers. */
     val page: Int,
     val lineStart: Int,
     val lineEnd: Int,
 )
 
-/** Kept for each riwaya, because the same ayah number can be another ayah in the other one. */
 @Entity(tableName = "last_read")
 data class LastReadEntity(
     @PrimaryKey val riwaya: Riwaya,

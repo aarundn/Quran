@@ -34,7 +34,6 @@ import com.example.quran.core.ui.theme.DarkColors
 import com.example.quran.core.ui.theme.LightColors
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** One choice in a list of settings, such as a language. */
 @Composable
 fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -52,7 +51,6 @@ fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit, modifier: 
     }
 }
 
-/** Digits used across the app, shown by example: ١٢٣ or 123. Place two side by side with a weight. */
 @Composable
 fun NumberStyleCard(sample: String, label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -75,7 +73,6 @@ enum class ThemeChoice(internal val screens: List<ColorScheme>) {
     System(listOf(LightColors, DarkColors)),
 }
 
-/** A theme, shown as a tiny screen in its own colors. Place three side by side with a weight. */
 @Composable
 fun ThemeCard(choice: ThemeChoice, label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -128,13 +125,11 @@ private fun MiniLine(color: Color, width: Float) {
     Box(Modifier.fillMaxWidth(width).height(6.dp).background(color, CircleShape))
 }
 
-/** Outlined group of [LinkRow]s. */
 @Composable
 fun LinkGroup(modifier: Modifier = Modifier, rows: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth().cardSurface()) { rows() }
 }
 
-/** Row that opens another page, as on the About screen. */
 @Composable
 fun LinkRow(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(

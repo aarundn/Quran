@@ -29,13 +29,11 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Outlines of the star that spread out from a point and fade, behind the content of a blue card. */
 @Composable
 internal fun Modifier.starRipple(vararg rings: Pair<Dp, Float>, centerFromCorner: Dp? = null): Modifier {
     // One painter for each ring: a painter keeps only the last size it was drawn at.
     val stars = rings.map { painterResource(QuranIcons.StarFrame) }
     return drawBehind {
-        // The number sits in the top corner on the far side of the text, so on the left in Arabic.
         val corner = centerFromCorner?.toPx()
         val x = when {
             corner == null -> size.width / 2
@@ -52,12 +50,10 @@ internal fun Modifier.starRipple(vararg rings: Pair<Dp, Float>, centerFromCorner
     }
 }
 
-/** Ripple around the surah number of a card, whose padding is 16 and whose star is 72 wide. */
 @Composable
 internal fun Modifier.numberRipple(): Modifier =
     starRipple(112.dp to 0.28f, 176.dp to 0.16f, 256.dp to 0.09f, centerFromCorner = 52.dp)
 
-/** Surah number inside the star, on a blue card. */
 @Composable
 internal fun SurahNumberStar(number: Int, modifier: Modifier = Modifier) {
     Box(modifier.size(72.dp), contentAlignment = Alignment.Center) {
@@ -74,7 +70,6 @@ private const val BOOK_SHOWN = 104
 
 private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
-/** Open Mushaf that rises from the bottom edge of a card. Its pages are framed like the opening pages of a printed one. */
 @Composable
 internal fun OpenMushafArt(modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.primary
@@ -111,7 +106,6 @@ internal fun OpenMushafArt(modifier: Modifier = Modifier) {
     )
 }
 
-/** Solid eight-pointed star with a radius of 1, around the origin. */
 private fun starPath() = Path().apply {
     for (i in 0 until 16) {
         val radius = if (i % 2 == 0) 1f else 0.765f

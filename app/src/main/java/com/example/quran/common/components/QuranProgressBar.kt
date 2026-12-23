@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Progress from 0 to 1. It fills from the reading side, so from the right in Arabic. */
 @Composable
 fun QuranProgressBar(
     progress: () -> Float,

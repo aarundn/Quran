@@ -32,7 +32,6 @@ import com.example.quran.core.ui.theme.OnBlueCard
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 
-/** Blue card on the home screen that continues from the last ayah read. [progress] goes from 0 to 1. */
 @Composable
 fun LastReadCard(
     surahNumber: Int,
@@ -72,7 +71,6 @@ fun LastReadCard(
     }
 }
 
-/** Opens the full Mushaf from the home screen. [action] says where it opens, such as the last page read. */
 @Composable
 fun MushafEntryCard(title: String, details: String, action: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -83,7 +81,6 @@ fun MushafEntryCard(title: String, details: String, action: String, onClick: () 
             .clickable(onClick = onClick)
     ) {
         OpenMushafArt(Modifier.align(Alignment.BottomEnd).padding(end = QuranSpacing.lg))
-        // The text keeps clear of the drawing: its 140 and the space on both sides.
         Column(
             Modifier.padding(start = QuranSpacing.lg, top = QuranSpacing.lg, end = 172.dp, bottom = QuranSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
@@ -107,7 +104,6 @@ fun MushafEntryCard(title: String, details: String, action: String, onClick: () 
     }
 }
 
-/** Blue header of a surah page. The [Basmala] goes under it. */
 @Composable
 fun SurahBanner(
     surahNumber: Int,

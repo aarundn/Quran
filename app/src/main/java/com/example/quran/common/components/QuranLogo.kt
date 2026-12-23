@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.Dp
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.BlueCard
 
-/** App logo: the letter qaf, white on a blue circle in both themes. */
 @Composable
 fun QuranLogo(size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).background(BlueCard, CircleShape), contentAlignment = Alignment.Center) {

@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** Equal-width tabs. They sit directly under the top bar and span the whole screen. */
 @Composable
 fun QuranTabs(
     labels: List<String>,

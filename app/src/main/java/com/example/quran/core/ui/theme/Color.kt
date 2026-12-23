@@ -46,6 +46,5 @@ val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF4B5563),
 )
 
-// Extended colors: the blue cards look the same in light and dark, which Material has no role for here.
 val BlueCard = Color(0xFF3B86FE)
 val OnBlueCard = Color(0xFFF9FAFB)

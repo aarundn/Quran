@@ -12,7 +12,6 @@ import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.json.JsonPrimitive
 import javax.inject.Inject
 
-/** One ayah as the files hold it. The Hafs file writes "sora" where the Warsh file writes "sura". */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AyahDto(

@@ -22,7 +22,6 @@ val PlexArabic = FontFamily(
  */
 val Thmanyah = FontFamily(Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold))
 
-/** Quran text. Carries the Uthmani marks and draws them in color. */
 val AmiriQuran = FontFamily(Font(R.font.amiri_regular))
 
 /** Material's sizes in our fonts. No letter spacing, because it pulls joined Arabic letters apart. */
@@ -32,7 +31,6 @@ private fun TextStyle.ours(weight: FontWeight? = fontWeight) =
 private fun TextStyle.title() =
     copy(fontFamily = Thmanyah, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
 
-/** Material 3 type scale. Headlines and large titles use the title font. Read it with `MaterialTheme.typography`. */
 val AppTypography = Typography().run {
     copy(
         displayLarge = displayLarge.ours(),
@@ -61,7 +59,6 @@ internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
     textDirection = TextDirection.Rtl,
 )
 
-/** Quran text styles that Material 3 has no role for. Read them with `QuranTheme.typography`. */
 @Immutable
 data class QuranTypography(
     val surahName: TextStyle = TextStyle(
@@ -72,7 +69,6 @@ data class QuranTypography(
     ),
 )
 
-/** The five reading sizes of the text size slider, smallest first. */
 enum class AyahTextSize(val style: TextStyle) {
     ExtraSmall(quranText(18, 40)),
     Small(quranText(21, 48)),

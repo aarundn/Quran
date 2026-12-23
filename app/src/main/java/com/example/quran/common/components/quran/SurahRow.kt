@@ -17,7 +17,6 @@ import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** One surah or juz in a list. [details] is the line under the name, such as "مكية • ٣٠ آية". */
 @Composable
 fun SurahRow(
     number: Int,

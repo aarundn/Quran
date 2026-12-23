@@ -3,16 +3,17 @@ package com.example.quran.features
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.quran.core.ui.theme.QuranTheme
+import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.SurahInfo
+import com.example.quran.features.surah.presentation.details.DetailsContent
+import com.example.quran.features.surah.presentation.details.DetailsState
 import com.example.quran.features.surah.presentation.home.HomeContent
 import com.example.quran.features.surah.presentation.home.HomeError
 import com.example.quran.features.surah.presentation.home.HomeState
 import com.example.quran.features.welcome.presentation.getstarted.GetStartedScreen
 
-// Previews of the welcome and home screens with sample data. Debug only, so they never ship.
-
-private const val NIGHT = 0x21 // night mode on a normal phone
+private const val NIGHT = 0x21
 
 @Preview(name = "Welcome", locale = "ar", widthDp = 390, heightDp = 844)
 @Preview(name = "Welcome, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
@@ -43,7 +44,26 @@ fun HomeOfflinePreview() = Home(HomeState(error = HomeError.Offline))
 fun HomeErrorPreview() = Home(HomeState(error = HomeError.Other))
 
 @Composable
-private fun Home(state: HomeState) = QuranTheme { HomeContent(state = state, onRetry = {}, goToDetails = {}) }
+private fun Home(state: HomeState) = QuranTheme { HomeContent(state = state, onRetry = {}, goToDetails = { _, _ -> }) }
+
+@Preview(name = "Surah", locale = "ar", widthDp = 390, heightDp = 844)
+@Preview(name = "Surah, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
+@Preview(name = "Surah, English", locale = "en", widthDp = 390, heightDp = 844)
+@Composable
+fun SurahPreview() = Surah(
+    DetailsState(
+        SurahInfo(112, "الإِخلَاص", "Al-Ikhlāṣ", 4, medinan = false),
+        listOf("قُلۡ هُوَ ٱللَّهُ أَحَدٌ", "ٱللَّهُ ٱلصَّمَدُ", "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ", "وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ")
+            .mapIndexed { index, text -> Ayah(index + 1, text, juz = 30, page = 604) },
+    )
+)
+
+@Preview(name = "Surah, loading", locale = "ar", widthDp = 390, heightDp = 844)
+@Composable
+fun SurahLoadingPreview() = Surah(DetailsState())
+
+@Composable
+private fun Surah(state: DetailsState) = QuranTheme { DetailsContent(state, startAyah = 1, onBack = {}, onRead = {}) }
 
 private val sampleSurahs = listOf(
     SurahInfo(1, "الفَاتِحة", "Al-Fātiḥah", 7, medinan = false),

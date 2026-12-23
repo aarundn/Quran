@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Icon that only decorates; it is not read out. Use [QuranIconButton] for one that can be tapped. */
 @Composable
 fun QuranIcon(
     @DrawableRes icon: Int,
@@ -37,7 +36,6 @@ fun QuranIcon(
     )
 }
 
-/** Tappable icon. It takes the space of the icon, while the touch area stays at least 40dp. */
 @Composable
 fun QuranIconButton(
     @DrawableRes icon: Int,
@@ -64,7 +62,6 @@ fun QuranIconButton(
     }
 }
 
-/** Icon on a round background. Without [onClick] it is only decoration. */
 @Composable
 fun CircleIcon(
     @DrawableRes icon: Int,

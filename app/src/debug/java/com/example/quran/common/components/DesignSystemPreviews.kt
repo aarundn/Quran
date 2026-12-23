@@ -57,9 +57,6 @@ import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 
-// Previews of the design system. They live in the debug source set, so they never ship.
-// Open this file in Android Studio and choose Split or Design to see them.
-
 private const val AYAH_1 = "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"
 private const val AYAH_2 = "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ"
 private const val AYAH_SHARH = "إِنَّ مَعَ الْعُسْرِ يُسْرًا"

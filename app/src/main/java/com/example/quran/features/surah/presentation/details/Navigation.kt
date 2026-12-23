@@ -4,21 +4,16 @@ package com.example.quran.features.surah.presentation.details
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
 import com.example.quran.common.navigation.Destination.Details
 import com.example.quran.core.QuranAppState
 
 
 
-fun NavController.navigateToDetailsScreen(surahId : Int) {
-    navigate(Details(surahId = surahId))
+fun NavController.navigateToDetailsScreen(surahId: Int, ayah: Int) {
+    navigate(Details(surahId, ayah))
 }
 fun NavGraphBuilder.detailsRoute(appState: QuranAppState) {
-    composable<Details> { backStackEntry ->
-        val surahId = backStackEntry.toRoute<Details>().surahId
-        DetailsScreen(
-            surahId = surahId,
-            onBack = appState.mainNavController::popBackStack,
-            )
+    composable<Details> {
+        DetailsScreen(onBack = appState::mainNavigateUp)
     }
 }

@@ -11,6 +11,6 @@ sealed interface Destination {
     @Serializable
     data object Home:Destination
     @Serializable
-    data class Details(val surahId: Int):Destination
+    data class Details(val surahId: Int, val ayah: Int = 1):Destination
 
 }

@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-/** Outlined card surface; blue and tinted when it is selected or playing. */
 @Composable
 internal fun Modifier.cardSurface(highlighted: Boolean = false): Modifier = this
     .clip(MaterialTheme.shapes.large)

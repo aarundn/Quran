@@ -22,10 +22,6 @@ import com.example.quran.R
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/**
- * Top bar of every screen. Pass [QuranIcons.Menu] on the home screen and keep the default back
- * arrow elsewhere. Search and text size go into [actions], for example with [TopBarAction].
- */
 @Composable
 fun QuranTopBar(
     title: String,

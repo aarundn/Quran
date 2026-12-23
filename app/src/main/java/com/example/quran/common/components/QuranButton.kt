@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.core.ui.theme.LightColors
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** [OnBlueCard] is the light button of the blue cards. Like them, it looks the same in both themes. */
 enum class QuranButtonType { Primary, Secondary, Tertiary, Text, OnBlueCard }
 enum class QuranButtonSize(val height: Dp) { Large(48.dp), Medium(40.dp) }
 

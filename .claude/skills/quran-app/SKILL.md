@@ -1,0 +1,73 @@
+---
+name: quran-app
+description: Structure, theme, data and coding rules of this Quran Android app (Kotlin, Jetpack Compose, Material 3, Hilt, Ktor, Room). Use before adding or changing any screen, component, theme value, API, repository, database table or dependency in this project.
+---
+
+# Quran app
+
+## Simple first
+
+- Build the smallest version that a professional app would ship. Add complexity only when a real need appears.
+- Use what Material 3, Compose or a library already in the project offers before writing something custom.
+- For a new kind of problem, look at how a well-known open-source app solves it, then copy the idea, not its size.
+- Do only what was asked. Leave other screens and layers alone, and mention what you noticed instead.
+- Delete code, resources and libraries that your change leaves unused.
+
+## Comments
+
+- No comments on models, injection, components or functions whose name already says it.
+- Write one only for what the code cannot show: a trap, a license, an odd value in outside data, a TODO.
+
+## Structure
+
+Clean Architecture in one module, package `com.example.quran`:
+
+| Package | Holds |
+|---|---|
+| `core` | Activity, app state, theme (`core/ui/theme`), icons, network monitor |
+| `common` | Shared components (`common/components`) and navigation |
+| `domain` | Models and repository interfaces, without Android code |
+| `data` | `remote` (Ktor APIs and DTOs), `local` (Room), `repository` (implementations) |
+| `di` | Hilt modules |
+| `features/<name>/presentation/<screen>` | Screen, ViewModel, State, Navigation |
+
+- Data goes one way: API → Room → repository `Flow` → ViewModel `StateFlow` → screen.
+- A screen is split in two: `XScreen` gets the ViewModel, `XContent` takes only state and callbacks so it can be previewed.
+- ViewModels use repository interfaces, never a DAO or an `HttpClient`.
+- Add a use case only when logic is shared or does not fit in a repository.
+- Add a screen as a `Destination` with its own `xRoute` in `Navigation.kt`.
+
+## Theme
+
+- Read colors, text and shapes from `MaterialTheme`. The palette, type scale and shapes in `core/ui/theme` fill Material's own roles.
+- Add a custom value only when Material has no role for it. Those that exist: `BlueCard` and `OnBlueCard`, `QuranTheme.typography`, `AyahTextSize`, `QuranSpacing`.
+- Blue cards look the same in light and dark. Everything else must work in both.
+- Fonts: Thmanyah for headlines and `titleLarge`, IBM Plex Sans Arabic for the rest, Amiri Quran for ayahs.
+- Never commit `thmanyah_serif_display_bold.otf`: its license forbids sharing the file and the repository is public.
+- Reuse `common/components` and `QuranIcons` before drawing something new.
+- The design comes from `figma-plugin/code.js`; previews of it are in `logo/`.
+
+## Language
+
+- Arabic is the default and right to left. Put every text in both `values` and `values-en`.
+- Show numbers with `localizedDigits`. Use `start` and `end`, never left and right.
+
+## Data
+
+- `@TextApi`: Hafs and Warsh text of the King Fahd Complex, fixed to one version, downloaded once into Room.
+- `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
+- Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
+- Draw Quran text with `AyahText`, or with `forQuranFont()` when drawing it by hand: the font needs other codes for some marks.
+- Never change the Quran text, and never store an incomplete one.
+
+## Connectivity
+
+- `NetworkMonitor.isOnline` is the only source. The app-wide offline message lives in `QuranAppContent`; do not repeat it in screens.
+- Reading works offline. Use the monitor to inform or to retry, never to block a request: handle its `IOException` instead.
+
+## Before finishing
+
+- Run `./gradlew :app:assembleDebug :app:testDebugUnitTest`.
+- Add or update the preview of a changed component in `app/src/debug`, and a unit test for logic.
+- Say what was not tested, such as anything not seen on a phone.
+- Commit or push only when asked.

@@ -6,19 +6,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.navigation.compose.rememberNavController
 import com.example.quran.common.navigation.Destination
-import com.example.quran.common.navigation.MainNavHost
+import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.core.ui.theme.QuranTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import javax.inject.Inject
 
 private const val DEFAULT_LANGUAGE = "ar"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    /** The app is in Arabic, right to left, whatever the language of the phone. */
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         applyOverrideConfiguration(
@@ -36,10 +38,10 @@ class MainActivity : ComponentActivity() {
             val startDestination = Destination.GetStarted
             val state = rememberQuranAppState(
                 mainStartDestination = startDestination,
-                mainNavController = rememberNavController()
+                networkMonitor = networkMonitor,
             )
             QuranTheme {
-                MainNavHost(appState = state)
+                QuranAppContent(appState = state)
             }
         }
     }

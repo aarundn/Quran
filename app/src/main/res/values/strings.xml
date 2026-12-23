@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">القرآن الكريم</string>
     <string name="asslamualaikum">السلام عليكم</string>
-    <string name="quran_app">القرآن الكريم</string>
     <string name="no_data">لا توجد بيانات</string>
 
     <!-- Design system components -->

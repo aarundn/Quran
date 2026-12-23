@@ -9,7 +9,6 @@ import com.example.quran.core.QuranAppState
 
 fun NavController.navigateToHomeScreen() {
     navigate(Home) {
-        // Back from Home leaves the app instead of returning to the welcome screen.
         popUpTo<GetStarted> { inclusive = true }
         launchSingleTop = true
     }

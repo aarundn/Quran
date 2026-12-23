@@ -2,39 +2,44 @@ package com.example.quran.core
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.quran.common.navigation.Destination
+import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.features.surah.presentation.details.navigateToDetailsScreen
 import com.example.quran.features.surah.presentation.home.navigateToHomeScreen
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 @Composable
 fun rememberQuranAppState(
     mainStartDestination: Destination,
+    networkMonitor: NetworkMonitor,
     mainNavController: NavHostController = rememberNavController(),
-): QuranAppState {
-    return remember(
-        mainStartDestination,
-        mainNavController,
-    ) {
-        QuranAppState(
-            mainStartDestination = mainStartDestination,
-            mainNavController = mainNavController
-        )
-    }
+    scope: CoroutineScope = rememberCoroutineScope(),
+): QuranAppState = remember(mainStartDestination, networkMonitor, mainNavController, scope) {
+    QuranAppState(mainStartDestination, mainNavController, networkMonitor, scope)
 }
 
 class QuranAppState(
     val mainStartDestination: Destination,
     val mainNavController: NavHostController,
+    networkMonitor: NetworkMonitor,
+    scope: CoroutineScope,
 ) {
-
+    val isOffline = networkMonitor.isOnline
+        .map { !it }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), initialValue = false)
 
     val canMainNavigateUp: Boolean
         @Composable get() = mainNavController.previousBackStackEntry != null
 
-    fun mainNavigateUp() = mainNavController.navigateUp()
+    fun mainNavigateUp() {
+        mainNavController.navigateUp()
+    }
     fun goToHome() = mainNavController.navigateToHomeScreen()
-    fun goToDetail(surahId: Int) = mainNavController.navigateToDetailsScreen(surahId = surahId)
+    fun goToDetail(surahId: Int, ayah: Int) = mainNavController.navigateToDetailsScreen(surahId, ayah)
 }

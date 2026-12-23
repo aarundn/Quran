@@ -1,6 +1,8 @@
 package com.example.quran.data
 
+import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.remote.AyahDto
+import com.example.quran.data.repository.toAyah
 import com.example.quran.data.repository.toEntity
 import com.example.quran.data.repository.toInfo
 import com.example.quran.data.repository.toSurahs
@@ -9,7 +11,6 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The two text files name their fields differently and write the page differently. */
 class QuranTextTest {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -36,5 +37,11 @@ class QuranTextTest {
         assertEquals(2, surah.ayahCount)
         assertEquals(true, surah.toInfo().medinan)
         assertEquals("الشُّورى", listOf(ayah.copy(surah = 42)).toSurahs(Riwaya.Warsh).single().name)
+    }
+
+    @Test
+    fun leavesOutTheNumberAtTheEndOfAnAyah() {
+        val entity = QuranAyahEntity(Riwaya.Hafs, 112, 2, "ٱللَّهُ ٱلصَّمَدُ\u00A0٢", 30, 604, 5, 5)
+        assertEquals("ٱللَّهُ ٱلصَّمَدُ", entity.toAyah().text)
     }
 }

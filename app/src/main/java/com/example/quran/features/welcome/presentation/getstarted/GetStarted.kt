@@ -35,7 +35,6 @@ fun GetStartedScreen(
             .background(MaterialTheme.colorScheme.surface)
             .safeDrawingPadding(),
     ) {
-        // Scrolls only when the text does not fit, on small screens or with very large text.
         Column(
             modifier = Modifier
                 .weight(1f)

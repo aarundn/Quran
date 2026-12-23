@@ -14,7 +14,6 @@ import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
 
-/** Eight-pointed star around a surah, ayah or juz number. */
 @Composable
 fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
@@ -23,7 +22,6 @@ fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     }
 }
 
-/** ٥٦٢ when the app is in Arabic, 562 otherwise. */
 @Composable
 fun localizedDigits(number: Int): String = localizedDigits(number.toString())
 
@@ -31,7 +29,6 @@ fun localizedDigits(number: Int): String = localizedDigits(number.toString())
 fun localizedDigits(text: String): String =
     if (stringResource(R.string.language_code) == "ar") text.toArabicDigits() else text
 
-/** 562 becomes ٥٦٢. */
 fun Int.toArabicDigits(): String = toString().toArabicDigits()
 
 fun String.toArabicDigits(): String = map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")

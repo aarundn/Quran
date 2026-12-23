@@ -42,7 +42,6 @@ interface QuranDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAyahs(ayahs: List<QuranAyahEntity>)
 
-    /** All or nothing, so an interrupted save never leaves half a Quran. */
     @Transaction
     suspend fun saveText(surahs: List<QuranSurahEntity>, ayahs: List<QuranAyahEntity>) {
         insertAyahs(ayahs)

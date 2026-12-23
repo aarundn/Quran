@@ -29,7 +29,6 @@ import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** One reciter. Tapping the row selects it; play previews the voice. */
 @Composable
 fun ReciterRow(
     name: String,
@@ -70,7 +69,6 @@ fun ReciterRow(
     }
 }
 
-/** A riwaya with a sample ayah, so the difference shows before choosing. */
 @Composable
 fun RiwayaCard(
     name: String,
@@ -97,7 +95,6 @@ fun RiwayaCard(
     }
 }
 
-/** Entry of the side menu. [value] shows the current setting, such as the chosen reciter. */
 @Composable
 fun QuranMenuItem(
     @DrawableRes icon: Int,

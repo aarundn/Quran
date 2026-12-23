@@ -26,16 +26,15 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.quran.common.components.quran.forQuranFont
 import com.example.quran.common.components.quran.toArabicDigits
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.quranText
 
-/** One of the 15 lines of a printed page. */
 @Immutable
 sealed interface MushafLine {
     data class Title(val text: String) : MushafLine
     data class Bismillah(val text: String) : MushafLine
-    /** Words in reading order. The number of an ayah counts as a word: "۝١". */
     data class Words(val words: List<String>) : MushafLine
 }
 
@@ -47,11 +46,6 @@ data class MushafPageContent(
     val lines: List<MushafLine>,
 )
 
-/**
- * A page with the same lines as the printed Mushaf. The longest line decides the size of the text,
- * so no line ever wraps, and the other lines spread their words until both edges meet.
- * Place pages under each other in a LazyColumn for vertical reading.
- */
 @Composable
 fun MushafPage(page: MushafPageContent, modifier: Modifier = Modifier) {
     val type = MaterialTheme.typography
@@ -61,7 +55,7 @@ fun MushafPage(page: MushafPageContent, modifier: Modifier = Modifier) {
     val widest = remember(page, measurer) {
         val sample = quranText(100, 200)
         page.lines.filterIsInstance<MushafLine.Words>().maxOfOrNull { line ->
-            measurer.measure(line.words.joinToString(" "), sample, softWrap = false).let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
+            measurer.measure(line.words.joinToString(" ").forQuranFont(), sample, softWrap = false).let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
         } ?: (MUSHAF_WIDTH / 17)
     }
     Column(
@@ -90,7 +84,6 @@ fun MushafPage(page: MushafPageContent, modifier: Modifier = Modifier) {
     }
 }
 
-/** Draws words from the right edge to the left edge; a single text is centered. */
 @Composable
 private fun PageLine(
     words: List<String>,
@@ -110,7 +103,7 @@ private fun PageLine(
                     lineHeight = size.height.toSp(),
                     color = color,
                 )
-                val parts = words.map { measurer.measure(it, style, softWrap = false) }
+                val parts = words.map { measurer.measure(it.forQuranFont(), style, softWrap = false) }
                 val free = size.width - parts.sumOf { it.size.width }
                 val gap = if (parts.size > 1) free / (parts.size - 1) else 0f
                 onDrawBehind {

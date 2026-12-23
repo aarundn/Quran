@@ -20,7 +20,6 @@ import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 
-/** One ayah with its actions. [playing] marks the ayah being recited. */
 @Composable
 fun AyahCard(
     number: Int,
@@ -64,7 +63,6 @@ fun AyahCard(
     }
 }
 
-/** A saved ayah. Tapping the card opens it; the icon removes it. */
 @Composable
 fun BookmarkCard(
     reference: String,
@@ -86,7 +84,6 @@ fun BookmarkCard(
     }
 }
 
-/** Quran text always reads from the right, whatever the language of the phone. */
 @Composable
 fun AyahText(
     text: String,
@@ -95,10 +92,14 @@ fun AyahText(
     textAlign: TextAlign = TextAlign.Right,
 ) {
     Text(
-        text = text,
+        text = text.forQuranFont(),
         style = textSize.style,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
         modifier = modifier.fillMaxWidth(),
     )
 }
+
+// The King Fahd text writes the open tanween with codes that Amiri Quran draws as other marks.
+fun String.forQuranFont(): String =
+    replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')

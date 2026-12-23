@@ -39,7 +39,6 @@ import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import kotlin.math.roundToInt
 
-/** Five reading sizes. The smallest is on the reading side, so on the right in Arabic. */
 @Composable
 fun TextSizeSlider(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -93,7 +92,6 @@ fun TextSizeSlider(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit, mod
     )
 }
 
-/** Content of the text size sheet. Put it inside a `QuranBottomSheet`. */
 @Composable
 fun TextSizeSheet(
     size: AyahTextSize,
