@@ -19,6 +19,8 @@ class MainViewModel @Inject constructor(
 
     val settings = preferences.settings
 
+    fun setWelcomed() = update { copy(welcomed = true) }
+
     fun setTheme(theme: AppTheme) = update { copy(theme = theme) }
 
     fun setLanguage(language: AppLanguage) = update {

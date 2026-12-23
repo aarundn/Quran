@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.common.navigation.Destination
 import com.example.quran.core.network.NetworkMonitor
@@ -61,8 +62,10 @@ class MainActivity : ComponentActivity() {
                 val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
                 enableEdgeToEdge(bars, bars)
             }
+            // Kept while the app is open, because a new start destination would reset the navigation.
+            val welcomed = rememberSaveable { settings.welcomed }
             val state = rememberQuranAppState(
-                mainStartDestination = Destination.GetStarted,
+                mainStartDestination = if (welcomed) Destination.Home else Destination.GetStarted,
                 networkMonitor = networkMonitor,
             )
             QuranTheme(darkTheme = darkTheme, numbers = settings.numbers, riwaya = settings.riwaya, quranFont = settings.quranFont) {

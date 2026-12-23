@@ -17,6 +17,7 @@ private const val RIWAYA = "riwaya"
 private const val WARSH_LETTERS = "warsh_letters"
 private const val HAFS_RECITATION = "hafs_recitation"
 private const val WARSH_RECITATION = "warsh_recitation"
+private const val WELCOMED = "welcomed"
 
 @Singleton
 class SettingsPreferences @Inject constructor(@ApplicationContext context: Context) {
@@ -36,6 +37,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             putString(WARSH_LETTERS, settings.warshLetters.name)
             putString(HAFS_RECITATION, settings.hafsRecitation.toString())
             putString(WARSH_RECITATION, settings.warshRecitation.toString())
+            putString(WELCOMED, settings.welcomed.toString())
         }
     }
 
@@ -49,6 +51,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             warshLetters = preferences.enum(WARSH_LETTERS, default.warshLetters),
             hafsRecitation = preferences.int(HAFS_RECITATION, default.hafsRecitation),
             warshRecitation = preferences.int(WARSH_RECITATION, default.warshRecitation),
+            welcomed = preferences.getString(WELCOMED, null)?.toBoolean() ?: default.welcomed,
         )
     }
 }

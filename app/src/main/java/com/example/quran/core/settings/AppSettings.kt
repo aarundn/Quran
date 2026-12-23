@@ -13,6 +13,7 @@ data class AppSettings(
     val warshLetters: WarshLetters = WarshLetters.Eastern,
     val hafsRecitation: Int = 123, // Mishary Alafasy
     val warshRecitation: Int = 52, // Abdul Basit
+    val welcomed: Boolean = false,
 ) {
     fun recitation(riwaya: Riwaya): Int = when (riwaya) {
         Riwaya.Hafs -> hafsRecitation

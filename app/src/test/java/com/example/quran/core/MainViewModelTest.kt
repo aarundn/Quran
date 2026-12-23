@@ -36,6 +36,13 @@ class MainViewModelTest {
     }
 
     @Test
+    fun welcomesOnlyOnce() {
+        assertEquals(false, reopened().welcomed)
+        MainViewModel(SettingsPreferences(context)).setWelcomed()
+        assertEquals(true, reopened().welcomed)
+    }
+
+    @Test
     fun choosingTheSameLanguageKeepsTheNumbers() {
         MainViewModel(SettingsPreferences(context)).run {
             setNumbers(NumberStyle.Latin)

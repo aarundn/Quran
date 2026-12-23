@@ -59,7 +59,7 @@ fun MainNavHost(
         modifier = modifier,
     )
     {
-        getStartedRoute(appState = appState)
+        getStartedRoute(appState, mainViewModel)
         homeRoute(appState, mainViewModel)
         detailsRoute(appState, mainViewModel)
         mushafRoute(appState, mainViewModel)
