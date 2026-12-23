@@ -42,6 +42,7 @@ class QuranAppState(
     }
     fun goToHome() = mainNavController.navigateToHomeScreen()
     fun goToDetail(surahId: Int, ayah: Int) = mainNavController.navigateToDetailsScreen(surahId, ayah)
+    fun goToMushaf() = mainNavController.navigate(Destination.Mushaf) { launchSingleTop = true }
     fun goToLanguage() = mainNavController.navigate(Destination.Language) { launchSingleTop = true }
     fun goToTheme() = mainNavController.navigate(Destination.Theme) { launchSingleTop = true }
 }

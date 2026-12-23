@@ -14,6 +14,7 @@ import com.example.quran.core.QuranAppState
 import com.example.quran.features.settings.presentation.settingsRoutes
 import com.example.quran.features.surah.presentation.details.detailsRoute
 import com.example.quran.features.surah.presentation.home.homeRoute
+import com.example.quran.features.surah.presentation.mushaf.mushafRoute
 import com.example.quran.features.welcome.presentation.getstarted.getStartedRoute
 
 @Composable
@@ -56,6 +57,7 @@ fun MainNavHost(
         getStartedRoute(appState = appState)
         homeRoute(appState, mainViewModel)
         detailsRoute(appState, mainViewModel)
+        mushafRoute(appState)
         settingsRoutes(appState, mainViewModel)
     }
 

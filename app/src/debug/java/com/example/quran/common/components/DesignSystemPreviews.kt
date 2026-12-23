@@ -23,9 +23,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.mushaf.AutoScrollBar
 import com.example.quran.common.components.mushaf.AutoScrollSpeed
-import com.example.quran.common.components.mushaf.MushafLine
 import com.example.quran.common.components.mushaf.MushafPage
-import com.example.quran.common.components.mushaf.MushafPageContent
 import com.example.quran.common.components.mushaf.MushafToolbar
 import com.example.quran.common.components.mushaf.SpeedSheet
 import com.example.quran.common.components.quran.AyahCard
@@ -56,6 +54,10 @@ import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
+import com.example.quran.domain.model.MushafLine
+import com.example.quran.domain.model.MushafPage
+import com.example.quran.domain.model.MushafWord
+import com.example.quran.domain.model.SurahInfo
 
 private const val AYAH_1 = "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"
 private const val AYAH_2 = "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ"
@@ -167,7 +169,7 @@ fun SettingsPreview() = Sample {
 fun MushafPreview() = Sample {
     var speed by remember { mutableStateOf(AutoScrollSpeed.X1) }
     var playing by remember { mutableStateOf(true) }
-    MushafPage(samplePage)
+    MushafPage(samplePage.number, samplePage, "سورة الملك")
     MushafToolbar({}, {}, {}, {}, {})
     AutoScrollBar(playing, speed, { playing = !playing }, { speed = it }, {}, {}, Modifier.padding(QuranSpacing.lg))
     AutoScrollBar(false, AutoScrollSpeed.X0_5, {}, {}, {}, {}, Modifier.padding(horizontal = QuranSpacing.lg))
@@ -202,11 +204,13 @@ private fun SettingsDark() = Dark { SettingsPreview() }
 @Composable
 private fun MushafDark() = Dark { MushafPreview() }
 
-private val samplePage = MushafPageContent(
+private val alMulk = SurahInfo(67, "المُلك", "Al-Mulk", 30, medinan = false)
+
+private val samplePage = MushafPage(
     number = 562,
-    surahName = "سورة الملك",
-    juzName = "الجزء التاسع والعشرون",
-    lines = listOf(MushafLine.Title("سُورَةُ المُلۡكِ"), MushafLine.Bismillah("بِسْـــــــــــــمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")) + listOf(
+    surah = alMulk,
+    juz = 29,
+    lines = listOf(MushafLine.SurahTitle(alMulk), MushafLine.Basmala) + listOf(
         "تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ ۝١ ٱلَّذِى خَلَقَ",
         "ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًۭاۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ ۝٢",
         "ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍۢ طِبَاقًۭاۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن",
@@ -220,7 +224,7 @@ private val samplePage = MushafPageContent(
         "إِلَّا فِى ضَلَـٰلٍۢ كَبِيرٍۢ ۝٩ وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ",
         "ٱلسَّعِيرِ ۝١٠ فَٱعْتَرَفُوا۟ بِذَنۢبِهِمْ فَسُحْقًۭا لِّأَصْحَـٰبِ ٱلسَّعِيرِ ۝١١",
         "إِنَّ ٱلَّذِينَ يَخْشَوْنَ رَبَّهُم بِٱلْغَيْبِ لَهُم مَّغْفِرَةٌۭ وَأَجْرٌۭ كَبِيرٌۭ ۝١٢",
-    ).map { MushafLine.Words(it.split(" ")) },
+    ).map { line -> MushafLine.Words(line.split(" ").map { MushafWord(it.removePrefix("۝"), 67, 1) }, centered = false) },
 )
 
 val LocalPreviewDark = androidx.compose.runtime.staticCompositionLocalOf { false }

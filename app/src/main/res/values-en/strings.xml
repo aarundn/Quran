@@ -23,6 +23,7 @@
     <string name="action_slower">Slower</string>
     <string name="text_size">Text size</string>
     <string name="text_size_note">Applies to the Mushaf and surah pages</string>
+    <string name="mushaf_hafs">Hafs Mushaf</string>
     <string name="mushaf_index">Index</string>
     <string name="mushaf_auto_scroll">Auto scroll</string>
     <string name="mushaf_listen">Listen</string>

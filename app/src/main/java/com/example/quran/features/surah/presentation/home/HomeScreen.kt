@@ -58,12 +58,13 @@ fun HomeScreen(
     settings: AppSettings,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToDetails: (surah: Int, ayah: Int) -> Unit,
+    goToMushaf: () -> Unit,
     goToLanguage: () -> Unit,
     goToTheme: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, settings, viewModel::load, onTextSizeChange, goToDetails, goToLanguage, goToTheme)
+    HomeContent(state, settings, viewModel::load, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToTheme)
 }
 
 @Composable
@@ -73,6 +74,7 @@ fun HomeContent(
     onRetry: () -> Unit,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToDetails: (surah: Int, ayah: Int) -> Unit,
+    goToMushaf: () -> Unit,
     goToLanguage: () -> Unit,
     goToTheme: () -> Unit,
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
@@ -81,7 +83,7 @@ fun HomeContent(
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
     var showTextSize by rememberSaveable { mutableStateOf(false) }
-    // TODO: open search, Mushaf, bookmarks, reciters, riwaya and about once those screens are built
+    // TODO: open search, bookmarks, reciters, riwaya and about once those screens are built
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -96,6 +98,7 @@ fun HomeContent(
                 scope.launch { drawerState.close() }
                 when (item) {
                     DrawerItem.Home -> Unit
+                    DrawerItem.Mushaf -> goToMushaf()
                     DrawerItem.Language -> goToLanguage()
                     DrawerItem.TextSize -> showTextSize = true
                     DrawerItem.Theme -> goToTheme()
@@ -120,7 +123,7 @@ fun HomeContent(
             snackbarHost = { SnackbarHost(snackbar) },
         ) { innerPadding ->
             when {
-                state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
+                state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = goToMushaf)
                 state.error != null -> ErrorState(state.error, onRetry, Modifier.padding(innerPadding))
                 else -> HomeSkeleton(innerPadding)
             }
