@@ -1,12 +1,13 @@
 package com.example.quran.data
 
 import com.example.quran.data.local.QuranAyahEntity
+import com.example.quran.data.local.parseSurahs
 import com.example.quran.data.remote.AyahDto
 import com.example.quran.data.repository.toAyah
 import com.example.quran.data.repository.toEntity
 import com.example.quran.data.repository.toInfo
-import com.example.quran.data.repository.toSurahs
 import com.example.quran.domain.model.Riwaya
+import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,11 +33,17 @@ class QuranTextTest {
             "line_start":15,"line_end":1,"aya_no":42,"aya_text":"text"}"""
         )
         assertEquals(85, ayah.toEntity(Riwaya.Warsh).page)
-        val surah = listOf(ayah, ayah.copy(number = 43)).toSurahs(Riwaya.Warsh).single()
-        assertEquals("النِّسَاء", surah.name)
-        assertEquals(2, surah.ayahCount)
-        assertEquals(true, surah.toInfo().medinan)
-        assertEquals("الشُّورى", listOf(ayah.copy(surah = 42)).toSurahs(Riwaya.Warsh).single().name)
+    }
+
+    @Test
+    fun readsTheSurahsOfEachRiwaya() {
+        val lines = File("src/main/assets/quran/surahs.txt").readLines()
+        val hafs = parseSurahs(lines.asSequence(), Riwaya.Hafs)
+        val warsh = parseSurahs(lines.asSequence(), Riwaya.Warsh)
+        assertEquals(listOf(114, 114), listOf(hafs.size, warsh.size))
+        assertEquals(listOf(6236, 6214), listOf(hafs.sumOf { it.ayahCount }, warsh.sumOf { it.ayahCount }))
+        assertEquals("الشُّورى", hafs[41].name)
+        assertEquals(true, hafs[1].toInfo().medinan)
     }
 
     @Test

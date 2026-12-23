@@ -2,6 +2,7 @@ package com.example.quran.features.search.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,14 +44,17 @@ import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranSearchField
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
+import com.example.quran.common.components.message
 import com.example.quran.common.components.quran.AyahText
 import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.common.components.quran.cardSurface
 import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.common.components.title
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.AyahMatch
+import com.example.quran.domain.model.DataError
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 
@@ -77,6 +82,7 @@ fun SearchScreen(
             onOpenAyah(surah, ayah)
         },
         onBack = onBack,
+        onRetry = viewModel::load,
     )
 }
 
@@ -91,6 +97,7 @@ fun SearchContent(
     onClearRecent: () -> Unit,
     onOpenAyah: (surah: Int, ayah: Int) -> Unit,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -129,7 +136,7 @@ fun SearchContent(
                 modifier = modifier,
                 actionType = QuranButtonType.Secondary,
             )
-            else -> ResultList(results, textSize, onOpenAyah, modifier)
+            else -> ResultList(results, textSize, onOpenAyah, onRetry, modifier)
         }
     }
 }
@@ -157,12 +164,34 @@ private fun RecentList(recent: List<String>, onSelect: (String) -> Unit, onClear
 }
 
 @Composable
-private fun ResultList(results: SearchResults, textSize: AyahTextSize, onOpen: (surah: Int, ayah: Int) -> Unit, modifier: Modifier) {
+private fun ResultList(
+    results: SearchResults,
+    textSize: AyahTextSize,
+    onOpen: (surah: Int, ayah: Int) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+) {
     LazyColumn(modifier, contentPadding = PaddingValues(QuranSpacing.lg)) {
         if (results.surahs.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.surahs), note = resultCount(results.surahs.size)) }
             items(results.surahs, key = { it.number }) { surah ->
                 SurahRow(surah.number, surahTitle(surah.name, surah.englishName), surahDetails(surah), onClick = { onOpen(surah.number, 1) })
+            }
+        }
+        if (results.loading) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(QuranSpacing.lg), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+        }
+        if (results.error != null) {
+            item {
+                EmptyState(
+                    icon = if (results.error == DataError.Offline) QuranIcons.Offline else QuranIcons.Info,
+                    title = stringResource(results.error.title),
+                    message = stringResource(results.error.message),
+                    actionText = stringResource(R.string.action_retry),
+                    onAction = onRetry,
+                )
             }
         }
         if (results.ayahs.isNotEmpty()) {

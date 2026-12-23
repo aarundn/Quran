@@ -5,7 +5,6 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +35,9 @@ interface QuranDao {
     suspend fun ayahPlaces(riwaya: Riwaya): List<AyahPlace>
 
     @Query("SELECT EXISTS(SELECT 1 FROM quran_surah WHERE riwaya = :riwaya)")
+    suspend fun hasSurahs(riwaya: Riwaya): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM quran_ayah WHERE riwaya = :riwaya)")
     suspend fun hasText(riwaya: Riwaya): Boolean
 
     @Query(
@@ -83,10 +85,4 @@ interface QuranDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAyahs(ayahs: List<QuranAyahEntity>)
-
-    @Transaction
-    suspend fun saveText(surahs: List<QuranSurahEntity>, ayahs: List<QuranAyahEntity>) {
-        insertAyahs(ayahs)
-        insertSurahs(surahs)
-    }
 }

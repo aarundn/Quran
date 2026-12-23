@@ -11,6 +11,7 @@ import com.example.quran.domain.model.SurahInfo
 import kotlinx.coroutines.flow.Flow
 
 interface QuranRepository {
+    /** The names come with the app and need no connection. */
     fun surahs(riwaya: Riwaya): Flow<List<SurahInfo>>
 
     fun ayahs(riwaya: Riwaya, surahNumber: Int): Flow<List<Ayah>>
@@ -25,5 +26,6 @@ interface QuranRepository {
 
     suspend fun search(riwaya: Riwaya, query: String): List<AyahMatch>
 
+    /** Downloads the text once, before the ayahs are read for the first time. */
     suspend fun ensureText(riwaya: Riwaya): DataResult<Unit>
 }

@@ -7,10 +7,12 @@ import androidx.navigation.toRoute
 import com.example.quran.R
 import com.example.quran.common.components.message
 import com.example.quran.common.navigation.Destination.Details
+import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.core.player.SurahPlayer
 import com.example.quran.core.player.title
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.AyahRef
+import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.DownloadState
 import com.example.quran.domain.model.Recitation
@@ -44,6 +46,7 @@ class DetailsViewModel @Inject constructor(
     private val downloads: DownloadRepository,
     private val player: SurahPlayer,
     private val preferences: SettingsPreferences,
+    networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     private val riwaya = preferences.settings.value.riwaya
@@ -51,6 +54,8 @@ class DetailsViewModel @Inject constructor(
     private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
     val startAyah = route.ayah
+    private val error = MutableStateFlow<DataError?>(null)
+    private var loading: Job? = null
     private var starting: Job? = null
     private val _repeatingAyah = MutableStateFlow<Int?>(null)
     val repeatingAyah = _repeatingAyah.asStateFlow()
@@ -58,8 +63,9 @@ class DetailsViewModel @Inject constructor(
     val state = combine(
         quranRepository.surahs(riwaya),
         quranRepository.ayahs(riwaya, route.surahId),
-    ) { surahs, ayahs ->
-        DetailsState(surahs.find { it.number == route.surahId }, ayahs)
+        error,
+    ) { surahs, ayahs, error ->
+        DetailsState(surahs.find { it.number == route.surahId }, ayahs, error)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailsState())
 
     val playing = player.state.map { it != null && it.playing }
@@ -81,9 +87,22 @@ class DetailsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     init {
+        load()
+        viewModelScope.launch {
+            networkMonitor.isOnline.collect { online -> if (online && error.value == DataError.Offline) load() }
+        }
         viewModelScope.launch {
             player.state.map { it != null && it.failed }.distinctUntilChanged().filter { it }
                 .collect { _messages.send(R.string.playback_failed) }
+        }
+    }
+
+    fun load() {
+        error.value = null
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            val result = quranRepository.ensureText(riwaya)
+            if (result is DataResult.Failure) error.value = result.error
         }
     }
 

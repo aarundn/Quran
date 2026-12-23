@@ -34,6 +34,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
+import com.example.quran.common.components.ErrorState
 import com.example.quran.common.components.KeepScreenOn
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SkeletonBlock
@@ -102,6 +103,7 @@ fun DetailsScreen(
         },
         repeatingAyah = repeatingAyah,
         onRepeatAyah = viewModel::toggleRepeat,
+        onRetry = viewModel::load,
     )
     if (askToDelete) {
         AlertDialog(
@@ -138,6 +140,7 @@ fun DetailsContent(
     onDownload: () -> Unit = {},
     repeatingAyah: Int? = null,
     onRepeatAyah: (Int) -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -161,7 +164,7 @@ fun DetailsContent(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
         if (surah == null || state.ayahs.isEmpty()) {
-            DetailsSkeleton(innerPadding)
+            if (state.error != null) ErrorState(state.error, onRetry, Modifier.padding(innerPadding)) else DetailsSkeleton(innerPadding)
         } else {
             AyahList(
                 surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah,

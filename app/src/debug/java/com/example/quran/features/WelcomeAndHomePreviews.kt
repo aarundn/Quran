@@ -42,21 +42,9 @@ fun HomeFirstVisitPreview() = Home(HomeState(sampleSurahs))
 @Composable
 fun HomeLoadingPreview() = Home(HomeState())
 
-@Preview(name = "Home, offline", locale = "ar", widthDp = 390, heightDp = 844)
-@Composable
-fun HomeOfflinePreview() = Home(HomeState(error = DataError.Offline))
-
-@Preview(name = "Home, server error", locale = "ar", widthDp = 390, heightDp = 844)
-@Composable
-fun HomeServerErrorPreview() = Home(HomeState(error = DataError.Server))
-
-@Preview(name = "Home, other error", locale = "ar", widthDp = 390, heightDp = 844)
-@Composable
-fun HomeErrorPreview() = Home(HomeState(error = DataError.Other))
-
 @Composable
 private fun Home(state: HomeState, drawer: DrawerValue = DrawerValue.Closed) = QuranTheme {
-    HomeContent(state, AppSettings(), {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, rememberDrawerState(drawer))
+    HomeContent(state, AppSettings(), {}, { _, _ -> }, {}, {}, {}, {}, {}, rememberDrawerState(drawer))
 }
 
 @Preview(name = "Menu", locale = "ar", widthDp = 390, heightDp = 844)
@@ -89,6 +77,10 @@ fun SurahPreview() = Surah(
 @Preview(name = "Surah, loading", locale = "ar", widthDp = 390, heightDp = 844)
 @Composable
 fun SurahLoadingPreview() = Surah(DetailsState())
+
+@Preview(name = "Surah, offline", locale = "ar", widthDp = 390, heightDp = 844)
+@Composable
+fun SurahOfflinePreview() = Surah(DetailsState(sampleSurahs.first(), error = DataError.Offline))
 
 @Composable
 private fun Surah(state: DetailsState) = QuranTheme { DetailsContent(state, startAyah = 1, AyahTextSize.Medium, {}, onBack = {}, onRead = {}) }

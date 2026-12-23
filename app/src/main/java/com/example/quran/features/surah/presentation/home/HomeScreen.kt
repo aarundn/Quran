@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
-import com.example.quran.common.components.ErrorState
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
 import com.example.quran.common.components.SkeletonBlock
@@ -69,7 +68,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(
-        state, settings, viewModel::load, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToRiwaya, goToReciters, goToTheme,
+        state, settings, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToRiwaya, goToReciters, goToTheme,
         bottomBar = { PlayerBar(onOpen = goToPlayer) },
         goToBookmarks = goToBookmarks,
         goToAbout = goToAbout,
@@ -81,7 +80,6 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeState,
     settings: AppSettings,
-    onRetry: () -> Unit,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToDetails: (surah: Int, ayah: Int) -> Unit,
     goToMushaf: () -> Unit,
@@ -132,10 +130,10 @@ fun HomeContent(
             },
             bottomBar = bottomBar,
         ) { innerPadding ->
-            when {
-                state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = goToMushaf)
-                state.error != null -> ErrorState(state.error, onRetry, Modifier.padding(innerPadding))
-                else -> HomeSkeleton(innerPadding)
+            if (state.surahs.isEmpty()) {
+                HomeSkeleton(innerPadding)
+            } else {
+                SurahList(state, innerPadding, goToDetails, onOpenMushaf = goToMushaf)
             }
         }
     }

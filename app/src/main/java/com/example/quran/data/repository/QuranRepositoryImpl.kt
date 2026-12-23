@@ -5,6 +5,7 @@ import com.example.quran.data.local.LastReadEntity
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.QuranDao
 import com.example.quran.data.local.QuranSurahEntity
+import com.example.quran.data.local.SurahList
 import com.example.quran.data.remote.AyahDto
 import com.example.quran.data.remote.QuranTextApi
 import com.example.quran.data.utils.resultOf
@@ -15,7 +16,6 @@ import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
-import com.example.quran.domain.model.SURAH_COUNT
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.QuranRepository
 import com.example.quran.domain.search.SearchableText
@@ -25,20 +25,26 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class QuranRepositoryImpl @Inject constructor(
     private val api: QuranTextApi,
     private val dao: QuranDao,
+    private val surahList: SurahList,
 ) : QuranRepository {
 
     @Volatile
     private var searchable: Pair<Riwaya, List<SearchableAyah>>? = null
 
     override fun surahs(riwaya: Riwaya): Flow<List<SurahInfo>> =
-        dao.surahs(riwaya).map { surahs -> surahs.map { it.toInfo() } }
+        dao.surahs(riwaya)
+            .onStart { saveSurahs(riwaya) }
+            .map { surahs -> surahs.map { it.toInfo() } }
+            .flowOn(Dispatchers.IO)
 
     override fun ayahs(riwaya: Riwaya, surahNumber: Int): Flow<List<Ayah>> =
         dao.ayahs(riwaya, surahNumber).map { ayahs -> ayahs.map { it.toAyah() } }
@@ -49,8 +55,8 @@ class QuranRepositoryImpl @Inject constructor(
         dao.saveLastRead(LastReadEntity(riwaya, surahNumber, ayahNumber))
 
     override fun bookmarks(riwaya: Riwaya): Flow<List<AyahBookmark>> =
-        combine(dao.ayahBookmarks(riwaya), dao.surahs(riwaya)) { ayahs, surahs ->
-            val infos = surahs.associate { it.number to it.toInfo() }
+        combine(dao.ayahBookmarks(riwaya), surahs(riwaya)) { ayahs, surahs ->
+            val infos = surahs.associateBy { it.number }
             ayahs.mapNotNull { ayah -> infos[ayah.surah]?.let { AyahBookmark(it, ayah.toAyah()) } }
         }
 
@@ -61,7 +67,7 @@ class QuranRepositoryImpl @Inject constructor(
 
     override suspend fun search(riwaya: Riwaya, query: String): List<AyahMatch> = withContext(Dispatchers.Default) {
         val pattern = searchPattern(query) ?: return@withContext emptyList()
-        val surahs = dao.surahs(riwaya).first().associate { it.number to it.toInfo() }
+        val surahs = surahs(riwaya).first().associateBy { it.number }
         searchableAyahs(riwaya).mapNotNull { (surah, ayah, text) ->
             ensureActive()
             val words = text.find(pattern) ?: return@mapNotNull null
@@ -79,6 +85,7 @@ class QuranRepositoryImpl @Inject constructor(
     }
 
     override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> = withContext(Dispatchers.IO) {
+        saveSurahs(riwaya)
         if (dao.hasText(riwaya)) return@withContext DataResult.Success(Unit)
         when (val ayahs = api.ayahs(riwaya)) {
             is DataResult.Failure -> ayahs
@@ -87,11 +94,12 @@ class QuranRepositoryImpl @Inject constructor(
     }
 
     private suspend fun saveText(riwaya: Riwaya, ayahs: List<AyahDto>) {
-        val surahs = ayahs.toSurahs(riwaya)
-        check(ayahs.size == riwaya.ayahCount && surahs.size == SURAH_COUNT) {
-            "Incomplete $riwaya text: ${surahs.size} surahs, ${ayahs.size} ayahs"
-        }
-        dao.saveText(surahs, ayahs.map { it.toEntity(riwaya) })
+        check(ayahs.size == riwaya.ayahCount) { "Incomplete $riwaya text: ${ayahs.size} ayahs" }
+        dao.insertAyahs(ayahs.map { it.toEntity(riwaya) })
+    }
+
+    private suspend fun saveSurahs(riwaya: Riwaya) {
+        if (!dao.hasSurahs(riwaya)) dao.insertSurahs(surahList.of(riwaya))
     }
 }
 
@@ -108,14 +116,6 @@ internal fun QuranAyahEntity.toAyah() = Ayah(number, text.replace(endNumber, "")
 
 internal fun QuranSurahEntity.toInfo() =
     SurahInfo(number, name, englishName, ayahCount, medinan = number in medinanSurahs)
-
-internal fun List<AyahDto>.toSurahs(riwaya: Riwaya): List<QuranSurahEntity> =
-    groupBy { it.surah }.map { (number, ayahs) ->
-        val first = ayahs.first()
-        // Both files misspell Ash-Shura, with a ya at the end.
-        val name = if (number == 42) "الشُّورى" else first.surahName.trim()
-        QuranSurahEntity(riwaya, number, name, first.surahEnglishName.trim(), ayahs.size)
-    }
 
 internal fun AyahDto.toEntity(riwaya: Riwaya) =
     QuranAyahEntity(riwaya, surah, number, text, juz, firstPage, lineStart, lineEnd)
