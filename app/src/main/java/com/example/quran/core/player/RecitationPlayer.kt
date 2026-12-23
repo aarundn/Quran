@@ -27,17 +27,24 @@ import com.example.quran.domain.repository.QuranRepository
 import com.example.quran.domain.repository.RecitationRepository
 import com.example.quran.features.surah.presentation.components.simpleArabic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 private const val AYAH_INTERVAL_MS = 200L
+private const val REPEAT_INTERVAL_MS = 100L
+private const val REPEAT_MARGIN_MS = 200L
 
 data class PlayerState(
     val recitationId: Int,
@@ -61,7 +68,12 @@ abstract class RecitationPlayer(
 ) {
     protected var player: Player? = null
         private set
+    protected val scope = MainScope()
     private val opening = Mutex()
+    private var repeatJob: Job? = null
+    private var repeatedAyah: AyahTiming? = null
+    private val _repeating = MutableStateFlow(false)
+    val repeating = _repeating.asStateFlow()
     private val _state = MutableStateFlow<PlayerState?>(null)
 
     /** Null when nothing is open. */
@@ -93,7 +105,9 @@ abstract class RecitationPlayer(
     protected abstract suspend fun open(): Player
 
     /** Called when the listener moves to another place. */
-    protected open fun onMoved() = Unit
+    protected fun onMoved() {
+        repeatedAyah = null
+    }
 
     /** Plays with the reciter of the settings, and returns a message when something is wrong. */
     @StringRes
@@ -152,7 +166,37 @@ abstract class RecitationPlayer(
         onMoved()
     }
 
+    /** Repeats the ayah being recited, or returns a message when this recording has no ayah timings. */
+    @StringRes
+    suspend fun startRepeating(): Int? {
+        val open = state.filterNotNull().first()
+        if (timingsOrEmpty(open.recitationId, open.surah).isEmpty()) return R.string.no_ayah_timings
+        _repeating.value = true
+        repeatJob?.cancel()
+        repeatJob = scope.launch { repeatAyah() }
+        return null
+    }
+
+    fun stopRepeating() {
+        repeatJob?.cancel()
+        _repeating.value = false
+    }
+
+    private suspend fun repeatAyah() = timings.collectLatest { surah ->
+        repeatedAyah = null
+        while (surah != null && surah.ayahs.isNotEmpty()) {
+            val now = position
+            // The position may pass the end a little before it is checked.
+            val ayah = repeatedAyah?.takeIf { now in it.startMs..it.endMs + 1_000 } ?: surah.ayahs.at(now)
+            repeatedAyah = ayah
+            val finished = ayah != null && now >= ayah.endMs - REPEAT_MARGIN_MS || player?.playbackState == Player.STATE_ENDED
+            if (ayah != null && finished) player?.seekTo(ayah.startMs)
+            delay(REPEAT_INTERVAL_MS)
+        }
+    }
+
     open fun stop() {
+        stopRepeating()
         player?.let {
             it.stop()
             it.clearMediaItems()
@@ -175,7 +219,7 @@ abstract class RecitationPlayer(
         }
     }
 
-    protected suspend fun timingsOrEmpty(recitationId: Int, surah: Int): List<AyahTiming> =
+    private suspend fun timingsOrEmpty(recitationId: Int, surah: Int): List<AyahTiming> =
         when (val result = recitations.timings(recitationId, surah)) {
             is DataResult.Failure -> emptyList()
             is DataResult.Success -> result.data

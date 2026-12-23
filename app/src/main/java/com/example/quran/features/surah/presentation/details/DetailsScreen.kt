@@ -71,6 +71,7 @@ fun DetailsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playing by viewModel.playing.collectAsStateWithLifecycle()
     val playingAyah by viewModel.playingAyah.collectAsStateWithLifecycle()
+    val repeatingAyah by viewModel.repeatingAyah.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
     // Leaving the screen or the app ends the lesson.
@@ -99,6 +100,8 @@ fun DetailsScreen(
                 else -> viewModel.download()
             }
         },
+        repeatingAyah = repeatingAyah,
+        onRepeatAyah = viewModel::toggleRepeat,
     )
     if (askToDelete) {
         AlertDialog(
@@ -133,6 +136,8 @@ fun DetailsContent(
     onBookmark: (Int) -> Unit = {},
     download: DownloadState = DownloadState.NotDownloaded,
     onDownload: () -> Unit = {},
+    repeatingAyah: Int? = null,
+    onRepeatAyah: (Int) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -158,7 +163,10 @@ fun DetailsContent(
         if (surah == null || state.ayahs.isEmpty()) {
             DetailsSkeleton(innerPadding)
         } else {
-            AyahList(surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah, bookmarks, onBookmark, innerPadding) { title ->
+            AyahList(
+                surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah,
+                repeatingAyah, onRepeatAyah, bookmarks, onBookmark, innerPadding,
+            ) { title ->
                 SurahBanner(
                     surahNumber = surah.number,
                     surahName = title,
@@ -183,6 +191,8 @@ private fun AyahList(
     onRead: (Int) -> Unit,
     playingAyah: Int?,
     onPlayAyah: (Int) -> Unit,
+    repeatingAyah: Int?,
+    onRepeatAyah: (Int) -> Unit,
     bookmarks: Set<Int>,
     onBookmark: (Int) -> Unit,
     innerPadding: PaddingValues,
@@ -228,6 +238,8 @@ private fun AyahList(
                 textSize = textSize,
                 playing = ayah.number == playingAyah,
                 bookmarked = ayah.number in bookmarks,
+                repeating = ayah.number == repeatingAyah,
+                onRepeat = { onRepeatAyah(ayah.number) },
             )
         }
     }

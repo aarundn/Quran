@@ -108,7 +108,7 @@ fun SurahPreview() = Sample {
         SurahBanner(67, "سورة الملك", "مكية • ٣٠ آية • الجزء ٢٩", {})
         Basmala()
         AyahCard(1, AYAH_1, {}, {}, {})
-        AyahCard(2, AYAH_2, {}, {}, {}, playing = true, bookmarked = true, textSize = AyahTextSize.ExtraSmall)
+        AyahCard(2, AYAH_2, {}, {}, {}, playing = true, bookmarked = true, repeating = true, textSize = AyahTextSize.ExtraSmall)
         BookmarkCard("سورة الشرح • الآية ٦", AYAH_SHARH, {}, {})
     }
 }

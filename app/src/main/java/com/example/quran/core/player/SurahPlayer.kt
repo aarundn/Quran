@@ -8,6 +8,7 @@ import com.example.quran.domain.repository.QuranRepository
 import com.example.quran.domain.repository.RecitationRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.cancel
 
 /** Recites one surah for a screen that follows it. It has no notification, and the screen must [release] it. */
 class SurahPlayer @Inject constructor(
@@ -23,6 +24,7 @@ class SurahPlayer @Inject constructor(
     override suspend fun open(): Player = recitationExoPlayer(context)
 
     fun release() {
+        scope.cancel()
         player?.release()
         onClosed()
     }

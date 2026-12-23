@@ -10,14 +10,11 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.example.quran.R
 import com.example.quran.core.settings.SettingsPreferences
-import com.example.quran.domain.model.AyahTiming
-import com.example.quran.domain.model.at
 import com.example.quran.domain.repository.DownloadRepository
 import com.example.quran.domain.repository.QuranRepository
 import com.example.quran.domain.repository.RecitationRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,9 +29,6 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-private const val REPEAT_INTERVAL_MS = 100L
-private const val REPEAT_MARGIN_MS = 200L
-
 /** Recites the Mushaf from surah to surah through [PlaybackService], also when the app is closed. */
 @Singleton
 class BackgroundPlayer @Inject constructor(
@@ -45,13 +39,8 @@ class BackgroundPlayer @Inject constructor(
     preferences: SettingsPreferences,
 ) : RecitationPlayer(downloads, recitations, quran, preferences) {
 
-    private val scope = MainScope()
-    private var repeatJob: Job? = null
-    private var repeatedAyah: AyahTiming? = null
     private var sleepJob: Job? = null
-    private val _repeating = MutableStateFlow(false)
     private val _sleepMinutes = MutableStateFlow<Int?>(null)
-    val repeating = _repeating.asStateFlow()
     val sleepMinutes = _sleepMinutes.asStateFlow()
 
     override val continuesAfterSurah = true
@@ -86,15 +75,9 @@ class BackgroundPlayer @Inject constructor(
     /** Returns a message when the ayahs of this recording cannot be repeated. */
     @StringRes
     suspend fun toggleRepeat(): Int? {
-        val open = state.value ?: return null
-        if (_repeating.value) {
-            stopRepeating()
-            return null
-        }
-        if (timingsOrEmpty(open.recitationId, open.surah).isEmpty()) return R.string.no_ayah_timings
-        _repeating.value = true
-        repeatJob?.cancel()
-        repeatJob = scope.launch { repeatAyah() }
+        if (state.value == null) return null
+        if (!repeating.value) return startRepeating()
+        stopRepeating()
         return null
     }
 
@@ -112,12 +95,7 @@ class BackgroundPlayer @Inject constructor(
 
     override fun stop() {
         super.stop()
-        stopRepeating()
         setSleepTimer(null)
-    }
-
-    override fun onMoved() {
-        repeatedAyah = null
     }
 
     override suspend fun open(): Player {
@@ -138,23 +116,6 @@ class BackgroundPlayer @Inject constructor(
                 },
                 ContextCompat.getMainExecutor(context),
             )
-        }
-    }
-
-    private fun stopRepeating() {
-        repeatJob?.cancel()
-        _repeating.value = false
-    }
-
-    private suspend fun repeatAyah() = timings.collectLatest { surah ->
-        repeatedAyah = null
-        while (surah != null && surah.ayahs.isNotEmpty()) {
-            val now = position
-            // The position may pass the end a little before it is checked.
-            val ayah = repeatedAyah?.takeIf { now in it.startMs..it.endMs + 1_000 } ?: surah.ayahs.at(now)
-            repeatedAyah = ayah
-            if (ayah != null && now >= ayah.endMs - REPEAT_MARGIN_MS) player?.seekTo(ayah.startMs)
-            delay(REPEAT_INTERVAL_MS)
         }
     }
 }

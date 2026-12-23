@@ -37,6 +37,8 @@ fun AyahCard(
     playing: Boolean = false,
     bookmarked: Boolean = false,
     textSize: AyahTextSize = AyahTextSize.Medium,
+    repeating: Boolean = false,
+    onRepeat: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -49,13 +51,19 @@ fun AyahCard(
                 text = if (playing) stringResource(R.string.ayah_playing) else "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.primary,
-                modifier = Modifier.weight(1f).padding(horizontal = QuranSpacing.lg),
+                modifier = Modifier.weight(1f).padding(horizontal = QuranSpacing.sm),
             )
             QuranIconButton(
                 icon = if (playing) QuranIcons.Pause else QuranIcons.Play,
                 contentDescription = stringResource(if (playing) R.string.action_pause else R.string.action_play),
                 onClick = onPlayPause,
                 tint = colors.primary,
+            )
+            QuranIconButton(
+                icon = QuranIcons.Repeat,
+                contentDescription = stringResource(if (repeating) R.string.stop_repeating else R.string.repeat_ayah),
+                onClick = onRepeat,
+                tint = if (repeating) colors.primary else colors.onSurfaceVariant,
             )
             QuranIconButton(
                 icon = if (bookmarked) QuranIcons.BookmarkFilled else QuranIcons.Bookmark,

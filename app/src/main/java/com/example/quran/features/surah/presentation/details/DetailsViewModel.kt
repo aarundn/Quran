@@ -21,7 +21,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -50,6 +52,8 @@ class DetailsViewModel @Inject constructor(
     val messages = _messages.receiveAsFlow()
     val startAyah = route.ayah
     private var starting: Job? = null
+    private val _repeatingAyah = MutableStateFlow<Int?>(null)
+    val repeatingAyah = _repeatingAyah.asStateFlow()
 
     val state = combine(
         quranRepository.surahs(riwaya),
@@ -102,6 +106,26 @@ class DetailsViewModel @Inject constructor(
         if (playingAyah.value == ayah) player.pause() else playFrom(ayah)
     }
 
+    /** Repeats the ayah until it is called again or another ayah is played. */
+    fun toggleRepeat(ayah: Int) {
+        if (repeatingAyah.value == ayah) {
+            stopRepeating()
+            return
+        }
+        val reciting = playingAyah.value == ayah
+        starting?.cancel()
+        stopRepeating()
+        starting = viewModelScope.launch {
+            val message = (if (reciting) null else player.play(route.surahId, ayah)) ?: player.startRepeating()
+            if (message == null) _repeatingAyah.value = ayah else _messages.send(message)
+        }
+    }
+
+    private fun stopRepeating() {
+        _repeatingAyah.value = null
+        player.stopRepeating()
+    }
+
     fun pause() {
         starting?.cancel()
         player.pause()
@@ -109,6 +133,7 @@ class DetailsViewModel @Inject constructor(
 
     private fun playFrom(ayah: Int) {
         starting?.cancel()
+        if (repeatingAyah.value != ayah) stopRepeating()
         starting = viewModelScope.launch { player.play(route.surahId, ayah)?.let { _messages.send(it) } }
     }
 
@@ -122,6 +147,7 @@ class DetailsViewModel @Inject constructor(
     }
 
     fun deleteDownload() = withRecitation {
+        stopRepeating()
         player.stop()
         downloads.delete(it, route.surahId)
     }
