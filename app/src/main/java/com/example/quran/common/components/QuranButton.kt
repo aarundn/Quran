@@ -19,9 +19,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.quran.core.ui.theme.LightColors
 import com.example.quran.core.ui.theme.QuranSpacing
 
-enum class QuranButtonType { Primary, Secondary, Tertiary, Text }
+/** [OnBlueCard] is the light button of the blue cards. Like them, it looks the same in both themes. */
+enum class QuranButtonType { Primary, Secondary, Tertiary, Text, OnBlueCard }
 enum class QuranButtonSize(val height: Dp) { Large(48.dp), Medium(40.dp) }
 
 @Composable
@@ -38,11 +40,13 @@ fun QuranButton(
     val container = when (type) {
         QuranButtonType.Primary -> colors.primary
         QuranButtonType.Secondary -> colors.secondaryContainer
+        QuranButtonType.OnBlueCard -> LightColors.secondaryContainer
         QuranButtonType.Tertiary, QuranButtonType.Text -> Color.Transparent
     }
     val content = when (type) {
         QuranButtonType.Primary -> colors.onPrimary
         QuranButtonType.Secondary -> colors.onSecondaryContainer
+        QuranButtonType.OnBlueCard -> LightColors.onSecondaryContainer
         QuranButtonType.Tertiary -> colors.onSurface
         QuranButtonType.Text -> colors.primary
     }

@@ -39,5 +39,8 @@ object QuranIcons {
     @DrawableRes val Plus = R.drawable.ic_ph_plus
     @DrawableRes val Minus = R.drawable.ic_ph_minus
     @DrawableRes val AutoScroll = R.drawable.ic_ph_caret_double_down
+    @DrawableRes val Mail = R.drawable.ic_mail
+    @DrawableRes val Privacy = R.drawable.ic_shield
+    @DrawableRes val Logo = R.drawable.ic_logo
     @DrawableRes val StarFrame = R.drawable.ic_star_frame
 }

@@ -15,7 +15,6 @@
     <string name="action_next">Next</string>
     <string name="action_previous">Previous</string>
     <string name="action_repeat">Repeat</string>
-    <string name="action_volume">Volume</string>
     <string name="action_bookmark">Bookmark</string>
     <string name="action_remove_bookmark">Remove bookmark</string>
     <string name="action_share">Share</string>
@@ -42,6 +41,11 @@
     <string name="continue_reading">Continue reading</string>
     <string name="play_surah">Play surah</string>
 
+    <string name="playback_position">Playback position</string>
+    <string name="playback_speed">Speed</string>
+    <string name="repeat_ayah">Repeat ayah</string>
+    <string name="sleep_timer">Sleep timer</string>
+
     <!-- Welcome and home -->
     <string name="language_code">en</string>
     <string name="holy_quran">The Holy Quran</string>
@@ -49,7 +53,9 @@
     <string name="start_reading">Start reading</string>
     <string name="continue_where_you_stopped">Continue where you stopped</string>
     <string name="choose_surah">Choose a surah to start reading</string>
-    <string name="ayah_number">Ayah %1$s</string>
+    <string name="ayah_of">Ayah %1$s of %2$s</string>
+    <string name="continue_from_page">Continue from page %1$s</string>
+    <string name="open_mushaf">Open the Mushaf</string>
     <string name="full_mushaf">The full Mushaf</string>
     <string name="full_mushaf_details">604 pages • 30 juz</string>
     <string name="surahs">Surahs</string>

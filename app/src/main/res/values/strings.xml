@@ -16,7 +16,6 @@
     <string name="action_next">التالي</string>
     <string name="action_previous">السابق</string>
     <string name="action_repeat">تكرار</string>
-    <string name="action_volume">مستوى الصوت</string>
     <string name="action_bookmark">حفظ علامة</string>
     <string name="action_remove_bookmark">إزالة العلامة</string>
     <string name="action_share">مشاركة</string>
@@ -43,6 +42,12 @@
     <string name="continue_reading">متابعة القراءة</string>
     <string name="play_surah">تشغيل السورة</string>
 
+    <string name="basmala" translatable="false">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <string name="playback_position">موضع التلاوة</string>
+    <string name="playback_speed">السرعة</string>
+    <string name="repeat_ayah">تكرار الآية</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+
     <!-- Welcome and home -->
     <string name="language_code">ar</string>
     <string name="holy_quran">القرآن الكريم</string>
@@ -50,7 +55,9 @@
     <string name="start_reading">ابدأ القراءة</string>
     <string name="continue_where_you_stopped">واصل القراءة من حيث توقفت</string>
     <string name="choose_surah">اختر سورة لتبدأ القراءة</string>
-    <string name="ayah_number">الآية %1$s</string>
+    <string name="ayah_of">الآية %1$s من %2$s</string>
+    <string name="continue_from_page">تابع من صفحة %1$s</string>
+    <string name="open_mushaf">افتح المصحف</string>
     <string name="full_mushaf">المصحف الكامل</string>
     <string name="full_mushaf_details">٦٠٤ صفحات • ٣٠ جزءًا</string>
     <string name="surahs">السور</string>

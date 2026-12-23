@@ -2,7 +2,6 @@ package com.example.quran.features.welcome.presentation.getstarted
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,8 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranButton
-import com.example.quran.common.components.QuranIcon
-import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.common.components.QuranLogo
 import com.example.quran.core.ui.theme.QuranSpacing
 
 @Composable
@@ -47,10 +45,7 @@ fun GetStartedScreen(
             verticalArrangement = Arrangement.spacedBy(QuranSpacing.xl, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                QuranIcon(QuranIcons.StarFrame, tint = MaterialTheme.colorScheme.primary, size = 240.dp)
-                QuranIcon(QuranIcons.Book, tint = MaterialTheme.colorScheme.primary, size = 80.dp)
-            }
+            QuranLogo(200.dp, Modifier.padding(20.dp))
             Text(
                 text = stringResource(R.string.holy_quran),
                 style = MaterialTheme.typography.headlineLarge,

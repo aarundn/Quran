@@ -22,9 +22,6 @@ val PlexArabic = FontFamily(
  */
 val Thmanyah = FontFamily(Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold))
 
-/** The bismillah on the blue cards. */
-val AmiriBold = FontFamily(Font(R.font.amiri_bold, FontWeight.Bold))
-
 /** Quran text. Carries the Uthmani marks and draws them in color. */
 val AmiriQuran = FontFamily(Font(R.font.amiri_regular))
 
@@ -64,18 +61,15 @@ internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
     textDirection = TextDirection.Rtl,
 )
 
-private fun bold(font: FontFamily, size: Int, lineHeight: Int) = TextStyle(
-    fontFamily = font,
-    fontWeight = FontWeight.Bold,
-    fontSize = size.sp,
-    lineHeight = lineHeight.sp,
-)
-
 /** Quran text styles that Material 3 has no role for. Read them with `QuranTheme.typography`. */
 @Immutable
 data class QuranTypography(
-    val surahName: TextStyle = bold(Thmanyah, 32, 48),
-    val bismillah: TextStyle = bold(AmiriBold, 24, 40),
+    val surahName: TextStyle = TextStyle(
+        fontFamily = Thmanyah,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 48.sp,
+    ),
 )
 
 /** The five reading sizes of the text size slider, smallest first. */

@@ -29,7 +29,7 @@ fun WelcomePreview() = QuranTheme { GetStartedScreen(onStart = {}) }
 @Preview(name = "Home, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
 @Preview(name = "Home, English", locale = "en", widthDp = 390, heightDp = 844)
 @Composable
-fun HomePreview() = Home(PagingData.from(sampleSurahs, idle), HomeState(LastRead(67, "سورة الملك", 3)))
+fun HomePreview() = Home(PagingData.from(sampleSurahs, idle), HomeState(LastRead(67, "سورة الملك", 3, 30, 562)))
 
 @Preview(name = "Home, first visit", locale = "ar", widthDp = 390, heightDp = 844)
 @Composable

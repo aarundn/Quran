@@ -33,10 +33,20 @@ import com.example.quran.common.components.quran.BookmarkCard
 import com.example.quran.common.components.quran.LastReadCard
 import com.example.quran.common.components.quran.MiniPlayer
 import com.example.quran.common.components.quran.MushafEntryCard
-import com.example.quran.common.components.quran.PlayerArtwork
+import com.example.quran.common.components.quran.Basmala
+import com.example.quran.common.components.quran.CurrentAyah
+import com.example.quran.common.components.quran.LinkGroup
+import com.example.quran.common.components.quran.LinkRow
+import com.example.quran.common.components.quran.ListeningTools
+import com.example.quran.common.components.quran.NowPlaying
+import com.example.quran.common.components.quran.NumberStyleCard
+import com.example.quran.common.components.quran.OptionRow
 import com.example.quran.common.components.quran.PlayerControls
+import com.example.quran.common.components.quran.PlayerCover
+import com.example.quran.common.components.quran.PlayerTimeline
+import com.example.quran.common.components.quran.ThemeCard
+import com.example.quran.common.components.quran.ThemeChoice
 import com.example.quran.common.components.quran.QuranMenuItem
-import com.example.quran.common.components.quran.ReciterChip
 import com.example.quran.common.components.quran.ReciterRow
 import com.example.quran.common.components.quran.RiwayaCard
 import com.example.quran.common.components.quran.SurahBanner
@@ -89,13 +99,14 @@ fun BasicsPreview() = Sample {
 @Composable
 fun SurahPreview() = Sample {
     Padded {
-        LastReadCard("سورة الملك", "الآية ٣", {})
-        MushafEntryCard("المصحف الكامل", "٦٠٤ صفحات • ٣٠ جزءًا", {})
+        LastReadCard(67, "سورة الملك", "الآية ٣ من ٣٠", 0.1f, {})
+        MushafEntryCard("المصحف الكامل", "٦٠٤ صفحات • ٣٠ جزءًا", "تابع من صفحة ٥٦٢", {})
         Column {
             SurahRow(1, "سورة الفاتحة", "مكية • ٧ آيات", {})
             SurahRow(114, "سورة الناس", "مكية • ٦ آيات", {})
         }
-        SurahBanner("سورة الملك", "مكية • ٣٠ آية", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", {})
+        SurahBanner(67, "سورة الملك", "مكية • ٣٠ آية • الجزء ٢٩", {})
+        Basmala()
         AyahCard(1, AYAH_1, {}, {}, {})
         AyahCard(2, AYAH_2, {}, {}, {}, playing = true, bookmarked = true, textSize = AyahTextSize.ExtraSmall)
         BookmarkCard("سورة الشرح • الآية ٦", AYAH_SHARH, {}, {})
@@ -118,12 +129,40 @@ fun PlayerPreview() = Sample {
             verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PlayerArtwork()
-            ReciterChip("مشاري راشد العفاسي", {})
-            PlayerControls(true, {}, {}, {}, {}, {})
+            PlayerCover("الملك")
+            NowPlaying("سورة الملك", "مشاري راشد العفاسي", false, {}, {})
+            CurrentAyah("الآية ٢ من ٣٠", AYAH_2)
+            PlayerTimeline(6_000, 15_000, {})
+            PlayerControls(true, {}, {}, {})
+            ListeningTools("1", false, false, {}, {}, {})
         }
     }
     MiniPlayer("سورة الملك • الآية ٢", "مشاري راشد العفاسي", true, { 0.4f }, {}, {}, {}, {})
+}
+
+@Preview(name = "Settings", widthDp = 390, locale = "ar")
+@Composable
+fun SettingsPreview() = Sample {
+    var latin by remember { mutableStateOf(false) }
+    var theme by remember { mutableStateOf(ThemeChoice.Light) }
+    Padded {
+        QuranLogo(96.dp)
+        OptionRow("العربية", true, {})
+        OptionRow("English", false, {})
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md)) {
+            NumberStyleCard("١٢٣", "أرقام عربية", !latin, { latin = false }, Modifier.weight(1f))
+            NumberStyleCard("123", "أرقام لاتينية", latin, { latin = true }, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md)) {
+            ThemeCard(ThemeChoice.Light, "فاتح", theme == ThemeChoice.Light, { theme = ThemeChoice.Light }, Modifier.weight(1f))
+            ThemeCard(ThemeChoice.Dark, "داكن", theme == ThemeChoice.Dark, { theme = ThemeChoice.Dark }, Modifier.weight(1f))
+            ThemeCard(ThemeChoice.System, "تلقائي", theme == ThemeChoice.System, { theme = ThemeChoice.System }, Modifier.weight(1f))
+        }
+        LinkGroup {
+            LinkRow(QuranIcons.Mail, "تواصل معنا", {})
+            LinkRow(QuranIcons.Privacy, "سياسة الخصوصية", {})
+        }
+    }
 }
 
 @Preview(name = "Mushaf", widthDp = 390, locale = "ar")
@@ -157,6 +196,10 @@ private fun SurahDark() = Dark { SurahPreview() }
 @Preview(name = "Reciters and player, dark", widthDp = 390, locale = "ar")
 @Composable
 private fun PlayerDark() = Dark { PlayerPreview() }
+
+@Preview(name = "Settings, dark", widthDp = 390, locale = "ar")
+@Composable
+private fun SettingsDark() = Dark { SettingsPreview() }
 
 @Preview(name = "Mushaf, dark", widthDp = 390, locale = "ar")
 @Composable

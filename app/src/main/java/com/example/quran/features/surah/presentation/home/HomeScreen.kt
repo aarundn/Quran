@@ -127,14 +127,18 @@ private fun SurahList(
                 Greeting(hasLastRead = state.lastRead != null)
                 state.lastRead?.let { lastRead ->
                     LastReadCard(
+                        surahNumber = lastRead.surahNumber,
                         surahName = lastRead.surahName,
-                        ayah = stringResource(R.string.ayah_number, localizedDigits(lastRead.ayahNumber)),
+                        position = stringResource(R.string.ayah_of, localizedDigits(lastRead.ayahNumber), localizedDigits(lastRead.ayahCount)),
+                        progress = lastRead.ayahNumber.toFloat() / lastRead.ayahCount,
                         onContinue = { goToDetails(lastRead.surahNumber) },
                     )
                 }
                 MushafEntryCard(
                     title = stringResource(R.string.full_mushaf),
                     details = stringResource(R.string.full_mushaf_details),
+                    action = state.lastRead?.let { stringResource(R.string.continue_from_page, localizedDigits(it.page)) }
+                        ?: stringResource(R.string.open_mushaf),
                     onClick = onOpenMushaf,
                 )
                 SectionHeader(
@@ -215,7 +219,7 @@ private fun HomeSkeleton(innerPadding: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
     ) {
         SkeletonBlock(180.dp, 32.dp)
-        SkeletonBlock(0.dp, 172.dp, Modifier.fillMaxWidth().height(172.dp), MaterialTheme.shapes.large)
+        SkeletonBlock(0.dp, 160.dp, Modifier.fillMaxWidth().height(160.dp), MaterialTheme.shapes.large)
         SkeletonBlock(80.dp, 24.dp)
         Column { repeat(6) { SurahRowSkeleton() } }
     }

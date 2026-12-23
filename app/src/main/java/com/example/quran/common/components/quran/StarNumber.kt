@@ -25,8 +25,13 @@ fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
 
 /** ٥٦٢ when the app is in Arabic, 562 otherwise. */
 @Composable
-fun localizedDigits(number: Int): String =
-    if (stringResource(R.string.language_code) == "ar") number.toArabicDigits() else number.toString()
+fun localizedDigits(number: Int): String = localizedDigits(number.toString())
+
+@Composable
+fun localizedDigits(text: String): String =
+    if (stringResource(R.string.language_code) == "ar") text.toArabicDigits() else text
 
 /** 562 becomes ٥٦٢. */
-fun Int.toArabicDigits(): String = toString().map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+fun Int.toArabicDigits(): String = toString().toArabicDigits()
+
+fun String.toArabicDigits(): String = map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")

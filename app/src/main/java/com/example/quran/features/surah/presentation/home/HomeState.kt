@@ -9,5 +9,8 @@ data class HomeState(
 data class LastRead(
     val surahNumber: Int,
     val surahName: String,
-    val ayahNumber: Int
+    val ayahNumber: Int,
+    val ayahCount: Int,
+    /** Mushaf page of that ayah. */
+    val page: Int,
 )

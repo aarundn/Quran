@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
@@ -23,93 +24,128 @@ import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonSize
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.common.components.QuranProgressBar
 import com.example.quran.core.ui.icons.QuranIcons
+import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.BlueCard
 import com.example.quran.core.ui.theme.OnBlueCard
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 
-/** Blue card on the home screen that continues from the last ayah read. */
+/** Blue card on the home screen that continues from the last ayah read. [progress] goes from 0 to 1. */
 @Composable
-fun LastReadCard(surahName: String, ayah: String, onContinue: () -> Unit, modifier: Modifier = Modifier) {
-    val white = OnBlueCard
-    Box(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(BlueCard)) {
-        QuranIcon(
-            QuranIcons.StarFrame,
-            tint = white.copy(alpha = 0.15f),
-            size = 170.dp,
-            modifier = Modifier.align(Alignment.CenterEnd).offset(x = 36.dp, y = 28.dp),
-        )
-        Column(Modifier.padding(QuranSpacing.lg), verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                QuranIcon(QuranIcons.Book, tint = white, size = 20.dp)
-                Text(stringResource(R.string.last_read), style = MaterialTheme.typography.bodyMedium, color = white)
+fun LastReadCard(
+    surahNumber: Int,
+    surahName: String,
+    position: String,
+    progress: Float,
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.blueCard().numberRipple().padding(QuranSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    QuranIcon(QuranIcons.Book, tint = OnBlueCard, size = 20.dp)
+                    Text(stringResource(R.string.last_read), style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
+                }
+                Text(surahName, style = MaterialTheme.typography.headlineSmall, color = OnBlueCard)
             }
-            Text(surahName, style = MaterialTheme.typography.headlineSmall, color = white)
-            Text(ayah, style = MaterialTheme.typography.bodyMedium, color = white)
+            SurahNumberStar(surahNumber)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
             QuranButton(
                 stringResource(R.string.continue_reading),
                 onContinue,
-                type = QuranButtonType.Secondary,
+                Modifier.weight(1f),
+                type = QuranButtonType.OnBlueCard,
                 size = QuranButtonSize.Medium,
             )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
+                Text(position, style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
+                QuranProgressBar({ progress }, height = 4.dp, color = OnBlueCard, trackColor = OnBlueCard.copy(alpha = 0.35f))
+            }
         }
     }
 }
 
-/** Opens the full Mushaf from the home screen. */
+/** Opens the full Mushaf from the home screen. [action] says where it opens, such as the last page read. */
 @Composable
-fun MushafEntryCard(title: String, details: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
+fun MushafEntryCard(title: String, details: String, action: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
-            .padding(horizontal = QuranSpacing.lg, vertical = QuranSpacing.md),
-        horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        QuranIcon(QuranIcons.Mushaf, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        OpenMushafArt(Modifier.align(Alignment.BottomEnd).padding(end = QuranSpacing.lg))
+        // The text keeps clear of the drawing: its 140 and the space on both sides.
+        Column(
+            Modifier.padding(start = QuranSpacing.lg, top = QuranSpacing.lg, end = 172.dp, bottom = QuranSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.padding(top = QuranSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    action,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                QuranIcon(QuranIcons.Forward, tint = MaterialTheme.colorScheme.primary, size = 16.dp)
+            }
         }
-        QuranIcon(QuranIcons.Forward, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 20.dp)
     }
 }
 
-/** Blue header of a surah page. Pass null for [bismillah] where it is not read, as in At-Tawbah. */
+/** Blue header of a surah page. The [Basmala] goes under it. */
 @Composable
 fun SurahBanner(
+    surahNumber: Int,
     surahName: String,
     details: String,
-    bismillah: String?,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val white = OnBlueCard
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(BlueCard)
-            .padding(horizontal = QuranSpacing.lg, vertical = QuranSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.blueCard().numberRipple().padding(QuranSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
     ) {
-        Text(surahName, style = QuranTheme.typography.surahName, color = white, textAlign = TextAlign.Center)
-        Text(details, style = MaterialTheme.typography.bodyMedium, color = white)
-        if (bismillah != null) {
-            // The Quran font has fixed colors for its marks, which would be hard to read on blue.
-            Text(bismillah, style = QuranTheme.typography.bismillah, color = white, textAlign = TextAlign.Center)
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
+                Text(surahName, style = QuranTheme.typography.surahName, color = OnBlueCard, modifier = Modifier.semantics { heading() })
+                Text(details, style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
+            }
+            SurahNumberStar(surahNumber)
         }
         QuranButton(
             stringResource(R.string.play_surah),
             onPlay,
-            type = QuranButtonType.Secondary,
+            Modifier.fillMaxWidth(),
+            type = QuranButtonType.OnBlueCard,
             size = QuranButtonSize.Medium,
             leadingIcon = QuranIcons.Play,
         )
     }
 }
+
+/**
+ * Stands above the first ayah, as in a printed Mushaf. Leave it out for At-Tawbah, and for
+ * Al-Fatihah, where it is the first ayah.
+ */
+@Composable
+fun Basmala(modifier: Modifier = Modifier) {
+    AyahText(stringResource(R.string.basmala), AyahTextSize.Medium, modifier, TextAlign.Center)
+}
+
+@Composable
+private fun Modifier.blueCard(): Modifier = fillMaxWidth().clip(MaterialTheme.shapes.large).background(BlueCard)
