@@ -31,6 +31,7 @@ fun NavGraphBuilder.homeRoute(appState: QuranAppState, mainViewModel: MainViewMo
             goToTheme = appState::goToTheme,
             goToPlayer = appState::goToPlayer,
             goToBookmarks = appState::goToBookmarks,
+            goToAbout = appState::goToAbout,
         )
     }
 }

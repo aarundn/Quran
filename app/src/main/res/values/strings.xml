@@ -155,4 +155,25 @@
     <string name="theme_dark">داكن</string>
     <string name="theme_system">تلقائي</string>
     <string name="theme_note">يتبع المظهر التلقائي إعدادات جهازك.</string>
+
+    <!-- About -->
+    <string name="app_version">الإصدار %1$s</string>
+    <string name="about_app">تطبيق لقراءة القرآن الكريم والاستماع إلى تلاوته وحفظ آياتك المفضلة.</string>
+    <string name="rate_app">تقييم التطبيق</string>
+    <string name="share_app">مشاركة التطبيق</string>
+    <string name="share_app_message">اقرأ القرآن الكريم واستمع إلى تلاوته:\n%1$s</string>
+    <string name="privacy">سياسة الخصوصية</string>
+    <string name="privacy_no_account_title">بلا حساب ولا إعلانات</string>
+    <string name="privacy_no_account">لا يطلب التطبيق اسمك ولا بريدك، ولا يعرض إعلانات، ولا يتتبّع استخدامك.</string>
+    <string name="privacy_phone_title">ما يُحفظ على هاتفك</string>
+    <string name="privacy_phone">تُحفظ إعداداتك وعلاماتك وموضع قراءتك والتلاوات التي نزّلتها على هاتفك. إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، فقد يحفظ نسخة من الإعدادات والعلامات وموضع القراءة في حسابك. ويؤدي حذف التطبيق إلى حذفها من الهاتف.</string>
+    <string name="privacy_internet_title">متى يتصل بالإنترنت</string>
+    <string name="privacy_internet">يتصل التطبيق بخدمة jsDelivr لتنزيل نص القرآن، وبموقع mp3quran.net لقائمة القرّاء والتلاوات ومواقيت الآيات. ترى هاتان الخدمتان عنوان الإنترنت (IP) لجهازك والملفات المطلوبة، كأي موقع تزوره. ولا يرسل التطبيق إليهما علاماتك ولا موضع قراءتك.</string>
+    <string name="sources">المصادر والتراخيص</string>
+    <string name="sources_text">نص القرآن والمصحف</string>
+    <string name="sources_audio">التلاوات</string>
+    <string name="source_quran_text">نص حفص وورش من مجمع الملك فهد لطباعة المصحف الشريف</string>
+    <string name="source_hafs_lines">مواضع الأسطر في مصحف حفص، مع تعديل صيغتها</string>
+    <string name="source_warsh_lines">مواضع الأسطر في مصحف ورش، مع تعديل صيغتها</string>
+    <string name="source_mp3quran">التلاوات وأسماء القرّاء ومواقيت الآيات</string>
 </resources>

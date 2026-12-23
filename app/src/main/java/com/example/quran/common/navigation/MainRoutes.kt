@@ -30,5 +30,11 @@ sealed interface Destination {
     data object Player:Destination
     @Serializable
     data object Bookmarks:Destination
+    @Serializable
+    data object About:Destination
+    @Serializable
+    data object Privacy:Destination
+    @Serializable
+    data object Sources:Destination
 
 }

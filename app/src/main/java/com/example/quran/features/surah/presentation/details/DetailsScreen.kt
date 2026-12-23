@@ -1,7 +1,5 @@
 package com.example.quran.features.surah.presentation.details
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,6 +43,7 @@ import com.example.quran.common.components.quran.Basmala
 import com.example.quran.common.components.quran.SurahBanner
 import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.common.components.shareText
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalRiwaya
@@ -244,9 +243,4 @@ private fun DetailsSkeleton(innerPadding: PaddingValues) {
             SkeletonBlock(0.dp, 160.dp, Modifier.fillMaxWidth().height(160.dp), MaterialTheme.shapes.large)
         }
     }
-}
-
-private fun Context.shareText(text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    startActivity(Intent.createChooser(send, null))
 }
