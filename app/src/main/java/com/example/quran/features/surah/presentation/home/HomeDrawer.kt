@@ -20,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranLogo
 import com.example.quran.common.components.quran.QuranMenuItem
+import com.example.quran.core.settings.AppLanguage
 import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.domain.model.Recitation
 import com.example.quran.features.settings.presentation.label
 
 enum class DrawerItem(@DrawableRes val icon: Int, @StringRes val label: Int) {
@@ -38,7 +40,7 @@ enum class DrawerItem(@DrawableRes val icon: Int, @StringRes val label: Int) {
 }
 
 @Composable
-fun HomeDrawer(settings: AppSettings, onClick: (DrawerItem) -> Unit) {
+fun HomeDrawer(settings: AppSettings, recitation: Recitation?, onClick: (DrawerItem) -> Unit) {
     ModalDrawerSheet(
         modifier = Modifier.width(312.dp),
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -66,6 +68,7 @@ fun HomeDrawer(settings: AppSettings, onClick: (DrawerItem) -> Unit) {
                     onClick = { onClick(item) },
                     value = when (item) {
                         DrawerItem.Language -> settings.language.label
+                        DrawerItem.Reciter -> recitation?.let { if (settings.language == AppLanguage.Arabic) it.reciter else it.englishReciter }
                         DrawerItem.Riwaya -> stringResource(settings.riwaya.label)
                         DrawerItem.Theme -> stringResource(settings.theme.label)
                         else -> null

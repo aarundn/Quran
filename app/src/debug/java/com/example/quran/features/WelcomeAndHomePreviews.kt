@@ -11,6 +11,7 @@ import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.LastRead
+import com.example.quran.domain.model.Recitation
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.features.settings.presentation.LanguageScreen
 import com.example.quran.features.settings.presentation.ThemeScreen
@@ -50,7 +51,7 @@ private fun Home(state: HomeState, drawer: DrawerValue = DrawerValue.Closed) = Q
 @Preview(name = "Menu", locale = "ar", widthDp = 390, heightDp = 844)
 @Preview(name = "Menu, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
 @Composable
-fun MenuPreview() = Home(HomeState(sampleSurahs), DrawerValue.Open)
+fun MenuPreview() = Home(HomeState(sampleSurahs, recitation = sampleRecitation), DrawerValue.Open)
 
 @Preview(name = "Language", locale = "ar", widthDp = 390, heightDp = 844)
 @Preview(name = "Language, English", locale = "en", widthDp = 390, heightDp = 844)
@@ -84,6 +85,8 @@ fun SurahOfflinePreview() = Surah(DetailsState(sampleSurahs.first(), error = Dat
 
 @Composable
 private fun Surah(state: DetailsState) = QuranTheme { DetailsContent(state, startAyah = 1, AyahTextSize.Medium, {}, onBack = {}, onRead = {}) }
+
+private val sampleRecitation = Recitation(123, "مشاري العفاسي", "Mishary Alafasi", "مرتل", "Murattal", setOf(1), "")
 
 private val sampleSurahs = listOf(
     SurahInfo(1, "الفَاتِحة", "Al-Fātiḥah", 7, medinan = false),

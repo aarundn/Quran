@@ -99,7 +99,7 @@ fun HomeContent(
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            HomeDrawer(settings) { item ->
+            HomeDrawer(settings, state.recitation) { item ->
                 scope.launch { drawerState.close() }
                 when (item) {
                     DrawerItem.Home -> Unit
