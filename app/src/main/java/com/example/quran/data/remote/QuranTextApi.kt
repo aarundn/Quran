@@ -1,10 +1,8 @@
 package com.example.quran.data.remote
 
 import com.example.quran.di.TextApi
+import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.Riwaya
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -29,12 +27,12 @@ data class AyahDto(
     val firstPage: Int get() = page.content.substringBefore('-').trim().toInt()
 }
 
-class QuranTextApi @Inject constructor(@TextApi private val client: HttpClient) {
+class QuranTextApi @Inject constructor(@TextApi private val client: ApiClient) {
 
-    suspend fun ayahs(riwaya: Riwaya): List<AyahDto> = client.get(
+    suspend fun ayahs(riwaya: Riwaya): DataResult<List<AyahDto>> = client.get(
         when (riwaya) {
             Riwaya.Hafs -> "hafs/data/hafsData_v18.json"
             Riwaya.Warsh -> "warsh/data/warshData_v10.json"
         }
-    ).body()
+    )
 }

@@ -6,7 +6,9 @@ import com.example.quran.data.local.QuranDao
 import com.example.quran.data.local.QuranSurahEntity
 import com.example.quran.data.remote.AyahDto
 import com.example.quran.data.remote.QuranTextApi
+import com.example.quran.data.utils.resultOf
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
@@ -33,9 +35,15 @@ class QuranRepositoryImpl @Inject constructor(
     override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) =
         dao.saveLastRead(LastReadEntity(riwaya, surahNumber, ayahNumber))
 
-    override suspend fun ensureText(riwaya: Riwaya) = withContext(Dispatchers.IO) {
-        if (dao.hasText(riwaya)) return@withContext
-        val ayahs = api.ayahs(riwaya)
+    override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> = withContext(Dispatchers.IO) {
+        if (dao.hasText(riwaya)) return@withContext DataResult.Success(Unit)
+        when (val ayahs = api.ayahs(riwaya)) {
+            is DataResult.Failure -> ayahs
+            is DataResult.Success -> resultOf { saveText(riwaya, ayahs.data) }
+        }
+    }
+
+    private suspend fun saveText(riwaya: Riwaya, ayahs: List<AyahDto>) {
         val surahs = ayahs.toSurahs(riwaya)
         check(ayahs.size == riwaya.ayahCount && surahs.size == SURAH_COUNT) {
             "Incomplete $riwaya text: ${surahs.size} surahs, ${ayahs.size} ayahs"

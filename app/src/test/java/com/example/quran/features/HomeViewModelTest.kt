@@ -1,12 +1,14 @@
 package com.example.quran.features
 
+import android.content.ContextWrapper
 import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.DataError
+import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.QuranRepository
-import com.example.quran.features.surah.presentation.home.HomeError
 import com.example.quran.features.surah.presentation.home.HomeViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,7 +24,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -38,10 +39,10 @@ class HomeViewModelTest {
 
     @Test
     fun loadsAgainWhenTheConnectionReturns() = runTest(UnconfinedTestDispatcher()) {
-        repository.failure = IOException()
+        repository.failure = DataError.Offline
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.state.collect {} }
-        assertEquals(HomeError.Offline, viewModel.state.value.error)
+        assertEquals(DataError.Offline, viewModel.state.value.error)
 
         repository.failure = null
         network.value = true
@@ -52,22 +53,22 @@ class HomeViewModelTest {
 
     @Test
     fun doesNotRetryOtherErrors() = runTest(UnconfinedTestDispatcher()) {
-        repository.failure = IllegalStateException()
+        repository.failure = DataError.Other
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.state.collect {} }
 
         network.value = true
 
-        assertEquals(HomeError.Other, viewModel.state.value.error)
+        assertEquals(DataError.Other, viewModel.state.value.error)
         assertEquals(1, repository.attempts)
     }
 
-    private fun viewModel() = HomeViewModel(repository, object : NetworkMonitor {
+    private fun viewModel() = HomeViewModel(repository, object : NetworkMonitor(ContextWrapper(null)) {
         override val isOnline = network
     })
 
     private class FakeRepository : QuranRepository {
-        var failure: Exception? = null
+        var failure: DataError? = null
         var attempts = 0
         private val surahs = MutableStateFlow(emptyList<SurahInfo>())
 
@@ -75,10 +76,11 @@ class HomeViewModelTest {
         override fun ayahs(riwaya: Riwaya, surahNumber: Int): Flow<List<Ayah>> = flowOf(emptyList())
         override fun lastRead(riwaya: Riwaya): Flow<LastRead?> = flowOf(null)
         override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) = Unit
-        override suspend fun ensureText(riwaya: Riwaya) {
+        override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> {
             attempts++
-            failure?.let { throw it }
+            failure?.let { return DataResult.Failure(it) }
             surahs.value = listOf(SurahInfo(1, "الفَاتِحة", "Al-Fātiḥah", 7, medinan = false))
+            return DataResult.Success(Unit)
         }
     }
 }

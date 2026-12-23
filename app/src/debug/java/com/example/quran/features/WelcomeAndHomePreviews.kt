@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.features.surah.presentation.details.DetailsContent
 import com.example.quran.features.surah.presentation.details.DetailsState
 import com.example.quran.features.surah.presentation.home.HomeContent
-import com.example.quran.features.surah.presentation.home.HomeError
 import com.example.quran.features.surah.presentation.home.HomeState
 import com.example.quran.features.welcome.presentation.getstarted.GetStartedScreen
 
@@ -37,11 +37,11 @@ fun HomeLoadingPreview() = Home(HomeState())
 
 @Preview(name = "Home, offline", locale = "ar", widthDp = 390, heightDp = 844)
 @Composable
-fun HomeOfflinePreview() = Home(HomeState(error = HomeError.Offline))
+fun HomeOfflinePreview() = Home(HomeState(error = DataError.Offline))
 
 @Preview(name = "Home, other error", locale = "ar", widthDp = 390, heightDp = 844)
 @Composable
-fun HomeErrorPreview() = Home(HomeState(error = HomeError.Other))
+fun HomeErrorPreview() = Home(HomeState(error = DataError.Other))
 
 @Composable
 private fun Home(state: HomeState) = QuranTheme { HomeContent(state = state, onRetry = {}, goToDetails = { _, _ -> }) }

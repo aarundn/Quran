@@ -1,6 +1,7 @@
 package com.example.quran.domain.repository
 
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
@@ -15,5 +16,5 @@ interface QuranRepository {
 
     suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int)
 
-    suspend fun ensureText(riwaya: Riwaya)
+    suspend fun ensureText(riwaya: Riwaya): DataResult<Unit>
 }

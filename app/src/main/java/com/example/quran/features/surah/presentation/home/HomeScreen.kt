@@ -40,6 +40,7 @@ import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.domain.model.DataError
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 import kotlinx.coroutines.launch
@@ -88,7 +89,7 @@ fun HomeContent(
     ) { innerPadding ->
         when {
             state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
-            state.error != null -> LoadError(state.error == HomeError.Offline, onRetry, innerPadding)
+            state.error != null -> LoadError(state.error == DataError.Offline, onRetry, innerPadding)
             else -> HomeSkeleton(innerPadding)
         }
     }

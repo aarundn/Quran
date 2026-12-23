@@ -9,6 +9,7 @@ description: Structure, theme, data and coding rules of this Quran Android app (
 
 - Build the smallest version that a professional app would ship. Add complexity only when a real need appears.
 - Use what Material 3, Compose or a library already in the project offers before writing something custom.
+- Do not add an interface for something that will only ever have one implementation. Repositories are the exception, because the domain layer must not know the data layer.
 - For a new kind of problem, look at how a well-known open-source app solves it, then copy the idea, not its size.
 - Do only what was asked. Leave other screens and layers alone, and mention what you noticed instead.
 - Delete code, resources and libraries that your change leaves unused.
@@ -58,12 +59,14 @@ Clean Architecture in one module, package `com.example.quran`:
 - `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
 - Draw Quran text with `AyahText`, or with `forQuranFont()` when drawing it by hand: the font needs other codes for some marks.
+- Call every API through `ApiClient`, which returns a `DataResult`. Never create or inject an `HttpClient` elsewhere.
+- A repository function that can fail returns a `DataResult`. Wrap other work that can fail in `resultOf`. ViewModels handle `Failure` and never catch exceptions.
 - Never change the Quran text, and never store an incomplete one.
 
 ## Connectivity
 
 - `NetworkMonitor.isOnline` is the only source. The app-wide offline message lives in `QuranAppContent`; do not repeat it in screens.
-- Reading works offline. Use the monitor to inform or to retry, never to block a request: handle its `IOException` instead.
+- Reading works offline. Use the monitor to inform or to retry, never to block a request: handle `DataError.Offline` instead.
 
 ## Before finishing
 
