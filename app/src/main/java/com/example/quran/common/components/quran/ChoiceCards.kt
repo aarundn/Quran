@@ -36,8 +36,8 @@ fun ReciterRow(
     details: String,
     selected: Boolean,
     onSelect: () -> Unit,
-    onPreview: () -> Unit,
     modifier: Modifier = Modifier,
+    onPreview: (() -> Unit)? = null,
     previewing: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -60,12 +60,14 @@ fun ReciterRow(
             Text(name, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             Text(details, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
-        QuranIconButton(
-            icon = if (previewing) QuranIcons.Pause else QuranIcons.Play,
-            contentDescription = stringResource(if (previewing) R.string.action_pause else R.string.action_play),
-            onClick = onPreview,
-            tint = if (selected) colors.primary else colors.onSurfaceVariant,
-        )
+        if (onPreview != null) {
+            QuranIconButton(
+                icon = if (previewing) QuranIcons.Pause else QuranIcons.Play,
+                contentDescription = stringResource(if (previewing) R.string.action_pause else R.string.action_play),
+                onClick = onPreview,
+                tint = if (selected) colors.primary else colors.onSurfaceVariant,
+            )
+        }
         if (selected) QuranIcon(QuranIcons.Check, tint = colors.primary)
     }
 }

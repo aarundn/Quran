@@ -102,6 +102,10 @@
     <string name="menu_mushaf">المصحف</string>
     <string name="menu_bookmarks">العلامات المرجعية</string>
     <string name="menu_reciter">القارئ</string>
+    <string name="choose_reciter">اختيار القارئ</string>
+    <string name="search_reciter">ابحث عن قارئ</string>
+    <string name="no_reciter_found">لا يوجد قارئ بهذا الاسم</string>
+    <string name="part_of_surahs">%1$s من %2$s سورة</string>
     <string name="menu_riwaya">الرواية</string>
     <string name="choose_riwaya">رواية المصحف</string>
     <string name="riwaya_note">اختر الرواية التي تقرأ بها. يتغيّر معها نص المصحف وترقيم الآيات.</string>

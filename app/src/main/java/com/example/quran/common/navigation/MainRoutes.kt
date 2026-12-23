@@ -23,6 +23,8 @@ sealed interface Destination {
     @Serializable
     data object Riwaya:Destination
     @Serializable
+    data object Reciters:Destination
+    @Serializable
     data object Theme:Destination
 
 }

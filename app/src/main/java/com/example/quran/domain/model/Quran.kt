@@ -1,5 +1,7 @@
 package com.example.quran.domain.model
 
+const val SURAH_COUNT = 114
+
 enum class Riwaya(val ayahCount: Int) {
     Hafs(6236),
     Warsh(6214),

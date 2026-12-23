@@ -118,8 +118,8 @@ fun SurahPreview() = Sample {
 fun PlayerPreview() = Sample {
     var warsh by remember { mutableStateOf(false) }
     Padded {
-        ReciterRow("مشاري راشد العفاسي", "حفص عن عاصم", true, {}, {})
-        ReciterRow("محمود خليل الحصري", "حفص عن عاصم", false, {}, {})
+        ReciterRow("مشاري راشد العفاسي", "مرتل", true, {}, onPreview = {})
+        ReciterRow("محمود خليل الحصري", "مرتل", false, {})
         RiwayaCard(QuranFont.Hafs, "حفص عن عاصم", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "٦ قرّاء", !warsh, { warsh = false })
         RiwayaCard(QuranFont.WarshEastern, "ورش عن نافع", "مَلِكِ يَوْمِ اِ۬لدِّينِۖ", "٣ قرّاء", warsh, { warsh = true })
         QuranMenuItem(QuranIcons.Mushaf, "المصحف", {}, value = "٦٠٤ صفحات")

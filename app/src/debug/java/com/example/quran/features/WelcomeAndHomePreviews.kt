@@ -56,7 +56,7 @@ fun HomeErrorPreview() = Home(HomeState(error = DataError.Other))
 
 @Composable
 private fun Home(state: HomeState, drawer: DrawerValue = DrawerValue.Closed) = QuranTheme {
-    HomeContent(state, AppSettings(), {}, {}, { _, _ -> }, {}, {}, {}, {}, rememberDrawerState(drawer))
+    HomeContent(state, AppSettings(), {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, rememberDrawerState(drawer))
 }
 
 @Preview(name = "Menu", locale = "ar", widthDp = 390, heightDp = 844)

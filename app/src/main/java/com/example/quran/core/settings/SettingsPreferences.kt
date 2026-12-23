@@ -15,6 +15,8 @@ private const val NUMBERS = "numbers"
 private const val TEXT_SIZE = "text_size"
 private const val RIWAYA = "riwaya"
 private const val WARSH_LETTERS = "warsh_letters"
+private const val HAFS_RECITATION = "hafs_recitation"
+private const val WARSH_RECITATION = "warsh_recitation"
 
 @Singleton
 class SettingsPreferences @Inject constructor(@ApplicationContext context: Context) {
@@ -32,6 +34,8 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             putString(TEXT_SIZE, settings.textSize.name)
             putString(RIWAYA, settings.riwaya.name)
             putString(WARSH_LETTERS, settings.warshLetters.name)
+            putString(HAFS_RECITATION, settings.hafsRecitation.toString())
+            putString(WARSH_RECITATION, settings.warshRecitation.toString())
         }
     }
 
@@ -43,9 +47,13 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             textSize = preferences.enum(TEXT_SIZE, default.textSize),
             riwaya = preferences.enum(RIWAYA, default.riwaya),
             warshLetters = preferences.enum(WARSH_LETTERS, default.warshLetters),
+            hafsRecitation = preferences.int(HAFS_RECITATION, default.hafsRecitation),
+            warshRecitation = preferences.int(WARSH_RECITATION, default.warshRecitation),
         )
     }
 }
+
+private fun SharedPreferences.int(key: String, default: Int): Int = getString(key, null)?.toIntOrNull() ?: default
 
 private inline fun <reified T : Enum<T>> SharedPreferences.enum(key: String, default: T): T {
     val name = getString(key, null)

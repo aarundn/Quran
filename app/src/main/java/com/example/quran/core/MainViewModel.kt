@@ -34,5 +34,12 @@ class MainViewModel @Inject constructor(
 
     fun setWarshLetters(letters: WarshLetters) = update { copy(warshLetters = letters) }
 
+    fun setRecitation(riwaya: Riwaya, id: Int) = update {
+        when (riwaya) {
+            Riwaya.Hafs -> copy(hafsRecitation = id)
+            Riwaya.Warsh -> copy(warshRecitation = id)
+        }
+    }
+
     private fun update(change: AppSettings.() -> AppSettings) = preferences.save(settings.value.change())
 }

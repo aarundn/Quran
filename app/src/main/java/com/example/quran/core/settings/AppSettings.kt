@@ -11,7 +11,14 @@ data class AppSettings(
     val textSize: AyahTextSize = AyahTextSize.Medium,
     val riwaya: Riwaya = Riwaya.Hafs,
     val warshLetters: WarshLetters = WarshLetters.Eastern,
+    val hafsRecitation: Int = 123, // Mishary Alafasy
+    val warshRecitation: Int = 52, // Abdul Basit
 ) {
+    fun recitation(riwaya: Riwaya): Int = when (riwaya) {
+        Riwaya.Hafs -> hafsRecitation
+        Riwaya.Warsh -> warshRecitation
+    }
+
     val quranFont: QuranFont
         get() = when (riwaya) {
             Riwaya.Hafs -> QuranFont.Hafs

@@ -11,6 +11,7 @@ import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
+import com.example.quran.domain.model.SURAH_COUNT
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.QuranRepository
 import kotlinx.coroutines.Dispatchers
@@ -51,8 +52,6 @@ class QuranRepositoryImpl @Inject constructor(
         dao.saveText(surahs, ayahs.map { it.toEntity(riwaya) })
     }
 }
-
-const val SURAH_COUNT = 114
 
 private val medinanSurahs = setOf(
     2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 76, 98, 99, 110,

@@ -30,8 +30,9 @@ class MainViewModelTest {
             setTextSize(AyahTextSize.Large)
             setRiwaya(Riwaya.Warsh)
             setWarshLetters(WarshLetters.Maghribi)
+            setRecitation(Riwaya.Warsh, 7)
         }
-        assertEquals(AppSettings(AppTheme.Dark, AppLanguage.English, NumberStyle.Latin, AyahTextSize.Large, Riwaya.Warsh, WarshLetters.Maghribi), reopened())
+        assertEquals(AppSettings(AppTheme.Dark, AppLanguage.English, NumberStyle.Latin, AyahTextSize.Large, Riwaya.Warsh, WarshLetters.Maghribi, warshRecitation = 7), reopened())
     }
 
     @Test

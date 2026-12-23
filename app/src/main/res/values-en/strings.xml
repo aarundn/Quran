@@ -93,6 +93,10 @@
     <string name="menu_mushaf">Mushaf</string>
     <string name="menu_bookmarks">Bookmarks</string>
     <string name="menu_reciter">Reciter</string>
+    <string name="choose_reciter">Choose a reciter</string>
+    <string name="search_reciter">Search for a reciter</string>
+    <string name="no_reciter_found">No reciter with this name</string>
+    <string name="part_of_surahs">%1$s of %2$s surahs</string>
     <string name="menu_riwaya">Riwaya</string>
     <string name="choose_riwaya">Riwaya of the Mushaf</string>
     <string name="riwaya_note">Choose the riwaya you read. The text of the Mushaf and the numbering of the ayahs change with it.</string>
