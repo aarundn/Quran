@@ -1541,6 +1541,206 @@ async function addSettings(byName, x, y) {
   return Object.keys(out).length;
 }
 
+// ---------- recitation check: recite from memory while the app follows ----------
+
+const MIC = 'M12 15A4 4 0 0 0 16 11V6A4 4 0 0 0 8 6V11A4 4 0 0 0 12 15ZM12 18V22M19 11A7 7 0 0 1 5 11';
+const EYE = 'M12 5C7 5 3.5 8.5 2 12C3.5 15.5 7 19 12 19C17 19 20.5 15.5 22 12C20.5 8.5 17 5 12 5ZM12 15A3 3 0 0 0 12 9A3 3 0 0 0 12 15Z';
+const STOP = 'M7 7H17V17H7Z';
+const DOWNLOAD = 'M12 4V15M7 10L12 15L17 10M5 20H19';
+const CHECK_SCREENS = ['41 Surah - check button', '42 Check - first use', '43 Check - preparing', '44 Check - listening', '45 Check - mistake', '46 Check - result', '47 Check - no microphone'];
+
+// The design system has no red among the colors used so far, so this is the error color of Material 3, as in the app.
+function red(opacity) { return { type: 'SOLID', color: { r: 179 / 255, g: 38 / 255, b: 30 / 255 }, opacity: opacity || 1 }; }
+
+function checkBar(title, tools) {
+  return async function () {
+    const kids = [await icon('back', 'heading'), fill(await text(title, 'lgb', 'heading', 'RIGHT', 'title'))];
+    if (tools) kids.push(lineIcon('microphone', MIC, 'pri'), await icon('textSize', 'heading'));
+    return box('H', { name: 'App bar', w: W, h: 56, p: [8, 16, 8, 16], gap: 12 }, kids);
+  };
+}
+
+// The words of an ayah. A pause sign stays with the word before it.
+function wordsOf(ayah) {
+  return ayah.split(' ').reduce(function (all, w) {
+    if (/^[\u06D6-\u06DC]$/.test(w)) all[all.length - 1] += ' ' + w; else all.push(w);
+    return all;
+  }, []);
+}
+
+// One word: 'said', 'now', 'wrong' or 'hidden'.
+async function checkWord(value, state) {
+  const t = await text(value, 'ayah', state === 'now' ? 'pri' : 'heading', 'CENTER', 'word');
+  if (state === 'hidden') {
+    const w = Math.max(24, Math.round(t.width));
+    t.remove();
+    return box('H', { name: 'hidden word', h: 48, p: [0, 4, 0, 4] }, [block(w, 24, 8)]);
+  }
+  const b = box('H', { name: state + ' word', h: 48, p: [0, 4, 0, 4], r: 8, fill: state === 'now' ? 'priBg' : null }, [t]);
+  if (state === 'wrong') { t.fills = [red()]; b.fills = [red(0.12)]; }
+  return b;
+}
+
+// Words in lines from right to left. Figma wraps from left to right only, so the lines are cut here.
+async function checkText(ayahs, width) {
+  const lines = [[]];
+  let used = 0;
+  for (const a of ayahs) {
+    const words = wordsOf(a.text);
+    const kids = [];
+    for (let i = 0; i < words.length; i++) kids.push(await checkWord(words[i], a.states[i] || a.rest));
+    kids.push(box('H', { name: 'ayah number', h: 48, p: [0, 4, 0, 4] }, [await medallion(a.number, 32, 'xs')]));
+    for (const k of kids) {
+      if (used + k.width > width) { lines.push([]); used = 0; }
+      lines[lines.length - 1].push(k);
+      used += k.width;
+    }
+  }
+  return fill(box('V', { name: 'Ayahs', gap: 8 }, lines.map(function (l) { return box('H', { name: 'line' }, l); })));
+}
+
+// What was recited so far: ayah 1 and part of ayah 2.
+function recited(upTo, wrong) {
+  const second = wordsOf(AYAH.m2).map(function (w, i) {
+    return wrong.indexOf(i) >= 0 ? 'wrong' : i < upTo ? 'said' : i === upTo ? 'now' : 'hidden';
+  });
+  return [{ number: '١', text: AYAH.m1, states: [], rest: 'said' }, { number: '٢', text: AYAH.m2, states: second }, { number: '٣', text: AYAH.m3, states: [], rest: 'hidden' }];
+}
+
+async function listeningBar(title, note, wrong) {
+  const heading = fill(await text(title, 'smb', 'heading', 'RIGHT', 'status'));
+  if (wrong) heading.fills = [red()];
+  const level = box('H', { name: 'Voice level', gap: 4 }, [12, 24, 16, 28, 12].map(function (h) { return box('H', { name: 'bar', w: 4, h: h, r: 99, fill: 'pri' }, []); }));
+  const stop = await circle(48, 'pri', lineIcon('stop', STOP, 'white'));
+  stop.name = 'Stop';
+  const show = await circle(48, 'sec', lineIcon('eye', EYE, 'heading'));
+  show.name = 'Show words';
+  const bar = box('H', { name: 'Listening bar', w: W, p: [16, 16, 24, 16], gap: 12, fill: 'bg', stroke: 'line' }, [
+    stop, fill(box('V', { name: 'labels', gap: 4 }, [heading, fill(await text(note, 'xs', 'muted', 'RIGHT', 'note'))])), level, show
+  ]);
+  return bar;
+}
+
+async function listeningScreen(upTo, wrong, title, note, atMistake) {
+  return screen([use(Q.status), await checkBar('تسميع سورة الملك')(), body([await checkText(recited(upTo, wrong), INNER)]), await listeningBar(title, note, atMistake)]);
+}
+
+async function checkIntro(root) {
+  const scrim = over(root, box('H', { name: 'Scrim', w: W, h: H, fill: 'inverse' }, []), 0, 0);
+  scrim.opacity = 0.5;
+  const point = async function (mark, value) { return fill(box('H', { name: 'Point', gap: 12 }, [mark, fill(await text(value, 'md', 'body'))])); };
+  const sheet = box('V', { name: 'Check sheet', w: W, h: 424, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
+    box('H', { name: 'handle', w: 40, h: 4, r: 99, fill: 'line' }, []),
+    await circle(64, 'priBg', lineIcon('microphone', MIC, 'pri', 32)),
+    fill(await text('سمّع من حفظك', 'lgb', 'heading', 'CENTER')),
+    fill(await text('اقرأ بصوتك، ويتابعك التطبيق كلمة كلمة وينبّهك إلى ما قد يكون خطأً.', 'md', 'muted', 'CENTER')),
+    fill(box('V', { name: 'Points', gap: 12 }, [
+      await point(await icon('check', 'pri'), 'يبقى صوتك على هاتفك ولا يُرسل إلى أحد'),
+      await point(lineIcon('download', DOWNLOAD, 'pri'), 'يُنزَّل ملف التعرّف مرة واحدة (٣٣ م.ب)'),
+      await point(await icon('info', 'pri'), 'قد يخطئ التطبيق، ولا يغني عن معلّم')
+    ])),
+    fill(box('H', { name: 'Actions', gap: 12 }, [fill(await button('تنزيل وبدء', 'Primary', 'lg')), fill(await button('إلغاء', 'Secondary', 'lg'))]))
+  ]);
+  sheet.topLeftRadius = sheet.topRightRadius = 20;
+  over(root, sheet, 0, H - 424);
+  return root;
+}
+
+async function checkResult() {
+  const stat = async function (value, label, wrong) {
+    const number = await text(value, 'h5', 'heading', 'CENTER', 'value');
+    if (wrong) number.fills = [red()];
+    return fill(box('V', { name: 'Stat', p: [16, 8, 16, 8], gap: 4, r: 16, fill: 'sec', al: 'CENTER' }, [number, await text(label, 'sm', 'muted', 'CENTER')]));
+  };
+  const words = wordsOf(AYAH.m2);
+  const mistake = async function (kind, from, to, at) {
+    const states = words.slice(from, to).map(function (w, i) { return i + from === at ? 'wrong' : 'said'; });
+    const line = [];
+    for (let i = from; i < to; i++) line.push(await checkWord(words[i], states[i - from]));
+    return fill(box('V', { name: 'Mistake', p: [16, 16, 16, 16], gap: 8, r: 16, fill: 'bg', stroke: 'line' }, [
+      fill(box('H', { name: 'head', just: 'SPACE_BETWEEN' }, [await text(kind, 'smb', 'heading'), await text('الآية ٢', 'sm', 'muted', 'LEFT')])),
+      box('H', { name: 'words' }, line)
+    ]));
+  };
+  return screen([use(Q.status), await checkBar('نتيجة التسميع')(), body([
+    fill(box('H', { name: 'Stats', gap: 12 }, [await stat('٢', 'الآيات'), await stat('٢', 'للمراجعة', true)])),
+    fill(await text('كلمات للمراجعة', 'mdb', 'heading')),
+    await mistake('كلمة مختلفة', 1, 5, 3), await mistake('كلمة لم تُسمع', 5, 8, 6),
+    fill(await text('قد يخطئ التطبيق، فراجع المصحف أو معلّمك.', 'sm', 'muted', 'CENTER'))
+  ]), fill(box('H', { name: 'Actions', p: [16, 16, 40, 16], gap: 12 }, [fill(await button('إعادة التسميع', 'Primary', 'lg')), fill(await button('تم', 'Secondary', 'lg'))]))]);
+}
+
+async function addCheck(byName, x, y) {
+  const reader = byName['08 Surah'], home = byName['02 Home'];
+  if (!reader || !home) throw new Error('"08 Surah" or "02 Home" was not found.');
+  const withButton = async function () {
+    const s = reader.clone();
+    page.appendChild(s);
+    let old = null;
+    for (const n of s.children) {
+      const main = n.type === 'INSTANCE' ? await n.getMainComponentAsync() : null;
+      if (main && main.parent && main.parent.id === Q.bar.node.id) old = n;
+    }
+    if (!old) throw new Error('The top bar was not found on "08 Surah".');
+    s.insertChild(s.children.indexOf(old), await checkBar('سورة الملك', true)());
+    old.remove();
+    return s;
+  };
+  const message = async function (mark, title, note, kids) {
+    return body([mark, fill(await text(title, 'lgb', 'heading', 'CENTER')), fill(await text(note, 'md', 'muted', 'CENTER'))].concat(kids), { just: 'CENTER', al: 'CENTER' });
+  };
+  const makers = [
+    withButton,
+    async function () { return checkIntro(await withButton()); },
+    async function () {
+      return screen([use(Q.status), await checkBar('تسميع سورة الملك')(), await message(await circle(96, 'priBg', lineIcon('microphone', MIC, 'pri', 40)), 'جارٍ تجهيز التسميع', 'يُنزَّل الملف في المرة الأولى فقط، ثم يعمل دون إنترنت.', [fill(await progress('40')), await button('إلغاء', 'Secondary', 'lg')])]);
+    },
+    async function () { return listeningScreen(4, [], 'أستمع إليك', 'الآية ٢ من ٣٠'); },
+    async function () { return listeningScreen(8, [3, 6], 'راجع الكلمة الملوّنة', 'أعد قراءتها أو تابع', true); },
+    checkResult,
+    async function () {
+      return screen([use(Q.status), await checkBar('تسميع سورة الملك')(), await message(await circle(96, 'priBg', lineIcon('microphone', MIC, 'pri', 40)), 'الميكروفون غير مسموح به', 'يحتاج التسميع إلى سماع قراءتك. اسمح باستخدام الميكروفون من إعدادات الهاتف.', [await button('فتح الإعدادات', 'Primary', 'lg')])]);
+    }
+  ];
+  const out = {};
+  for (let i = 0; i < CHECK_SCREENS.length; i++) {
+    const name = CHECK_SCREENS[i];
+    step = 'building screen ' + name;
+    const s = finish(await makers[i]());
+    s.name = name;
+    own(s, x + i * (W + 80), y);
+    own(await text(name, 'mdb', 'muted', 'LEFT'), s.x, y - 40);
+    out[name.slice(0, 2)] = s;
+  }
+
+  step = 'linking the recitation check';
+  const go = async function (from, name, to) {
+    const root = out[from];
+    const n = root.findOne(function (q) { return q.name === name; }) || root.findOne(function (q) { return q.type === 'TEXT' && q.characters === name; });
+    if (!n) throw new Error('"' + name + '" was not found on "' + root.name + '".');
+    let target = n;
+    for (let p = n; p && p.id !== root.id; p = p.parent) if (p.type === 'INSTANCE' && p.name === 'Button') target = p;
+    await target.setReactionsAsync([{ trigger: { type: 'ON_CLICK' }, actions: [{
+      type: 'NODE', destinationId: to.id, navigation: 'NAVIGATE', transition: { type: 'DISSOLVE', easing: { type: 'EASE_OUT' }, duration: 0.2 }, resetScrollPosition: true
+    }] }]);
+  };
+  await go('41', 'icon/back', home);
+  await go('41', 'icon/microphone', out['42']);
+  await go('42', 'تنزيل وبدء', out['43']);
+  await go('42', 'إلغاء', out['41']);
+  await go('43', 'إلغاء', out['41']);
+  await go('43', 'Progress', out['44']);
+  await go('44', 'Ayahs', out['45']);
+  await go('44', 'Stop', out['46']);
+  await go('45', 'Stop', out['46']);
+  await go('46', 'إعادة التسميع', out['44']);
+  await go('46', 'تم', out['41']);
+  for (const k of ['43', '44', '45', '46', '47']) await go(k, 'icon/back', out['41']);
+  page.flowStartingPoints = page.flowStartingPoints.filter(function (f) { return f.name !== 'Recitation check'; })
+    .map(function (f) { return { nodeId: f.nodeId, name: f.name }; }).concat([{ nodeId: out['41'].id, name: 'Recitation check' }]);
+  return CHECK_SCREENS.length;
+}
+
 // ---------- prototype ----------
 
 async function linkPrototype(byName, mine) {
@@ -1742,6 +1942,7 @@ async function build() {
   let extra;
   try {
     extra = (await addSettings(byName, 7 * (W + 80) + 120, offset)) + ' settings screens added.';
+    extra += ' ' + (await addCheck(byName, 13 * (W + 80) + 240, offset)) + ' recitation check screens added.';
     await keepCardsWhite(made.filter(function (n) { return n.type === 'FRAME'; }));
   }
   catch (e) { console.error(e); extra = 'Stopped while ' + step + ': ' + (e && e.message ? e.message : e); }
@@ -1973,10 +2174,51 @@ async function updateCardColors() {
   return 'Done: the blue cards stay white in the dark theme.';
 }
 
+// Adds the recitation check, or replaces the version of an earlier run.
+async function updateCheck() {
+  await loadVariables();
+  const target = await choosePage();
+  page = target.page;
+  step = 'finding the existing screens and components';
+  await figma.setCurrentPageAsync(page);
+  await loadFonts();
+  await useStyles([['h5', 'Heading/h5'], ['lgb', 'Body/lg-strong'], ['mdb', 'Body/md-strong'], ['md', 'Body/md'], ['smb', 'Body/sm-strong'], ['sm', 'Body/sm'], ['xs', 'Body/xs'], ['ayah', 'Ayah/md']]);
+  const component = function (name) {
+    const n = target.mine.find(function (m) { return m.name === name; });
+    if (!n) throw new Error('"' + name + '" was not found. Run "Build screens" first.');
+    return n;
+  };
+  Q.status = { node: component('Quran/Status Bar'), keys: {} };
+  Q.bar = { node: component('Quran/App Bar'), keys: {} };
+  const byName = {};
+  const current = page.children.slice();
+  current.forEach(function (n) { if (n.type === 'FRAME' && n.getPluginData(TAG) === '1') byName[n.name] = n; });
+  // The screens of an earlier run and their labels, which carry the same names.
+  const old = current.filter(function (n) {
+    return n.getPluginData(TAG) === '1' && CHECK_SCREENS.indexOf(n.type === 'TEXT' ? n.characters : n.name) >= 0;
+  });
+  const first = byName[CHECK_SCREENS[0]];
+  const y = first ? first.y : byName['01 Welcome'] ? byName['01 Welcome'].y : 0;
+  const x = first ? first.x : current.reduce(function (m, n) { return n.y < y + H && n.y + n.height > y - 60 ? Math.max(m, n.x + n.width) : m; }, 0) + 160;
+  const start = made.length;
+  const existing = new Set(current.map(function (n) { return n.id; }));
+  try {
+    const count = await addCheck(byName, x, y);
+    for (const n of old) n.remove();
+    figma.currentPage.selection = [];
+    figma.viewport.scrollAndZoomIntoView(made.slice(start));
+    return 'Done: ' + count + ' screens for the recitation check.';
+  } catch (e) {
+    for (const n of made.splice(start)) if (!n.removed) n.remove();
+    for (const n of page.children.slice()) if (!existing.has(n.id)) n.remove();
+    throw e;
+  }
+}
+
 // The parts are independent, so a problem in one does not stop the others.
 async function updateDesign() {
   const messages = [];
-  for (const part of [updateTitleFont, updateLogo, updateSurahCard, updatePlayer, updateHome, updateSettings, updateCardColors]) {
+  for (const part of [updateTitleFont, updateLogo, updateSurahCard, updatePlayer, updateHome, updateSettings, updateCardColors, updateCheck]) {
     try { messages.push(await part()); }
     catch (e) { console.error(e); messages.push('Stopped while ' + step + ': ' + (e && e.message ? e.message : e)); }
   }
