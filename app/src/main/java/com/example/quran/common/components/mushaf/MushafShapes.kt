@@ -88,6 +88,7 @@ class MushafShapes(file: ByteArray) {
 
     companion object {
         const val WIDTH = 17_000f
+        const val TEXT_SIZE = 1_000f
         private const val PAGES = 605
         private const val GLYPH_IN_WORD = 6
         private const val MOVE = 0
@@ -96,9 +97,51 @@ class MushafShapes(file: ByteArray) {
     }
 }
 
-class LineShape(val scaleX: Float, val words: List<WordShape>)
+/** [width] is less than that of the print for larger text. */
+class LineShape(val scaleX: Float, val words: List<WordShape>, val width: Float = MushafShapes.WIDTH)
 
 class WordShape(val left: Int, val right: Int, val id: Int)
+
+private const val WORD_GAP = 200f
+
+/** Puts the words on new lines of [width], for larger text. The number of an ayah stays with its last word. */
+fun List<LineShape>.wrapped(width: Float, centered: Boolean, isNumber: (word: Int) -> Boolean): List<LineShape> {
+    val words = flatMap { line -> line.words.map { WordShape(0, ((it.right - it.left) / line.scaleX).toInt(), it.id) } }
+    val rows = mutableListOf<MutableList<WordShape>>()
+    var used = 0f
+    var index = 0
+    while (index < words.size) {
+        val together = words.subList(index, if (index + 1 < words.size && isNumber(index + 1)) index + 2 else index + 1)
+        val needed = together.sumOf { it.right } + WORD_GAP * together.size
+        if (rows.isEmpty() || used + needed - WORD_GAP > width) {
+            rows.add(mutableListOf())
+            used = 0f
+        }
+        rows.last().addAll(together)
+        used += needed
+        index += together.size
+    }
+    return rows.mapIndexed { row, shapes ->
+        val gaps = shapes.size - 1
+        val ink = shapes.sumOf { it.right }
+        val natural = ink + WORD_GAP * gaps
+        val rowWidth = maxOf(width, natural)
+        val fills = !centered && row < rows.lastIndex && gaps > 0
+        val gap = if (fills) (rowWidth - ink) / gaps else WORD_GAP
+        var right = if (centered) (rowWidth + natural) / 2 else rowWidth
+        val placed = shapes.map { word ->
+            WordShape((right - word.right).toInt(), right.toInt(), word.id).also { right -= word.right + gap }
+        }
+        LineShape(1f, placed, rowWidth)
+    }
+}
+
+/** The same line in the middle of [width]. */
+fun LineShape.centeredIn(width: Float): LineShape {
+    val newWidth = maxOf(width, (words.first().right - words.last().left).toFloat())
+    val shift = ((newWidth - this.width) / 2).toInt()
+    return LineShape(scaleX, words.map { WordShape(it.left + shift, it.right + shift, it.id) }, newWidth)
+}
 
 private val QuranFont.shapesFile: String?
     get() = when (this) {

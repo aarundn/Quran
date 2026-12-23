@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -116,10 +117,19 @@ fun MushafPage(
             }
             if (page == null) {
                 Spacer(Modifier.fillMaxWidth(width).aspectRatio(MUSHAF_WIDTH / (LINE_HEIGHT * LINES_PER_PAGE)))
+            } else if (textSize > AyahTextSize.Medium && shapes != null && LocalQuranFont.current == QuranFont.WarshEastern) {
+                // The font of this text looks unlike the shapes. The one of Hafs looks the same.
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val fontSize = with(LocalDensity.current) { textSize.style.fontSize.toDp() }
+                    val lineWidth = maxWidth / fontSize * MushafShapes.TEXT_SIZE
+                    val lines = remember(page, shapes, lineWidth) { page.drawnLines(shapes).wrapped(lineWidth) }
+                    PageLines(lines, shapes, recited, follow, onTap, onAyahLongPress)
+                }
             } else if (textSize > AyahTextSize.Medium) {
                 RunningText(page.lines, textSize, recited, follow, onTap, onAyahLongPress)
             } else {
-                PageLines(page, shapes, recited, follow, onTap, onAyahLongPress, Modifier.fillMaxWidth(width))
+                val lines = remember(page, shapes) { page.drawnLines(shapes) }
+                PageLines(lines, shapes, recited, follow, onTap, onAyahLongPress, Modifier.fillMaxWidth(width))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
@@ -231,17 +241,48 @@ private fun RunningWords(
     )
 }
 
+private class DrawnLine(val line: MushafLine, val shape: LineShape?)
+
+private fun MushafPage.drawnLines(shapes: MushafShapes?): List<DrawnLine> {
+    val left = shapes?.lines(number).orEmpty().iterator()
+    return lines.map { line ->
+        val shape = when (line) {
+            is MushafLine.SurahTitle -> null
+            MushafLine.Basmala -> shapes?.basmala
+            is MushafLine.Words -> if (left.hasNext()) left.next() else null
+        }
+        DrawnLine(line, shape)
+    }
+}
+
+private fun List<DrawnLine>.wrapped(width: Float): List<DrawnLine> = flatMapIndexed { index, drawn ->
+    when (val line = drawn.line) {
+        is MushafLine.SurahTitle -> listOf(drawn)
+        MushafLine.Basmala -> listOf(DrawnLine(line, drawn.shape?.centeredIn(width)))
+        is MushafLine.Words -> if (getOrNull(index - 1)?.line is MushafLine.Words) {
+            emptyList()
+        } else {
+            val block = drop(index).takeWhile { it.line is MushafLine.Words }
+            val words = block.flatMap { (it.line as MushafLine.Words).words }
+            val left = words.iterator()
+            block.mapNotNull { it.shape }.wrapped(width, line.centered) { words[it].isNumber }.map { shape ->
+                DrawnLine(MushafLine.Words(List(shape.words.size) { left.next() }, line.centered), shape)
+            }
+        }
+    }
+}
+
 @Composable
 private fun PageLines(
-    page: MushafPage,
+    drawnLines: List<DrawnLine>,
     shapes: MushafShapes?,
     recited: AyahRef?,
     follow: Boolean,
     onTap: () -> Unit,
     onAyahLongPress: (AyahRef) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
-    val lines = page.lines
+    val lines = remember(drawnLines) { drawnLines.map { it.line } }
     val color = MaterialTheme.colorScheme.onSurface
     val font = LocalQuranFont.current
     val basmala = basmala()
@@ -253,16 +294,6 @@ private fun PageLines(
         lines.filterIsInstance<MushafLine.Words>().maxOf { line ->
             measurer.measure(line.words.joinToString(" ") { it.printed(font) }, sample, softWrap = false)
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
-        }
-    }
-    val lineShapes = remember(page, shapes) {
-        val left = shapes?.lines(page.number).orEmpty().iterator()
-        lines.map { line ->
-            when (line) {
-                is MushafLine.SurahTitle -> null
-                MushafLine.Basmala -> shapes?.basmala
-                is MushafLine.Words -> if (left.hasNext()) left.next() else null
-            }
         }
     }
     val firstRecited = lines.indexOfFirst { line -> line is MushafLine.Words && line.words.any { it.ref == recited } }
@@ -278,7 +309,7 @@ private fun PageLines(
                     measurer = measurer,
                     color = color,
                     shapes = shapes,
-                    line = lineShapes[index],
+                    line = drawnLines[index].shape,
                 ) { LARGEST_TEXT * it / MUSHAF_WIDTH }
                 is MushafLine.Words -> PageLine(
                     words = line.words.map { it.printed(font) },
@@ -288,7 +319,7 @@ private fun PageLines(
                     measurer = measurer,
                     color = color,
                     shapes = shapes,
-                    line = lineShapes[index],
+                    line = drawnLines[index].shape,
                     ayahs = line.words.map { it.ref },
                     recited = recited,
                     follow = follow && index == firstRecited,
@@ -335,6 +366,7 @@ private fun PageLine(
     val highlight = MaterialTheme.colorScheme.primaryContainer
     val requester = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
+    val lineWidth = line?.width ?: MushafShapes.WIDTH
     val lefts = remember(words) { FloatArray(words.size) }
     val rights = remember(words) { FloatArray(words.size) }
     val first = ayahs.indexOfFirst { it == recited }
@@ -357,14 +389,14 @@ private fun PageLine(
     Box(
         Modifier
             .fillMaxWidth()
-            .aspectRatio(MUSHAF_WIDTH / LINE_HEIGHT)
+            .aspectRatio(MUSHAF_WIDTH / LINE_HEIGHT * lineWidth / MushafShapes.WIDTH)
             .bringIntoViewRequester(requester)
             .then(touch)
             .semantics { contentDescription = description }
             .drawWithCache {
                 val drawWords: DrawScope.() -> Unit
                 if (shapes != null && line != null) {
-                    val unit = size.width / MushafShapes.WIDTH
+                    val unit = size.width / lineWidth
                     if (ayahs.isNotEmpty()) line.words.forEachIndexed { index, word ->
                         lefts[index] = word.left * unit
                         rights[index] = word.right * unit

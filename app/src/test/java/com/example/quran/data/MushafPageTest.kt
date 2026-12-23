@@ -1,6 +1,7 @@
 package com.example.quran.data
 
 import com.example.quran.common.components.mushaf.MushafShapes
+import com.example.quran.common.components.mushaf.wrapped
 import com.example.quran.data.local.AyahPlace
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.PageLayout
@@ -15,6 +16,7 @@ import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -40,6 +42,20 @@ class MushafPageTest {
             assertEquals(words, shapes.lines(index + 1).map { it.words.size })
         }
         assertEquals(4, shapes.basmala.words.size)
+    }
+
+    @Test
+    fun largerTextKeepsAllWordsInOrder() {
+        val shapes = MushafShapes(File("src/main/assets/mushaf/warsh_shapes.bin").readBytes())
+        (1..MUSHAF_PAGE_COUNT).forEach { page ->
+            val printed = shapes.lines(page)
+            val larger = printed.wrapped(width = 10_000f, centered = false) { false }
+            assertEquals(printed.flatMap { it.words }.map { it.id }, larger.flatMap { it.words }.map { it.id })
+            larger.forEach { line ->
+                assertTrue(line.words.zipWithNext().all { (word, next) -> next.right < word.left })
+                assertTrue(line.words.last().left >= -1)
+            }
+        }
     }
 
     @Test
