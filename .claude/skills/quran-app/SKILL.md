@@ -68,6 +68,7 @@ Clean Architecture in one module, package `com.example.quran`:
 - Downloads go through `DownloadRepository`, which uses the download manager of Android.
 - Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. `index` gives the first page of each surah, juz and page. Each file fits one version of its text only, so check every ayah again if either changes.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
+- Search goes through `SearchableText` and `searchPattern` in `domain/search`: they match ordinary spelling with the Uthmani text. The rule finds 99.9% of the words of Hafs, so test a change on the whole text.
 - Changing a table needs a new database version and a `Migration` in `Db.kt`: marks and the reading place cannot be downloaded again.
 - The chosen riwaya is `AppSettings.riwaya`: ViewModels read it from `SettingsPreferences`, composables from `LocalRiwaya`.
 - Draw Quran text with `AyahText`, or with `LocalQuranFont` and `forQuranFont(font)` when drawing it by hand: the fonts need other codes for some marks. Compare every mark with the King Fahd font before using a new one.

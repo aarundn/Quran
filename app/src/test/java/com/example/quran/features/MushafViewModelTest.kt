@@ -6,6 +6,7 @@ import com.example.quran.contextWithPreferences
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.AyahBookmark
+import com.example.quran.domain.model.AyahMatch
 import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
@@ -103,6 +104,7 @@ class MushafViewModelTest {
         }
         override fun bookmarks(riwaya: Riwaya): Flow<List<AyahBookmark>> = flowOf(emptyList())
         override suspend fun setBookmark(riwaya: Riwaya, ayah: AyahRef, marked: Boolean) = Unit
+        override suspend fun search(riwaya: Riwaya, query: String): List<AyahMatch> = emptyList()
         override suspend fun ensureText(riwaya: Riwaya) = textResult
     }
 

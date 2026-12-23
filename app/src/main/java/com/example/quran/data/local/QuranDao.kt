@@ -19,6 +19,9 @@ interface QuranDao {
     @Query("SELECT * FROM quran_ayah WHERE riwaya = :riwaya AND surah = :surah ORDER BY number")
     fun ayahs(riwaya: Riwaya, surah: Int): Flow<List<QuranAyahEntity>>
 
+    @Query("SELECT * FROM quran_ayah WHERE riwaya = :riwaya ORDER BY surah, number")
+    suspend fun allAyahs(riwaya: Riwaya): List<QuranAyahEntity>
+
     // Four ayahs of Warsh end on the next page, so their last line has a smaller number than their first.
     @Query(
         """

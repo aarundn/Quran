@@ -55,6 +55,7 @@ class QuranAppState(
     fun goToAbout() = mainNavController.navigate(Destination.About) { launchSingleTop = true }
     fun goToPrivacy() = mainNavController.navigate(Destination.Privacy) { launchSingleTop = true }
     fun goToSources() = mainNavController.navigate(Destination.Sources) { launchSingleTop = true }
+    fun goToSearch() = mainNavController.navigate(Destination.Search) { launchSingleTop = true }
     fun goToPlayer() = mainNavController.navigate(Destination.Player) { launchSingleTop = true }
     fun goToTheme() = mainNavController.navigate(Destination.Theme) { launchSingleTop = true }
 }

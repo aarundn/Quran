@@ -31,6 +31,8 @@ sealed interface Destination {
     @Serializable
     data object Bookmarks:Destination
     @Serializable
+    data object Search:Destination
+    @Serializable
     data object About:Destination
     @Serializable
     data object Privacy:Destination

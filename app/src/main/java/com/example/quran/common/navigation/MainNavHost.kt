@@ -14,6 +14,7 @@ import com.example.quran.core.QuranAppState
 import com.example.quran.features.about.presentation.aboutRoutes
 import com.example.quran.features.bookmarks.presentation.bookmarksRoute
 import com.example.quran.features.player.presentation.playerRoute
+import com.example.quran.features.search.presentation.searchRoute
 import com.example.quran.features.settings.presentation.settingsRoutes
 import com.example.quran.features.surah.presentation.details.detailsRoute
 import com.example.quran.features.surah.presentation.home.homeRoute
@@ -66,6 +67,7 @@ fun MainNavHost(
         playerRoute(appState)
         bookmarksRoute(appState, mainViewModel)
         aboutRoutes(appState)
+        searchRoute(appState, mainViewModel)
         settingsRoutes(appState, mainViewModel)
     }
 

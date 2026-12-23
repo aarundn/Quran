@@ -28,6 +28,9 @@ data class AyahBookmark(val surah: SurahInfo, val ayah: Ayah) {
     val ref get() = AyahRef(surah.number, ayah.number)
 }
 
+/** [words] is the place of the found words in the text of the ayah. */
+data class AyahMatch(val surah: SurahInfo, val ayah: Ayah, val words: IntRange)
+
 data class LastRead(
     val surahNumber: Int,
     val surahName: String,

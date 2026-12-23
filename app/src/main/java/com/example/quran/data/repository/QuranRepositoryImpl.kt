@@ -10,6 +10,7 @@ import com.example.quran.data.remote.QuranTextApi
 import com.example.quran.data.utils.resultOf
 import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.AyahBookmark
+import com.example.quran.domain.model.AyahMatch
 import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
@@ -17,9 +18,13 @@ import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SURAH_COUNT
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.QuranRepository
+import com.example.quran.domain.search.SearchableText
+import com.example.quran.domain.search.searchPattern
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -28,6 +33,9 @@ class QuranRepositoryImpl @Inject constructor(
     private val api: QuranTextApi,
     private val dao: QuranDao,
 ) : QuranRepository {
+
+    @Volatile
+    private var searchable: Pair<Riwaya, List<SearchableAyah>>? = null
 
     override fun surahs(riwaya: Riwaya): Flow<List<SurahInfo>> =
         dao.surahs(riwaya).map { surahs -> surahs.map { it.toInfo() } }
@@ -51,6 +59,25 @@ class QuranRepositoryImpl @Inject constructor(
         if (marked) dao.addAyahBookmark(bookmark) else dao.removeAyahBookmark(bookmark)
     }
 
+    override suspend fun search(riwaya: Riwaya, query: String): List<AyahMatch> = withContext(Dispatchers.Default) {
+        val pattern = searchPattern(query) ?: return@withContext emptyList()
+        val surahs = dao.surahs(riwaya).first().associate { it.number to it.toInfo() }
+        searchableAyahs(riwaya).mapNotNull { (surah, ayah, text) ->
+            ensureActive()
+            val words = text.find(pattern) ?: return@mapNotNull null
+            surahs[surah]?.let { AyahMatch(it, ayah, words) }
+        }
+    }
+
+    // The text never changes once saved, so it is prepared only once.
+    private suspend fun searchableAyahs(riwaya: Riwaya): List<SearchableAyah> {
+        searchable?.let { (prepared, ayahs) -> if (prepared == riwaya) return ayahs }
+        return dao.allAyahs(riwaya).map { entity ->
+            val ayah = entity.toAyah()
+            SearchableAyah(entity.surah, ayah, SearchableText(ayah.text))
+        }.also { if (it.isNotEmpty()) searchable = riwaya to it }
+    }
+
     override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> = withContext(Dispatchers.IO) {
         if (dao.hasText(riwaya)) return@withContext DataResult.Success(Unit)
         when (val ayahs = api.ayahs(riwaya)) {
@@ -67,6 +94,8 @@ class QuranRepositoryImpl @Inject constructor(
         dao.saveText(surahs, ayahs.map { it.toEntity(riwaya) })
     }
 }
+
+private data class SearchableAyah(val surah: Int, val ayah: Ayah, val text: SearchableText)
 
 private val medinanSurahs = setOf(
     2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 76, 98, 99, 110,

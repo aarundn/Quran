@@ -17,14 +17,11 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -67,6 +64,7 @@ fun HomeScreen(
     goToPlayer: () -> Unit,
     goToBookmarks: () -> Unit,
     goToAbout: () -> Unit,
+    goToSearch: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -75,6 +73,7 @@ fun HomeScreen(
         bottomBar = { PlayerBar(onOpen = goToPlayer) },
         goToBookmarks = goToBookmarks,
         goToAbout = goToAbout,
+        goToSearch = goToSearch,
     )
 }
 
@@ -94,18 +93,10 @@ fun HomeContent(
     bottomBar: @Composable () -> Unit = {},
     goToBookmarks: () -> Unit = {},
     goToAbout: () -> Unit = {},
+    goToSearch: () -> Unit = {},
 ) {
-    val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val comingSoonText = stringResource(R.string.coming_soon)
     var showTextSize by rememberSaveable { mutableStateOf(false) }
-    // TODO: open search once its screen is built
-    val comingSoon: () -> Unit = {
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(comingSoonText)
-        }
-    }
     BackHandler(drawerState.isOpen) { scope.launch { drawerState.close() } }
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -136,11 +127,10 @@ fun HomeContent(
                     navigationIcon = QuranIcons.Menu,
                     navigationDescription = stringResource(R.string.action_menu),
                 ) {
-                    TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), comingSoon)
+                    TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), goToSearch)
                 }
             },
             bottomBar = bottomBar,
-            snackbarHost = { SnackbarHost(snackbar) },
         ) { innerPadding ->
             when {
                 state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = goToMushaf)

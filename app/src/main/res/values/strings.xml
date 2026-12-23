@@ -109,7 +109,6 @@
     <string name="other_error_title">حدث خطأ ما</string>
     <string name="other_error_message">حاول مرة أخرى بعد قليل</string>
     <string name="action_retry">إعادة المحاولة</string>
-    <string name="coming_soon">قريبًا</string>
 
     <!-- Menu and settings -->
     <string name="menu_home">الرئيسية</string>
@@ -156,6 +155,21 @@
     <string name="theme_system">تلقائي</string>
     <string name="theme_note">يتبع المظهر التلقائي إعدادات جهازك.</string>
 
+    <!-- Search -->
+    <string name="search_quran">ابحث عن سورة أو كلمة من آية</string>
+    <string name="recent_searches">عمليات البحث الأخيرة</string>
+    <string name="no_results_title">لا توجد نتائج</string>
+    <string name="no_results_message">تحقق من الكتابة، أو ابحث بكلمات أقل</string>
+    <string name="clear_search">مسح البحث</string>
+    <plurals name="result_count">
+        <item quantity="zero">لا نتائج</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%1$s نتائج</item>
+        <item quantity="many">%1$s نتيجة</item>
+        <item quantity="other">%1$s نتيجة</item>
+    </plurals>
+
     <!-- About -->
     <string name="app_version">الإصدار %1$s</string>
     <string name="about_app">تطبيق لقراءة القرآن الكريم والاستماع إلى تلاوته وحفظ آياتك المفضلة.</string>
@@ -166,7 +180,7 @@
     <string name="privacy_no_account_title">بلا حساب ولا إعلانات</string>
     <string name="privacy_no_account">لا يطلب التطبيق اسمك ولا بريدك، ولا يعرض إعلانات، ولا يتتبّع استخدامك.</string>
     <string name="privacy_phone_title">ما يُحفظ على هاتفك</string>
-    <string name="privacy_phone">تُحفظ إعداداتك وعلاماتك وموضع قراءتك والتلاوات التي نزّلتها على هاتفك. إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، فقد يحفظ نسخة من الإعدادات والعلامات وموضع القراءة في حسابك. ويؤدي حذف التطبيق إلى حذفها من الهاتف.</string>
+    <string name="privacy_phone">تُحفظ إعداداتك وعلاماتك وموضع قراءتك وعمليات بحثك الأخيرة والتلاوات التي نزّلتها على هاتفك. إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، فقد يحفظ نسخة منها، عدا التلاوات، في حسابك. ويؤدي حذف التطبيق إلى حذفها من الهاتف.</string>
     <string name="privacy_internet_title">متى يتصل بالإنترنت</string>
     <string name="privacy_internet">يتصل التطبيق بخدمة jsDelivr لتنزيل نص القرآن، وبموقع mp3quran.net لقائمة القرّاء والتلاوات ومواقيت الآيات. ترى هاتان الخدمتان عنوان الإنترنت (IP) لجهازك والملفات المطلوبة، كأي موقع تزوره. ولا يرسل التطبيق إليهما علاماتك ولا موضع قراءتك.</string>
     <string name="sources">المصادر والتراخيص</string>
