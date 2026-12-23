@@ -8,7 +8,10 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -20,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -34,14 +36,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
 import com.example.quran.common.components.ErrorState
+import com.example.quran.common.components.KeepScreenOn
 import com.example.quran.common.components.QuranBottomSheet
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.mushaf.AutoScrollBar
@@ -53,11 +58,15 @@ import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
 import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.Riwaya
+import com.example.quran.features.player.presentation.PlayerBar
+import com.example.quran.features.player.presentation.PlayerViewModel
 import com.example.quran.features.surah.presentation.components.simpleArabic
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -71,11 +80,15 @@ fun MushafScreen(
     textSize: AyahTextSize,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToIndex: (page: Int) -> Unit,
+    goToPlayer: () -> Unit,
     onBack: () -> Unit,
     viewModel: MushafViewModel = hiltViewModel(),
+    playerViewModel: PlayerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val player by playerViewModel.state.collectAsStateWithLifecycle()
+    val recited by playerViewModel.ayah.collectAsStateWithLifecycle()
     MushafContent(
         state = state,
         bookmarks = bookmarks,
@@ -87,6 +100,11 @@ fun MushafScreen(
         onTextSizeChange = onTextSizeChange,
         goToIndex = goToIndex,
         onBack = onBack,
+        recited = recited?.ref,
+        recitedPage = recited?.ayah?.page?.takeIf { player?.playing == true },
+        onListen = playerViewModel::listen,
+        messages = playerViewModel.messages,
+        playerBar = { PlayerBar(goToPlayer, playerViewModel) },
     )
 }
 
@@ -102,11 +120,17 @@ fun MushafContent(
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
+    recited: AyahRef?,
+    recitedPage: Int?,
+    onListen: (AyahRef) -> Unit,
+    messages: Flow<Int>,
+    playerBar: @Composable () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         when {
             state.startPage != null -> MushafReader(
                 state.startPage, bookmarks, textSize, loadPage, onRead, onBookmark, onTextSizeChange, goToIndex, onBack,
+                recited, recitedPage, onListen, messages, playerBar,
             )
             else -> Column {
                 QuranTopBar(mushafTitle(), onBack)
@@ -127,19 +151,18 @@ private fun MushafReader(
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
+    recited: AyahRef?,
+    recitedPage: Int?,
+    onListen: (AyahRef) -> Unit,
+    messages: Flow<Int>,
+    playerBar: @Composable () -> Unit,
 ) {
     val listState = rememberLazyListState(startPage - 1)
     val shownPage by remember { derivedStateOf { listState.pageInTheMiddle() } }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: listening
-    val comingSoon: () -> Unit = {
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(comingSoonText)
-        }
-    }
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     var showBars by rememberSaveable { mutableStateOf(true) }
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     var showSpeeds by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +173,16 @@ private fun MushafReader(
         snapshotFlow { listState.firstVisibleItemIndex + 1 }.collectLatest { page ->
             delay(READING_DELAY_MS.milliseconds)
             onRead(page)
+        }
+    }
+    LaunchedEffect(messages) {
+        messages.collectLatest { snackbar.showSnackbar(context.getString(it)) }
+    }
+    // Auto scroll keeps its own pace.
+    val followedPage = recitedPage?.takeIf { autoScroll == AutoScroll.Off }
+    LaunchedEffect(followedPage) {
+        if (followedPage != null && listState.layoutInfo.visibleItemsInfo.none { it.key == followedPage }) {
+            listState.animateScrollToItem(followedPage - 1)
         }
     }
     if (autoScroll == AutoScroll.Playing && !showSpeeds) {
@@ -169,7 +202,18 @@ private fun MushafReader(
             items((1..MUSHAF_PAGE_COUNT).toList(), key = { it }) { number ->
                 val page by produceState<MushafPage?>(null, number) { value = loadPage(number) }
                 val title = page?.let { stringResource(R.string.mushaf_surah, simpleArabic(it.surah.name)) }.orEmpty()
-                MushafPage(number, page, title, textSize = textSize, bookmarked = number in bookmarks)
+                MushafPage(
+                    number, page, title,
+                    textSize = textSize,
+                    bookmarked = number in bookmarks,
+                    recited = recited,
+                    follow = number == followedPage,
+                    onTap = { showBars = !showBars },
+                    onAyahLongPress = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onListen(it)
+                    },
+                )
             }
         }
         AnimatedVisibility(
@@ -187,14 +231,20 @@ private fun MushafReader(
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
-                MushafToolbar(
-                    onIndex = { goToIndex(shownPage) },
-                    onTextSize = { showTextSize = true },
-                    onAutoScroll = { showSpeeds = true },
-                    onListen = comingSoon,
-                    onBookmark = { onBookmark(shownPage) },
-                    bookmarked = shownPage in bookmarks,
-                )
+                Column {
+                    // The toolbar below it already leaves room for the navigation bar.
+                    Box(Modifier.consumeWindowInsets(WindowInsets.navigationBars)) { playerBar() }
+                    MushafToolbar(
+                        onIndex = { goToIndex(shownPage) },
+                        onTextSize = { showTextSize = true },
+                        onAutoScroll = { showSpeeds = true },
+                        onListen = {
+                            scope.launch { loadPage(shownPage)?.let { onListen(AyahRef(it.surah.number, it.firstAyah)) } }
+                        },
+                        onBookmark = { onBookmark(shownPage) },
+                        bookmarked = shownPage in bookmarks,
+                    )
+                }
             }
             AnimatedVisibility(
                 visible = showBars && autoScroll != AutoScroll.Off,
@@ -240,11 +290,7 @@ private fun mushafTitle() = stringResource(
 
 @Composable
 private fun AutoScrollEffect(listState: LazyListState, speed: AutoScrollSpeed, onEnd: () -> Unit) {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
+    KeepScreenOn()
     LaunchedEffect(listState, speed) {
         var last = withFrameNanos { it }
         do {

@@ -54,6 +54,19 @@
     <string name="last_read">آخر قراءة</string>
     <string name="continue_reading">متابعة القراءة</string>
     <string name="play_surah">تشغيل السورة</string>
+    <string name="action_download">تنزيل</string>
+    <string name="downloaded">تم التنزيل</string>
+    <string name="download_waiting">في الانتظار</string>
+    <string name="percent">%1$s٪</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="delete_download_title">حذف التلاوة من الهاتف؟</string>
+    <string name="delete_download_message">يمكنك الاستماع إليها عبر الإنترنت أو تنزيلها مرة أخرى.</string>
+    <string name="surah_not_recorded">هذه السورة غير متوفرة بصوت هذا القارئ</string>
+    <string name="playback_failed">تعذّر تشغيل التلاوة، تحقق من اتصالك</string>
+    <string name="no_ayah_timings">لا تتوفر مواقيت الآيات لهذا القارئ</string>
+    <string name="timer_off">بدون</string>
+    <string name="minutes">%1$s د</string>
 
     <string name="basmala" translatable="false">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
     <string name="basmala_warsh" translatable="false">بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ</string>

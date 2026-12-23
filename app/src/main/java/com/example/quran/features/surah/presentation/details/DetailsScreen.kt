@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,8 +33,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
+import com.example.quran.common.components.KeepScreenOn
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SkeletonBlock
 import com.example.quran.common.components.TopBarAction
@@ -45,12 +51,15 @@ import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.DownloadState
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 private const val READING_DELAY_MS = 1_000L
@@ -63,7 +72,47 @@ fun DetailsScreen(
     viewModel: DetailsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DetailsContent(state, viewModel.startAyah, textSize, onTextSizeChange, onBack, onRead = viewModel::saveLastRead)
+    val playing by viewModel.playing.collectAsStateWithLifecycle()
+    val playingAyah by viewModel.playingAyah.collectAsStateWithLifecycle()
+    val download by viewModel.download.collectAsStateWithLifecycle()
+    // Leaving the screen or the app ends the lesson.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.pause() }
+    if (playing) KeepScreenOn()
+    var askToDelete by rememberSaveable { mutableStateOf(false) }
+    DetailsContent(
+        state = state,
+        startAyah = viewModel.startAyah,
+        textSize = textSize,
+        onTextSizeChange = onTextSizeChange,
+        onBack = onBack,
+        onRead = viewModel::saveLastRead,
+        messages = viewModel.messages,
+        playing = playing,
+        onPlay = viewModel::playPause,
+        playingAyah = playingAyah,
+        onPlayAyah = viewModel::playPauseAyah,
+        download = download,
+        onDownload = {
+            when (download) {
+                DownloadState.Downloaded -> askToDelete = true
+                is DownloadState.Downloading -> viewModel.deleteDownload()
+                else -> viewModel.download()
+            }
+        },
+    )
+    if (askToDelete) {
+        AlertDialog(
+            onDismissRequest = { askToDelete = false },
+            title = { Text(stringResource(R.string.delete_download_title)) },
+            text = { Text(stringResource(R.string.delete_download_message)) },
+            confirmButton = {
+                TextButton(onClick = { askToDelete = false; viewModel.deleteDownload() }) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askToDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -75,16 +124,27 @@ fun DetailsContent(
     onBack: () -> Unit,
     onRead: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    messages: Flow<Int> = emptyFlow(),
+    playing: Boolean = false,
+    onPlay: () -> Unit = {},
+    playingAyah: Int? = null,
+    onPlayAyah: (Int) -> Unit = {},
+    download: DownloadState = DownloadState.NotDownloaded,
+    onDownload: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: play and bookmark once the audio and bookmarks data exist
+    // TODO: bookmark once its data exists
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(comingSoonText)
         }
+    }
+    val context = LocalContext.current
+    LaunchedEffect(messages) {
+        messages.collectLatest { snackbar.showSnackbar(context.getString(it)) }
     }
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     val surah = state.surah
@@ -105,7 +165,17 @@ fun DetailsContent(
         if (surah == null || state.ayahs.isEmpty()) {
             DetailsSkeleton(innerPadding)
         } else {
-            AyahList(surah, state.ayahs, startAyah, textSize, onRead, comingSoon, innerPadding)
+            AyahList(surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah, comingSoon, innerPadding) { title ->
+                SurahBanner(
+                    surahNumber = surah.number,
+                    surahName = title,
+                    details = surahDetails(surah),
+                    onPlay = onPlay,
+                    playing = playing,
+                    download = download,
+                    onDownload = onDownload,
+                )
+            }
         }
     }
     if (showTextSize) TextSizeBottomSheet(textSize, onTextSizeChange, onDismiss = { showTextSize = false })
@@ -118,8 +188,11 @@ private fun AyahList(
     startAyah: Int,
     textSize: AyahTextSize,
     onRead: (Int) -> Unit,
+    playingAyah: Int?,
+    onPlayAyah: (Int) -> Unit,
     comingSoon: () -> Unit,
     innerPadding: PaddingValues,
+    banner: @Composable (title: String) -> Unit,
 ) {
     val context = LocalContext.current
     val title = surahTitle(surah.name, surah.englishName)
@@ -135,6 +208,9 @@ private fun AyahList(
             onRead(ayah)
         }
     }
+    LaunchedEffect(playingAyah) {
+        if (playingAyah != null) listState.animateScrollToItem(playingAyah)
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(innerPadding),
         state = listState,
@@ -143,7 +219,7 @@ private fun AyahList(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg)) {
-                SurahBanner(surah.number, title, surahDetails(surah), onPlay = comingSoon)
+                banner(title)
                 if (surah.number != 9 && !basmalaIsFirstAyah) Basmala()
             }
         }
@@ -152,10 +228,11 @@ private fun AyahList(
             AyahCard(
                 number = ayah.number,
                 text = ayah.text,
-                onPlayPause = comingSoon,
+                onPlayPause = { onPlayAyah(ayah.number) },
                 onBookmark = comingSoon,
                 onShare = { context.shareText("${ayah.text}\n\n$reference") },
                 textSize = textSize,
+                playing = ayah.number == playingAyah,
             )
         }
     }

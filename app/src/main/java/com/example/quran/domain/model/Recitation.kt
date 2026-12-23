@@ -14,3 +14,6 @@ data class Recitation(
 }
 
 data class AyahTiming(val ayah: Int, val startMs: Long, val endMs: Long)
+
+/** Null before the first ayah, during the basmala for example. */
+fun List<AyahTiming>.at(positionMs: Long): AyahTiming? = lastOrNull { it.startMs <= positionMs }

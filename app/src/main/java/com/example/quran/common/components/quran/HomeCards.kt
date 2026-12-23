@@ -31,6 +31,7 @@ import com.example.quran.core.ui.theme.BlueCard
 import com.example.quran.core.ui.theme.OnBlueCard
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
+import com.example.quran.domain.model.DownloadState
 
 @Composable
 fun LastReadCard(
@@ -111,6 +112,9 @@ fun SurahBanner(
     details: String,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
+    playing: Boolean = false,
+    download: DownloadState = DownloadState.NotDownloaded,
+    onDownload: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.blueCard().numberRipple().padding(QuranSpacing.lg),
@@ -123,16 +127,38 @@ fun SurahBanner(
             }
             SurahNumberStar(surahNumber)
         }
-        QuranButton(
-            stringResource(R.string.play_surah),
-            onPlay,
-            Modifier.fillMaxWidth(),
-            type = QuranButtonType.OnBlueCard,
-            size = QuranButtonSize.Medium,
-            leadingIcon = QuranIcons.Play,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
+            QuranButton(
+                stringResource(if (playing) R.string.action_pause else R.string.play_surah),
+                onPlay,
+                Modifier.weight(1f),
+                type = QuranButtonType.OnBlueCard,
+                size = QuranButtonSize.Medium,
+                leadingIcon = if (playing) QuranIcons.Pause else QuranIcons.Play,
+            )
+            DownloadButton(download, onDownload)
+        }
     }
 }
+
+@Composable
+private fun DownloadButton(state: DownloadState, onClick: () -> Unit) = QuranButton(
+    text = when (state) {
+        DownloadState.NotDownloaded -> stringResource(R.string.action_download)
+        is DownloadState.Downloading -> state.percent?.let { stringResource(R.string.percent, localizedDigits(it)) }
+            ?: stringResource(R.string.download_waiting)
+        DownloadState.Downloaded -> stringResource(R.string.downloaded)
+        DownloadState.Failed -> stringResource(R.string.action_retry)
+    },
+    onClick = onClick,
+    type = QuranButtonType.OnBlueCard,
+    size = QuranButtonSize.Medium,
+    leadingIcon = when (state) {
+        is DownloadState.Downloading -> QuranIcons.Close
+        DownloadState.Downloaded -> QuranIcons.Check
+        else -> QuranIcons.Download
+    },
+)
 
 /**
  * Stands above the first ayah, as in a printed Mushaf. Leave it out for At-Tawbah, and for

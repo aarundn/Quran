@@ -6,8 +6,11 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [QuranSurahEntity::class, QuranAyahEntity::class, LastReadEntity::class, PageBookmarkEntity::class, RecitationEntity::class],
-    version = 6,
+    entities = [
+        QuranSurahEntity::class, QuranAyahEntity::class, LastReadEntity::class,
+        PageBookmarkEntity::class, RecitationEntity::class, AyahTimingEntity::class,
+    ],
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -25,5 +28,12 @@ val addRecitations = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
         "CREATE TABLE IF NOT EXISTS `recitation` (`id` INTEGER NOT NULL, `riwaya` TEXT NOT NULL, `reciter` TEXT NOT NULL, `englishReciter` TEXT NOT NULL, " +
             "`style` TEXT NOT NULL, `englishStyle` TEXT NOT NULL, `server` TEXT NOT NULL, `surahs` TEXT NOT NULL, PRIMARY KEY(`id`))"
+    )
+}
+
+val addAyahTimings = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
+        "CREATE TABLE IF NOT EXISTS `ayah_timing` (`recitationId` INTEGER NOT NULL, `surah` INTEGER NOT NULL, `ayah` INTEGER NOT NULL, " +
+            "`startMs` INTEGER NOT NULL, `endMs` INTEGER NOT NULL, PRIMARY KEY(`recitationId`, `surah`, `ayah`))"
     )
 }

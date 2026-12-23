@@ -1,0 +1,59 @@
+package com.example.quran.features.player.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.quran.core.player.BackgroundPlayer
+import com.example.quran.core.settings.SettingsPreferences
+import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.AyahRef
+import com.example.quran.domain.repository.QuranRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class RecitedAyah(val ref: AyahRef, val ayah: Ayah, val ayahCount: Int)
+
+@HiltViewModel
+class PlayerViewModel @Inject constructor(
+    private val player: BackgroundPlayer,
+    private val quranRepository: QuranRepository,
+    private val preferences: SettingsPreferences,
+) : ViewModel() {
+    private val _messages = Channel<Int>(Channel.BUFFERED)
+    val messages = _messages.receiveAsFlow()
+    val state = player.state
+    val repeating = player.repeating
+    val sleepMinutes = player.sleepMinutes
+    val position get() = player.position
+    val duration get() = player.duration
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val ayah = player.ayah.flatMapLatest { ref ->
+        if (ref == null) flowOf(null)
+        else quranRepository.ayahs(preferences.settings.value.riwaya, ref.surah).map { ayahs ->
+            ayahs.find { it.number == ref.ayah }?.let { RecitedAyah(ref, it, ayahs.size) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun listen(from: AyahRef) = launchWithMessage { player.play(from.surah, from.ayah) }
+    fun toggleRepeat() = launchWithMessage { player.toggleRepeat() }
+    fun playPause() = player.playPause()
+    fun next() = player.next()
+    fun previous() = player.previous()
+    fun seekTo(position: Long) = player.seekTo(position)
+    fun setSpeed(speed: Float) = player.setSpeed(speed)
+    fun setSleepTimer(minutes: Int?) = player.setSleepTimer(minutes)
+    fun stop() = player.stop()
+
+    private fun launchWithMessage(action: suspend () -> Int?) {
+        viewModelScope.launch { action()?.let { _messages.send(it) } }
+    }
+}

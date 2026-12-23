@@ -51,6 +51,7 @@ class RecitersViewModelTest {
 
     private inner class OfflineRepository : RecitationRepository {
         override fun recitations(riwaya: Riwaya) = flowOf(if (riwaya == Riwaya.Warsh) listOf(abdulBasit) else emptyList())
+        override suspend fun recitation(riwaya: Riwaya, id: Int) = DataResult.Failure(DataError.Offline)
         override suspend fun refresh() = DataResult.Failure(DataError.Offline)
         override suspend fun timings(recitationId: Int, surah: Int) = DataResult.Failure(DataError.Offline)
     }

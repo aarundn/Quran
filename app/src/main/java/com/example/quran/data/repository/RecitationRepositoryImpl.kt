@@ -1,5 +1,6 @@
 package com.example.quran.data.repository
 
+import com.example.quran.data.local.AyahTimingEntity
 import com.example.quran.data.local.RecitationDao
 import com.example.quran.data.local.RecitationEntity
 import com.example.quran.data.remote.ApiLanguage
@@ -8,11 +9,13 @@ import com.example.quran.data.remote.ReciterDto
 import com.example.quran.data.remote.RecitationApi
 import com.example.quran.data.utils.resultOf
 import com.example.quran.domain.model.AyahTiming
+import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.Recitation
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.repository.RecitationRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -23,6 +26,16 @@ class RecitationRepositoryImpl @Inject constructor(
 
     override fun recitations(riwaya: Riwaya): Flow<List<Recitation>> =
         dao.recitations(riwaya).map { recitations -> recitations.map { it.toRecitation() } }
+
+    override suspend fun recitation(riwaya: Riwaya, id: Int): DataResult<Recitation> {
+        saved(riwaya, id)?.let { return DataResult.Success(it) }
+        return when (val result = refresh()) {
+            is DataResult.Failure -> result
+            is DataResult.Success -> saved(riwaya, id)?.let { DataResult.Success(it) } ?: DataResult.Failure(DataError.Other)
+        }
+    }
+
+    private suspend fun saved(riwaya: Riwaya, id: Int) = recitations(riwaya).first().find { it.id == id }
 
     override suspend fun refresh(): DataResult<Unit> {
         val arabic = when (val result = api.reciters(ApiLanguage.Arabic)) {
@@ -40,11 +53,18 @@ class RecitationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun timings(recitationId: Int, surah: Int): DataResult<List<AyahTiming>> =
-        when (val result = api.timings(recitationId, surah)) {
+    override suspend fun timings(recitationId: Int, surah: Int): DataResult<List<AyahTiming>> {
+        val saved = dao.timings(recitationId, surah)
+        if (saved.isNotEmpty()) return DataResult.Success(saved.map { AyahTiming(it.ayah, it.startMs, it.endMs) })
+        return when (val result = api.timings(recitationId, surah)) {
             is DataResult.Failure -> result
-            is DataResult.Success -> DataResult.Success(result.data.toTimings())
+            is DataResult.Success -> resultOf {
+                val timings = result.data.toTimings()
+                dao.insertTimings(timings.map { AyahTimingEntity(recitationId, surah, it.ayah, it.startMs, it.endMs) })
+                timings
+            }
         }
+    }
 }
 
 // The API also has Warsh by the route of Al-Asbahani (10), which differs from our text by the route of Al-Azraq.

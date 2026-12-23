@@ -26,5 +26,7 @@ sealed interface Destination {
     data object Reciters:Destination
     @Serializable
     data object Theme:Destination
+    @Serializable
+    data object Player:Destination
 
 }

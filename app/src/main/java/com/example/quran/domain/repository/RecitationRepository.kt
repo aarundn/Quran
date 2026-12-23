@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.Flow
 interface RecitationRepository {
     fun recitations(riwaya: Riwaya): Flow<List<Recitation>>
 
+    /** Downloads the list first when it was never saved. */
+    suspend fun recitation(riwaya: Riwaya, id: Int): DataResult<Recitation>
+
     suspend fun refresh(): DataResult<Unit>
 
-    /** Empty when the recording has no timings. */
+    /** Saved after the first time. Empty when the recording has no timings. */
     suspend fun timings(recitationId: Int, surah: Int): DataResult<List<AyahTiming>>
 }

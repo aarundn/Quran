@@ -49,6 +49,7 @@ import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.features.player.presentation.PlayerBar
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 import kotlinx.coroutines.launch
@@ -63,10 +64,14 @@ fun HomeScreen(
     goToRiwaya: () -> Unit,
     goToReciters: () -> Unit,
     goToTheme: () -> Unit,
+    goToPlayer: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, settings, viewModel::load, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToRiwaya, goToReciters, goToTheme)
+    HomeContent(
+        state, settings, viewModel::load, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToRiwaya, goToReciters, goToTheme,
+        bottomBar = { PlayerBar(onOpen = goToPlayer) },
+    )
 }
 
 @Composable
@@ -82,6 +87,7 @@ fun HomeContent(
     goToReciters: () -> Unit,
     goToTheme: () -> Unit,
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -126,6 +132,7 @@ fun HomeContent(
                     TopBarAction(QuranIcons.Search, stringResource(R.string.action_search), comingSoon)
                 }
             },
+            bottomBar = bottomBar,
             snackbarHost = { SnackbarHost(snackbar) },
         ) { innerPadding ->
             when {

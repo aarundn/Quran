@@ -130,7 +130,7 @@ fun PlayerPreview() = Sample {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PlayerCover("الملك")
-            NowPlaying("سورة الملك", "مشاري راشد العفاسي", false, {}, {})
+            NowPlaying("سورة الملك", "مشاري راشد العفاسي", {}, onBookmark = {})
             CurrentAyah("الآية ٢ من ٣٠", AYAH_2)
             PlayerTimeline(6_000, 15_000, {})
             PlayerControls(true, {}, {}, {})

@@ -48,3 +48,12 @@ data class RecitationEntity(
     val server: String,
     val surahs: String,
 )
+
+@Entity(tableName = "ayah_timing", primaryKeys = ["recitationId", "surah", "ayah"])
+data class AyahTimingEntity(
+    val recitationId: Int,
+    val surah: Int,
+    val ayah: Int,
+    val startMs: Long,
+    val endMs: Long,
+)

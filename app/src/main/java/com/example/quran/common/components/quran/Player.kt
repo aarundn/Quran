@@ -60,6 +60,7 @@ fun MiniPlayer(
     onNext: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -80,6 +81,7 @@ fun MiniPlayer(
             QuranIconButton(QuranIcons.SkipPrevious, stringResource(R.string.action_previous), onPrevious)
             PlayPauseButton(playing, onPlayPause)
             QuranIconButton(QuranIcons.SkipNext, stringResource(R.string.action_next), onNext)
+            if (onClose != null) QuranIconButton(QuranIcons.Close, stringResource(R.string.action_close), onClose, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -109,10 +111,10 @@ fun PlayerCover(surahName: String, modifier: Modifier = Modifier) {
 fun NowPlaying(
     title: String,
     reciter: String,
-    bookmarked: Boolean,
     onChangeReciter: () -> Unit,
-    onBookmark: () -> Unit,
     modifier: Modifier = Modifier,
+    bookmarked: Boolean = false,
+    onBookmark: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
@@ -120,7 +122,7 @@ fun NowPlaying(
             Text(title, style = MaterialTheme.typography.headlineSmall, color = colors.onSurface, modifier = Modifier.semantics { heading() })
             ReciterChip(reciter, onChangeReciter)
         }
-        CircleIcon(
+        if (onBookmark != null) CircleIcon(
             icon = QuranIcons.Bookmark,
             container = colors.secondaryContainer,
             tint = if (bookmarked) colors.primary else colors.onSecondaryContainer,

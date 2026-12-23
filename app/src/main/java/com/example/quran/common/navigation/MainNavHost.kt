@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import com.example.quran.core.MainViewModel
 import com.example.quran.core.QuranAppState
+import com.example.quran.features.player.presentation.playerRoute
 import com.example.quran.features.settings.presentation.settingsRoutes
 import com.example.quran.features.surah.presentation.details.detailsRoute
 import com.example.quran.features.surah.presentation.home.homeRoute
@@ -60,6 +61,7 @@ fun MainNavHost(
         detailsRoute(appState, mainViewModel)
         mushafRoute(appState, mainViewModel)
         mushafIndexRoute(appState)
+        playerRoute(appState)
         settingsRoutes(appState, mainViewModel)
     }
 

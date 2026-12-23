@@ -17,6 +17,7 @@ fun NavGraphBuilder.mushafRoute(appState: QuranAppState, mainViewModel: MainView
             textSize = settings.textSize,
             onTextSizeChange = mainViewModel::setTextSize,
             goToIndex = appState::goToMushafIndex,
+            goToPlayer = appState::goToPlayer,
             onBack = appState::mainNavigateUp,
         )
     }

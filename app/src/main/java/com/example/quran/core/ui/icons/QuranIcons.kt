@@ -31,6 +31,7 @@ object QuranIcons {
     @DrawableRes val Close = R.drawable.ic_ph_x
     @DrawableRes val TextSize = R.drawable.ic_ph_text_aa
     @DrawableRes val Check = R.drawable.ic_ph_check_circle
+    @DrawableRes val Download = R.drawable.ic_ph_download_simple
     @DrawableRes val ChevronDown = R.drawable.ic_ph_caret_down
     @DrawableRes val Reciter = R.drawable.ic_ph_headphones
     @DrawableRes val Riwaya = R.drawable.ic_ph_book_bookmark

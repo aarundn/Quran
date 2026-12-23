@@ -1,6 +1,8 @@
 package com.example.quran.common.components.mushaf
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,27 +12,43 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,6 +62,7 @@ import com.example.quran.core.ui.theme.LocalQuranFont
 import com.example.quran.core.ui.theme.QuranFont
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.quranText
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.MushafWord
@@ -55,6 +74,7 @@ private const val LARGEST_TEXT = 20f
 /**
  * Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading.
  * The printed lines fill the width at the medium size, so larger text runs on without them.
+ * [recited] is highlighted, and [follow] scrolls to it.
  */
 @Composable
 fun MushafPage(
@@ -64,6 +84,10 @@ fun MushafPage(
     modifier: Modifier = Modifier,
     textSize: AyahTextSize = AyahTextSize.Medium,
     bookmarked: Boolean = false,
+    recited: AyahRef? = null,
+    follow: Boolean = false,
+    onTap: () -> Unit = {},
+    onAyahLongPress: (AyahRef) -> Unit = {},
 ) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
@@ -90,9 +114,9 @@ fun MushafPage(
             if (page == null) {
                 Spacer(Modifier.fillMaxWidth(width).aspectRatio(MUSHAF_WIDTH / (LINE_HEIGHT * LINES_PER_PAGE)))
             } else if (textSize > AyahTextSize.Medium) {
-                RunningText(page.lines, textSize)
+                RunningText(page.lines, textSize, recited, follow, onTap, onAyahLongPress)
             } else {
-                PageLines(page.lines, Modifier.fillMaxWidth(width))
+                PageLines(page.lines, recited, follow, onTap, onAyahLongPress, Modifier.fillMaxWidth(width))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
@@ -122,28 +146,97 @@ private fun Ribbon() {
 }
 
 @Composable
-private fun RunningText(lines: List<MushafLine>, textSize: AyahTextSize) {
+private fun RunningText(
+    lines: List<MushafLine>,
+    textSize: AyahTextSize,
+    recited: AyahRef?,
+    follow: Boolean,
+    onTap: () -> Unit,
+    onAyahLongPress: (AyahRef) -> Unit,
+) {
     val font = LocalQuranFont.current
     lines.forEachIndexed { index, line ->
         when (line) {
             is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
             MushafLine.Basmala -> AyahText(basmala(), textSize, textAlign = TextAlign.Center)
             is MushafLine.Words -> if (lines.getOrNull(index - 1) !is MushafLine.Words) {
-                val text = remember(lines, font) {
-                    lines.drop(index).takeWhile { it is MushafLine.Words }.filterIsInstance<MushafLine.Words>()
-                        .flatMap { it.words }
-                        // The number of an ayah stays on the line of its last word.
-                        .fold("") { text, word -> text + (if (word.isNumber) "\u00A0" else " ") + word.printed(font) }
-                        .trim()
+                val words = remember(lines) {
+                    lines.drop(index).takeWhile { it is MushafLine.Words }.filterIsInstance<MushafLine.Words>().flatMap { it.words }
                 }
-                AyahText(text, textSize, textAlign = if (line.centered) TextAlign.Center else TextAlign.Justify)
+                RunningWords(words, font, textSize, line.centered, recited, follow, onTap, onAyahLongPress)
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PageLines(lines: List<MushafLine>, modifier: Modifier) {
+private fun RunningWords(
+    words: List<MushafWord>,
+    font: QuranFont,
+    textSize: AyahTextSize,
+    centered: Boolean,
+    recited: AyahRef?,
+    follow: Boolean,
+    onTap: () -> Unit,
+    onAyahLongPress: (AyahRef) -> Unit,
+) {
+    val highlight = MaterialTheme.colorScheme.primaryContainer
+    val requester = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val (text, starts) = remember(words, font) {
+        val starts = mutableListOf<Int>()
+        val text = buildString {
+            words.forEach { word ->
+                // The number of an ayah stays on the line of its last word.
+                if (isNotEmpty()) append(if (word.isNumber) '\u00A0' else ' ')
+                starts += length
+                append(word.printed(font))
+            }
+        }
+        text to starts.toList()
+    }
+    val first = words.indexOfFirst { it.ref == recited }
+    val last = words.indexOfLast { it.ref == recited }
+    LaunchedEffect(recited, follow) {
+        if (!follow || first < 0) return@LaunchedEffect
+        withFrameNanos { }
+        layout?.let { requester.showLine(it.getLineTop(it.getLineForOffset(starts[first])), density) }
+    }
+    Text(
+        text = buildAnnotatedString {
+            append(text)
+            if (first >= 0) addStyle(SpanStyle(background = highlight), starts[first], starts.getOrNull(last + 1)?.minus(1) ?: text.length)
+        },
+        style = textSize.style.copy(fontFamily = font.family),
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Justify,
+        onTextLayout = { layout = it },
+        modifier = Modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(requester)
+            .pointerInput(words, starts) {
+                detectTapGestures(
+                    onTap = { onTap() },
+                    onLongPress = { touch ->
+                        val offset = layout?.getOffsetForPosition(touch) ?: return@detectTapGestures
+                        words.getOrNull(starts.indexOfLast { it <= offset })?.let { onAyahLongPress(it.ref) }
+                    },
+                )
+            },
+    )
+}
+
+@Composable
+private fun PageLines(
+    lines: List<MushafLine>,
+    recited: AyahRef?,
+    follow: Boolean,
+    onTap: () -> Unit,
+    onAyahLongPress: (AyahRef) -> Unit,
+    modifier: Modifier,
+) {
     val color = MaterialTheme.colorScheme.onSurface
     val font = LocalQuranFont.current
     val basmala = basmala()
@@ -156,8 +249,9 @@ private fun PageLines(lines: List<MushafLine>, modifier: Modifier) {
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
         }
     }
+    val firstRecited = lines.indexOfFirst { line -> line is MushafLine.Words && line.words.any { it.ref == recited } }
     Column(modifier) {
-        lines.forEach { line ->
+        lines.forEachIndexed { index, line ->
             when (line) {
                 is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
                 MushafLine.Basmala -> PageLine(listOf(basmala.forQuranFont(font)), basmala, true, font, measurer, color) { LARGEST_TEXT * it / MUSHAF_WIDTH }
@@ -168,6 +262,11 @@ private fun PageLines(lines: List<MushafLine>, modifier: Modifier) {
                     font = font,
                     measurer = measurer,
                     color = color,
+                    ayahs = line.words.map { it.ref },
+                    recited = recited,
+                    follow = follow && index == firstRecited,
+                    onTap = onTap,
+                    onAyahLongPress = onAyahLongPress,
                 ) { minOf(it / widest, LARGEST_TEXT * it / MUSHAF_WIDTH) }
             }
         }
@@ -178,8 +277,17 @@ private fun PageLines(lines: List<MushafLine>, modifier: Modifier) {
 private fun MushafWord.printed(font: QuranFont): String =
     (if (isNumber && font != QuranFont.WarshMaghribi) "\u06DD$text" else text).forQuranFont(font)
 
+private val MushafWord.ref get() = AyahRef(surah, ayah)
+
 private val MushafWord.isNumber get() = text.all { it in '٠'..'٩' }
 
+// Leaves room for the bars over the page.
+@OptIn(ExperimentalFoundationApi::class)
+private suspend fun BringIntoViewRequester.showLine(top: Float, density: Density) = with(density) {
+    bringIntoView(Rect(0f, top - 80.dp.toPx(), 1f, top + 280.dp.toPx()))
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PageLine(
     words: List<String>,
@@ -188,12 +296,40 @@ private fun PageLine(
     font: QuranFont,
     measurer: TextMeasurer,
     color: Color,
+    ayahs: List<AyahRef> = emptyList(),
+    recited: AyahRef? = null,
+    follow: Boolean = false,
+    onTap: () -> Unit = {},
+    onAyahLongPress: (AyahRef) -> Unit = {},
     fontPx: (width: Float) -> Float,
 ) {
+    val highlight = MaterialTheme.colorScheme.primaryContainer
+    val requester = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    val lefts = remember(words) { FloatArray(words.size) }
+    val first = ayahs.indexOfFirst { it == recited }
+    val last = ayahs.indexOfLast { it == recited }
+    LaunchedEffect(recited, follow) {
+        if (!follow) return@LaunchedEffect
+        withFrameNanos { }
+        requester.showLine(0f, density)
+    }
+    val touch = if (ayahs.isEmpty()) Modifier else Modifier.pointerInput(ayahs, lefts) {
+        detectTapGestures(
+            onTap = { onTap() },
+            onLongPress = { touch ->
+                // The words go from right to left.
+                val word = lefts.indexOfFirst { it <= touch.x }
+                onAyahLongPress(ayahs.getOrElse(word) { ayahs.last() })
+            },
+        )
+    }
     Box(
         Modifier
             .fillMaxWidth()
             .aspectRatio(MUSHAF_WIDTH / LINE_HEIGHT)
+            .bringIntoViewRequester(requester)
+            .then(touch)
             .semantics { contentDescription = description }
             .drawWithCache {
                 val style = quranText(17, 40).copy(
@@ -207,12 +343,18 @@ private fun PageLine(
                 val gaps = (parts.size - 1).coerceAtLeast(1)
                 val gap = if (centered) measurer.measure(" ", style).size.width.toFloat() else free / gaps
                 val margin = if (centered) (free - gap * (parts.size - 1)) / 2 else 0f
+                var right = size.width - margin
+                parts.forEachIndexed { index, part ->
+                    lefts[index] = right - part.size.width
+                    right = lefts[index] - gap
+                }
                 onDrawBehind {
-                    var right = size.width - margin
-                    for (part in parts) {
-                        right -= part.size.width
-                        drawText(part, topLeft = Offset(right, (size.height - part.size.height) / 2))
-                        right -= gap
+                    if (first >= 0) {
+                        val width = lefts[first] + parts[first].size.width - lefts[last]
+                        drawRoundRect(highlight, Offset(lefts[last], 0f), Size(width, size.height), CornerRadius(size.height / 6))
+                    }
+                    parts.forEachIndexed { index, part ->
+                        drawText(part, topLeft = Offset(lefts[index], (size.height - part.size.height) / 2))
                     }
                 }
             }
