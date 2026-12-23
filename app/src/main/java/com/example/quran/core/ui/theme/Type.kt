@@ -10,7 +10,6 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
-import com.example.quran.domain.model.Riwaya
 
 val PlexArabic = FontFamily(
     Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
@@ -28,11 +27,14 @@ val AmiriQuran = FontFamily(Font(R.font.amiri_regular))
 /** The font this Warsh text is written for. Its license allows sharing the file, but not changing it. */
 val KfgqpcWarsh = FontFamily(Font(R.font.kfgqpc_warsh))
 
-val Riwaya.font: FontFamily
-    get() = when (this) {
-        Riwaya.Hafs -> AmiriQuran
-        Riwaya.Warsh -> KfgqpcWarsh
-    }
+/** Has all the Warsh marks with the usual dots. */
+val ScheherazadeNew = FontFamily(Font(R.font.scheherazade_new))
+
+enum class QuranFont(val family: FontFamily) {
+    Hafs(AmiriQuran),
+    WarshEastern(ScheherazadeNew),
+    WarshMaghribi(KfgqpcWarsh),
+}
 
 /** Material's sizes in our fonts. No letter spacing, because it pulls joined Arabic letters apart. */
 private fun TextStyle.ours(weight: FontWeight? = fontWeight) =

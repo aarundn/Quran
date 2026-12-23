@@ -18,9 +18,10 @@ import com.example.quran.R
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.LocalQuranFont
 import com.example.quran.core.ui.theme.LocalRiwaya
+import com.example.quran.core.ui.theme.QuranFont
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.font
 import com.example.quran.domain.model.Riwaya
 
 @Composable
@@ -93,22 +94,29 @@ fun AyahText(
     textSize: AyahTextSize,
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Right,
-    riwaya: Riwaya = LocalRiwaya.current,
+    font: QuranFont = LocalQuranFont.current,
 ) {
     Text(
-        text = text.forQuranFont(riwaya),
-        style = textSize.style.copy(fontFamily = riwaya.font),
+        text = text.forQuranFont(font),
+        style = textSize.style.copy(fontFamily = font.family),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
         modifier = modifier.fillMaxWidth(),
     )
 }
 
-// The King Fahd text writes the open tanween with codes that Amiri Quran draws as other marks.
-fun String.forQuranFont(riwaya: Riwaya): String = when (riwaya) {
-    Riwaya.Hafs -> replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')
-    Riwaya.Warsh -> this
+// The King Fahd texts write some marks with codes that only its own fonts draw as intended.
+fun String.forQuranFont(font: QuranFont): String = when (font) {
+    QuranFont.Hafs -> withStandardTanween()
+    QuranFont.WarshEastern -> withStandardTanween()
+        .replace('\u06EA', '\u065C') // dot below
+        .replace('\u06DF', '\u0888') // dot in the middle
+        .replace('\u06D2', '\u064A') // the Maghribi shape of a final ya
+    QuranFont.WarshMaghribi -> this
 }
+
+private fun String.withStandardTanween() =
+    replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')
 
 @Composable
 fun basmala(): String = stringResource(

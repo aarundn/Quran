@@ -14,6 +14,7 @@ private const val LANGUAGE = "language"
 private const val NUMBERS = "numbers"
 private const val TEXT_SIZE = "text_size"
 private const val RIWAYA = "riwaya"
+private const val WARSH_LETTERS = "warsh_letters"
 
 @Singleton
 class SettingsPreferences @Inject constructor(@ApplicationContext context: Context) {
@@ -30,6 +31,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             putString(NUMBERS, settings.numbers.name)
             putString(TEXT_SIZE, settings.textSize.name)
             putString(RIWAYA, settings.riwaya.name)
+            putString(WARSH_LETTERS, settings.warshLetters.name)
         }
     }
 
@@ -40,6 +42,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             numbers = preferences.enum(NUMBERS, default.numbers),
             textSize = preferences.enum(TEXT_SIZE, default.textSize),
             riwaya = preferences.enum(RIWAYA, default.riwaya),
+            warshLetters = preferences.enum(WARSH_LETTERS, default.warshLetters),
         )
     }
 }

@@ -99,6 +99,13 @@
     <string name="riwaya_warsh">ورش عن نافع</string>
     <string name="riwaya_hafs_sample" translatable="false">مَٰلِكِ يَوۡمِ ٱلدِّينِ</string>
     <string name="riwaya_warsh_sample" translatable="false">مَلِكِ يَوْمِ اِ۬لدِّينِۖ</string>
+    <string name="route_azraq">من طريق الأزرق</string>
+    <string name="warsh_letters">شكل الحروف</string>
+    <string name="warsh_letters_sample" translatable="false">قُلَ اَعُوذُ بِرَبِّ اِ۬لْفَلَقِ</string>
+    <string name="letters_eastern">بالتنقيط المعتاد</string>
+    <string name="letters_eastern_details">الفاء والقاف والنون بنقاطها المعروفة، أسهل للقراءة</string>
+    <string name="letters_maghribi">بالتنقيط المغربي</string>
+    <string name="letters_maghribi_details">كما في المصاحف المطبوعة في بلاد المغرب</string>
     <string name="menu_about">عن التطبيق</string>
     <string name="language_and_numbers">اللغة والأرقام</string>
     <string name="app_language">لغة التطبيق</string>

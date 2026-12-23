@@ -88,6 +88,12 @@
     <string name="riwaya_note">Choose the riwaya you read. The text of the Mushaf and the numbering of the ayahs change with it.</string>
     <string name="riwaya_hafs">Hafs from Asim</string>
     <string name="riwaya_warsh">Warsh from Nafi</string>
+    <string name="route_azraq">Route of Al-Azraq</string>
+    <string name="warsh_letters">Letter style</string>
+    <string name="letters_eastern">Usual dots</string>
+    <string name="letters_eastern_details">Fa, qaf and nun with their familiar dots, easier to read</string>
+    <string name="letters_maghribi">Maghribi dots</string>
+    <string name="letters_maghribi_details">As in the Mushafs printed in North Africa</string>
     <string name="menu_about">About</string>
     <string name="language_and_numbers">Language and numbers</string>
     <string name="app_language">App language</string>

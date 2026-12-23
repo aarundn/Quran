@@ -27,8 +27,8 @@ import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.QuranFont
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.domain.model.Riwaya
 
 @Composable
 fun ReciterRow(
@@ -72,7 +72,7 @@ fun ReciterRow(
 
 @Composable
 fun RiwayaCard(
-    riwaya: Riwaya,
+    font: QuranFont,
     name: String,
     sample: String,
     details: String,
@@ -92,7 +92,7 @@ fun RiwayaCard(
             Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             if (selected) QuranIcon(QuranIcons.Check, tint = MaterialTheme.colorScheme.primary)
         }
-        AyahText(sample, AyahTextSize.Medium, textAlign = TextAlign.Center, riwaya = riwaya)
+        AyahText(sample, AyahTextSize.Medium, textAlign = TextAlign.Center, font = font)
         Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

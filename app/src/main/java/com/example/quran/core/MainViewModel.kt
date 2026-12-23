@@ -6,6 +6,7 @@ import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.settings.AppTheme
 import com.example.quran.core.settings.NumberStyle
 import com.example.quran.core.settings.SettingsPreferences
+import com.example.quran.core.settings.WarshLetters
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.domain.model.Riwaya
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +31,8 @@ class MainViewModel @Inject constructor(
     fun setTextSize(textSize: AyahTextSize) = update { copy(textSize = textSize) }
 
     fun setRiwaya(riwaya: Riwaya) = update { copy(riwaya = riwaya) }
+
+    fun setWarshLetters(letters: WarshLetters) = update { copy(warshLetters = letters) }
 
     private fun update(change: AppSettings.() -> AppSettings) = preferences.save(settings.value.change())
 }

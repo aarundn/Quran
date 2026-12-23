@@ -7,6 +7,7 @@ import com.example.quran.core.settings.AppTheme
 import com.example.quran.core.settings.NumberStyle
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.contextWithPreferences
+import com.example.quran.core.settings.WarshLetters
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.domain.model.Riwaya
 import org.junit.Assert.assertEquals
@@ -28,8 +29,9 @@ class MainViewModelTest {
             setLanguage(AppLanguage.English)
             setTextSize(AyahTextSize.Large)
             setRiwaya(Riwaya.Warsh)
+            setWarshLetters(WarshLetters.Maghribi)
         }
-        assertEquals(AppSettings(AppTheme.Dark, AppLanguage.English, NumberStyle.Latin, AyahTextSize.Large, Riwaya.Warsh), reopened())
+        assertEquals(AppSettings(AppTheme.Dark, AppLanguage.English, NumberStyle.Latin, AyahTextSize.Large, Riwaya.Warsh, WarshLetters.Maghribi), reopened())
     }
 
     @Test

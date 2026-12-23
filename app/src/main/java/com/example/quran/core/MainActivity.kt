@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                 mainStartDestination = Destination.GetStarted,
                 networkMonitor = networkMonitor,
             )
-            QuranTheme(darkTheme = darkTheme, numbers = settings.numbers, riwaya = settings.riwaya) {
+            QuranTheme(darkTheme = darkTheme, numbers = settings.numbers, riwaya = settings.riwaya, quranFont = settings.quranFont) {
                 QuranAppContent(appState = state, mainViewModel = viewModel)
             }
         }

@@ -17,7 +17,7 @@ fun NavGraphBuilder.settingsRoutes(appState: QuranAppState, mainViewModel: MainV
     }
     composable<Riwaya> {
         val settings by mainViewModel.settings.collectAsStateWithLifecycle()
-        RiwayaScreen(settings.riwaya, mainViewModel::setRiwaya, appState::mainNavigateUp)
+        RiwayaScreen(settings, mainViewModel::setRiwaya, mainViewModel::setWarshLetters, appState::mainNavigateUp)
     }
     composable<Theme> {
         val settings by mainViewModel.settings.collectAsStateWithLifecycle()
