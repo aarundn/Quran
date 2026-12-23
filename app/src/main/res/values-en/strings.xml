@@ -69,8 +69,10 @@
     </plurals>
     <string name="offline_title">No internet connection</string>
     <string name="offline_message">Check your connection and try again</string>
-    <string name="load_error_title">The surahs could not be loaded</string>
-    <string name="load_error_message">Something went wrong. Try again in a moment</string>
+    <string name="server_error_title">The service is not available right now</string>
+    <string name="server_error_message">The problem is not on your phone. Try again in a moment</string>
+    <string name="other_error_title">Something went wrong</string>
+    <string name="other_error_message">Try again in a moment</string>
     <string name="action_retry">Try again</string>
     <string name="coming_soon">Coming soon</string>
 </resources>

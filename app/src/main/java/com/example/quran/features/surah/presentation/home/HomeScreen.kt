@@ -1,7 +1,6 @@
 package com.example.quran.features.surah.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
-import com.example.quran.common.components.EmptyState
+import com.example.quran.common.components.ErrorState
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
 import com.example.quran.common.components.SkeletonBlock
@@ -40,7 +38,6 @@ import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.common.components.quran.localizedDigits
-import com.example.quran.domain.model.DataError
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 import kotlinx.coroutines.launch
@@ -89,7 +86,7 @@ fun HomeContent(
     ) { innerPadding ->
         when {
             state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
-            state.error != null -> LoadError(state.error == DataError.Offline, onRetry, innerPadding)
+            state.error != null -> ErrorState(state.error, onRetry, Modifier.padding(innerPadding))
             else -> HomeSkeleton(innerPadding)
         }
     }
@@ -159,25 +156,6 @@ private fun Greeting(hasLastRead: Boolean) {
             text = stringResource(if (hasLastRead) R.string.continue_where_you_stopped else R.string.choose_surah),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun LoadError(offline: Boolean, onRetry: () -> Unit, innerPadding: PaddingValues) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding),
-        contentAlignment = Alignment.Center,
-    ) {
-        EmptyState(
-            icon = if (offline) QuranIcons.Offline else QuranIcons.Info,
-            title = stringResource(if (offline) R.string.offline_title else R.string.load_error_title),
-            message = stringResource(if (offline) R.string.offline_message else R.string.load_error_message),
-            actionText = stringResource(R.string.action_retry),
-            onAction = onRetry,
-            modifier = Modifier.verticalScroll(rememberScrollState()),
         )
     }
 }

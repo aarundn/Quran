@@ -39,6 +39,10 @@ fun HomeLoadingPreview() = Home(HomeState())
 @Composable
 fun HomeOfflinePreview() = Home(HomeState(error = DataError.Offline))
 
+@Preview(name = "Home, server error", locale = "ar", widthDp = 390, heightDp = 844)
+@Composable
+fun HomeServerErrorPreview() = Home(HomeState(error = DataError.Server))
+
 @Preview(name = "Home, other error", locale = "ar", widthDp = 390, heightDp = 844)
 @Composable
 fun HomeErrorPreview() = Home(HomeState(error = DataError.Other))

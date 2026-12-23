@@ -75,8 +75,10 @@
     </plurals>
     <string name="offline_title">لا يوجد اتصال بالإنترنت</string>
     <string name="offline_message">تحقق من اتصالك بالشبكة ثم حاول مرة أخرى</string>
-    <string name="load_error_title">تعذّر تحميل السور</string>
-    <string name="load_error_message">حدث خطأ ما، حاول مرة أخرى بعد قليل</string>
+    <string name="server_error_title">الخدمة غير متاحة الآن</string>
+    <string name="server_error_message">المشكلة ليست من جهازك، حاول مرة أخرى بعد قليل</string>
+    <string name="other_error_title">حدث خطأ ما</string>
+    <string name="other_error_message">حاول مرة أخرى بعد قليل</string>
     <string name="action_retry">إعادة المحاولة</string>
     <string name="coming_soon">قريبًا</string>
 </resources>

@@ -31,11 +31,13 @@ class ApiClientTest {
         assertEquals(DataResult.Failure(DataError.Offline), call { throw IOException("no connection") })
 
     @Test
-    fun serverErrorIsNotOffline() =
-        assertEquals(DataResult.Failure(DataError.Other), call { it.answer(500, "[]") })
+    fun badStatusIsAServerError() {
+        assertEquals(DataResult.Failure(DataError.Server), call { it.answer(500, "[]") })
+        assertEquals(DataResult.Failure(DataError.Server), call { it.answer(404, "[]") })
+    }
 
     @Test
-    fun unexpectedAnswerIsNotOffline() =
+    fun unexpectedAnswerIsAnotherError() =
         assertEquals(DataResult.Failure(DataError.Other), call { it.answer(200, "{\"a\":1}") })
 
     @Test

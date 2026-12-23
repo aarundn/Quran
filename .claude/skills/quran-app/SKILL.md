@@ -61,6 +61,8 @@ Clean Architecture in one module, package `com.example.quran`:
 - Draw Quran text with `AyahText`, or with `forQuranFont()` when drawing it by hand: the font needs other codes for some marks.
 - Call every API through `ApiClient`, which returns a `DataResult`. Never create or inject an `HttpClient` elsewhere.
 - A repository function that can fail returns a `DataResult`. Wrap other work that can fail in `resultOf`. ViewModels handle `Failure` and never catch exceptions.
+- Show a failed screen with `ErrorState`, and elsewhere use `DataError.title` and `DataError.message`. Never show the text of an exception.
+- Add a `DataError` only when the reader needs a different message for it.
 - Never change the Quran text, and never store an incomplete one.
 
 ## Connectivity
