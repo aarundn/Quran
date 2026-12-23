@@ -27,13 +27,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
+import com.example.quran.common.components.quran.AyahText
 import com.example.quran.common.components.quran.basmala
 import com.example.quran.common.components.quran.forQuranFont
 import com.example.quran.common.components.quran.toArabicDigits
+import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalQuranFont
 import com.example.quran.core.ui.theme.QuranFont
 import com.example.quran.core.ui.theme.QuranSpacing
@@ -46,9 +49,12 @@ private const val LINE_HEIGHT = 40f
 private const val LINES_PER_PAGE = 15
 private const val LARGEST_TEXT = 20f
 
-/** Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading. */
+/**
+ * Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading.
+ * The printed lines fill the width at the medium size, so larger text runs on without them.
+ */
 @Composable
-fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Modifier = Modifier) {
+fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Modifier = Modifier, textSize: AyahTextSize = AyahTextSize.Medium) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -65,10 +71,17 @@ fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Mod
                     color = colors.onSurfaceVariant,
                 )
             }
+            val width = when (textSize) {
+                AyahTextSize.ExtraSmall -> 0.8f
+                AyahTextSize.Small -> 0.9f
+                else -> 1f
+            }
             if (page == null) {
-                Spacer(Modifier.fillMaxWidth().aspectRatio(MUSHAF_WIDTH / (LINE_HEIGHT * LINES_PER_PAGE)))
+                Spacer(Modifier.fillMaxWidth(width).aspectRatio(MUSHAF_WIDTH / (LINE_HEIGHT * LINES_PER_PAGE)))
+            } else if (textSize > AyahTextSize.Medium) {
+                RunningText(page.lines, textSize)
             } else {
-                PageLines(page.lines)
+                PageLines(page.lines, Modifier.fillMaxWidth(width))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
@@ -80,7 +93,28 @@ fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Mod
 }
 
 @Composable
-private fun PageLines(lines: List<MushafLine>) {
+private fun RunningText(lines: List<MushafLine>, textSize: AyahTextSize) {
+    val font = LocalQuranFont.current
+    lines.forEachIndexed { index, line ->
+        when (line) {
+            is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
+            MushafLine.Basmala -> AyahText(basmala(), textSize, textAlign = TextAlign.Center)
+            is MushafLine.Words -> if (lines.getOrNull(index - 1) !is MushafLine.Words) {
+                val text = remember(lines, font) {
+                    lines.drop(index).takeWhile { it is MushafLine.Words }.filterIsInstance<MushafLine.Words>()
+                        .flatMap { it.words }
+                        // The number of an ayah stays on the line of its last word.
+                        .fold("") { text, word -> text + (if (word.isNumber) "\u00A0" else " ") + word.printed(font) }
+                        .trim()
+                }
+                AyahText(text, textSize, textAlign = if (line.centered) TextAlign.Center else TextAlign.Justify)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageLines(lines: List<MushafLine>, modifier: Modifier) {
     val color = MaterialTheme.colorScheme.onSurface
     val font = LocalQuranFont.current
     val basmala = basmala()
@@ -93,7 +127,7 @@ private fun PageLines(lines: List<MushafLine>) {
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
         }
     }
-    Column {
+    Column(modifier) {
         lines.forEach { line ->
             when (line) {
                 is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
@@ -112,10 +146,10 @@ private fun PageLines(lines: List<MushafLine>) {
 }
 
 // The Maghribi font draws the ornament of an ayah number around any digits, the others around digits that follow U+06DD.
-private fun MushafWord.printed(font: QuranFont): String {
-    val isNumber = text.all { it in '٠'..'٩' }
-    return (if (isNumber && font != QuranFont.WarshMaghribi) "\u06DD$text" else text).forQuranFont(font)
-}
+private fun MushafWord.printed(font: QuranFont): String =
+    (if (isNumber && font != QuranFont.WarshMaghribi) "\u06DD$text" else text).forQuranFont(font)
+
+private val MushafWord.isNumber get() = text.all { it in '٠'..'٩' }
 
 @Composable
 private fun PageLine(

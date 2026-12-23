@@ -1,0 +1,92 @@
+package com.example.quran.features.surah.presentation.mushaf
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.quran.R
+import com.example.quran.common.components.ErrorState
+import com.example.quran.common.components.QuranTabs
+import com.example.quran.common.components.QuranTopBar
+import com.example.quran.common.components.quran.SurahRow
+import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.domain.model.MushafIndex
+import com.example.quran.domain.model.MushafPlace
+import com.example.quran.features.surah.presentation.components.surahDetails
+import com.example.quran.features.surah.presentation.components.surahTitle
+
+@Composable
+fun MushafIndexScreen(
+    currentPage: Int,
+    onOpenPage: (Int) -> Unit,
+    onBack: () -> Unit,
+    viewModel: MushafIndexViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    MushafIndexContent(state, currentPage, viewModel::load, onOpenPage, onBack)
+}
+
+@Composable
+fun MushafIndexContent(
+    state: MushafIndexState,
+    currentPage: Int,
+    onRetry: () -> Unit,
+    onOpenPage: (Int) -> Unit,
+    onBack: () -> Unit,
+) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        QuranTopBar(stringResource(R.string.mushaf_index_title), onBack)
+        QuranTabs(listOf(stringResource(R.string.surahs), stringResource(R.string.juzs), stringResource(R.string.pages)), tab, { tab = it })
+        state.index?.let { IndexList(it, tab, currentPage, onOpenPage) }
+        state.error?.let { ErrorState(it, onRetry) }
+    }
+}
+
+@Composable
+private fun IndexList(index: MushafIndex, tab: Int, currentPage: Int, onOpenPage: (Int) -> Unit) = key(tab) {
+    val places = when (tab) {
+        0 -> index.surahs
+        1 -> index.juzs
+        else -> index.pages
+    }
+    // Opens at the place being read.
+    val listState = rememberLazyListState(places.indexOfLast { it.page <= currentPage }.coerceAtLeast(0))
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().padding(horizontal = QuranSpacing.lg),
+        contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+    ) {
+        items(places) { place -> IndexRow(place, tab, onClick = { onOpenPage(place.page) }) }
+    }
+}
+
+@Composable
+private fun IndexRow(place: MushafPlace, tab: Int, onClick: () -> Unit) {
+    val surah = surahTitle(place.surah.name, place.surah.englishName)
+    val juz = stringResource(R.string.juz_name, localizedDigits(place.juz))
+    val page = stringResource(R.string.page_name, localizedDigits(place.page))
+    when (tab) {
+        0 -> SurahRow(place.surah.number, surah, stringResource(R.string.surah_details, surahDetails(place.surah), page), onClick)
+        1 -> SurahRow(place.juz, juz, stringResource(R.string.surah_details, surah, page), onClick)
+        else -> SurahRow(place.page, page, stringResource(R.string.surah_details, surah, juz), onClick)
+    }
+}

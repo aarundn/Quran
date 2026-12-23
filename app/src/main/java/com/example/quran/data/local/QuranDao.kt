@@ -28,6 +28,9 @@ interface QuranDao {
     )
     suspend fun pageAyahs(riwaya: Riwaya, page: Int): List<QuranAyahEntity>
 
+    @Query("SELECT surah, juz, page FROM quran_ayah WHERE riwaya = :riwaya ORDER BY surah, number")
+    suspend fun ayahPlaces(riwaya: Riwaya): List<AyahPlace>
+
     @Query("SELECT EXISTS(SELECT 1 FROM quran_surah WHERE riwaya = :riwaya)")
     suspend fun hasText(riwaya: Riwaya): Boolean
 

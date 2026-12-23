@@ -24,7 +24,7 @@ fun NavGraphBuilder.homeRoute(appState: QuranAppState, mainViewModel: MainViewMo
             settings = settings,
             onTextSizeChange = mainViewModel::setTextSize,
             goToDetails = appState::goToDetail,
-            goToMushaf = appState::goToMushaf,
+            goToMushaf = { appState.goToMushaf() },
             goToLanguage = appState::goToLanguage,
             goToRiwaya = appState::goToRiwaya,
             goToTheme = appState::goToTheme,

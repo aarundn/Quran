@@ -1,5 +1,6 @@
 package com.example.quran.data.repository
 
+import com.example.quran.data.local.AyahPlace
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.MushafLayout
 import com.example.quran.data.local.PageLayout
@@ -7,8 +8,10 @@ import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.QuranDao
 import com.example.quran.data.utils.resultOf
 import com.example.quran.domain.model.DataResult
+import com.example.quran.domain.model.MushafIndex
 import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
+import com.example.quran.domain.model.MushafPlace
 import com.example.quran.domain.model.MushafWord
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
@@ -29,6 +32,26 @@ class MushafRepositoryImpl @Inject constructor(
             buildMushafPage(number, layout.page(riwaya, number), dao.pageAyahs(riwaya, number), surahs)
         }
     }
+
+    override suspend fun index(riwaya: Riwaya): DataResult<MushafIndex> = withContext(Dispatchers.IO) {
+        resultOf { buildMushafIndex(dao.ayahPlaces(riwaya), dao.surahs(riwaya).first().map { it.toInfo() }) }
+    }
+}
+
+// The text gives a whole page to one juz, but juz 11 begins at the end of page 201.
+private val juzPages = listOf(
+    1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282,
+    302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+)
+
+internal fun buildMushafIndex(ayahs: List<AyahPlace>, surahs: List<SurahInfo>): MushafIndex {
+    val places = ayahs.map { MushafPlace(surahs[it.surah - 1], it.juz, it.page) }
+    val pages = places.distinctBy { it.page }
+    return MushafIndex(
+        surahs = places.distinctBy { it.surah.number },
+        juzs = juzPages.mapIndexed { index, page -> pages[page - 1].copy(juz = index + 1) },
+        pages = pages,
+    )
 }
 
 private val space = Regex("[\\s\u00A0]+")

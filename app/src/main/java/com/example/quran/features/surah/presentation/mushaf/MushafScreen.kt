@@ -48,6 +48,8 @@ import com.example.quran.common.components.mushaf.AutoScrollSpeed
 import com.example.quran.common.components.mushaf.MushafPage
 import com.example.quran.common.components.mushaf.MushafToolbar
 import com.example.quran.common.components.mushaf.SpeedSheet
+import com.example.quran.common.components.quran.TextSizeBottomSheet
+import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
@@ -64,22 +66,31 @@ private const val READING_DELAY_MS = 1_000L
 private enum class AutoScroll { Off, Playing, Paused }
 
 @Composable
-fun MushafScreen(onBack: () -> Unit, viewModel: MushafViewModel = hiltViewModel()) {
+fun MushafScreen(
+    textSize: AyahTextSize,
+    onTextSizeChange: (AyahTextSize) -> Unit,
+    goToIndex: (page: Int) -> Unit,
+    onBack: () -> Unit,
+    viewModel: MushafViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MushafContent(state, viewModel::page, viewModel::load, viewModel::saveLastRead, onBack)
+    MushafContent(state, textSize, viewModel::page, viewModel::load, viewModel::saveLastRead, onTextSizeChange, goToIndex, onBack)
 }
 
 @Composable
 fun MushafContent(
     state: MushafState,
+    textSize: AyahTextSize,
     loadPage: suspend (Int) -> MushafPage?,
     onRetry: () -> Unit,
     onRead: (page: Int) -> Unit,
+    onTextSizeChange: (AyahTextSize) -> Unit,
+    goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         when {
-            state.startPage != null -> MushafReader(state.startPage, loadPage, onRead, onBack)
+            state.startPage != null -> MushafReader(state.startPage, textSize, loadPage, onRead, onTextSizeChange, goToIndex, onBack)
             else -> Column {
                 QuranTopBar(mushafTitle(), onBack)
                 state.error?.let { ErrorState(it, onRetry) }
@@ -91,15 +102,18 @@ fun MushafContent(
 @Composable
 private fun MushafReader(
     startPage: Int,
+    textSize: AyahTextSize,
     loadPage: suspend (Int) -> MushafPage?,
     onRead: (page: Int) -> Unit,
+    onTextSizeChange: (AyahTextSize) -> Unit,
+    goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
 ) {
     val listState = rememberLazyListState(startPage - 1)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: index, large text, listening and bookmarks
+    // TODO: listening and bookmarks
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -107,6 +121,7 @@ private fun MushafReader(
         }
     }
     var showBars by rememberSaveable { mutableStateOf(true) }
+    var showTextSize by rememberSaveable { mutableStateOf(false) }
     var showSpeeds by rememberSaveable { mutableStateOf(false) }
     var speed by rememberSaveable { mutableStateOf(AutoScrollSpeed.X1) }
     var autoScroll by rememberSaveable { mutableStateOf(AutoScroll.Off) }
@@ -134,7 +149,7 @@ private fun MushafReader(
             items((1..MUSHAF_PAGE_COUNT).toList(), key = { it }) { number ->
                 val page by produceState<MushafPage?>(null, number) { value = loadPage(number) }
                 val title = page?.let { stringResource(R.string.mushaf_surah, simpleArabic(it.surah.name)) }.orEmpty()
-                MushafPage(number, page, title)
+                MushafPage(number, page, title, textSize = textSize)
             }
         }
         AnimatedVisibility(
@@ -152,9 +167,19 @@ private fun MushafReader(
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
-                MushafToolbar(comingSoon, comingSoon, onAutoScroll = { showSpeeds = true }, comingSoon, comingSoon)
+                MushafToolbar(
+                    onIndex = { goToIndex(listState.firstVisibleItemIndex + 1) },
+                    onTextSize = { showTextSize = true },
+                    onAutoScroll = { showSpeeds = true },
+                    onListen = comingSoon,
+                    onBookmark = comingSoon,
+                )
             }
-            if (autoScroll != AutoScroll.Off) {
+            AnimatedVisibility(
+                visible = showBars && autoScroll != AutoScroll.Off,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it },
+            ) {
                 AutoScrollBar(
                     playing = autoScroll == AutoScroll.Playing,
                     speed = speed,
@@ -167,6 +192,7 @@ private fun MushafReader(
             }
         }
     }
+    if (showTextSize) TextSizeBottomSheet(textSize, onTextSizeChange, onDismiss = { showTextSize = false })
     if (showSpeeds) {
         QuranBottomSheet(onDismiss = { showSpeeds = false }) {
             SpeedSheet(speed, { speed = it }, onStart = {

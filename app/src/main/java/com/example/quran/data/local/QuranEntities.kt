@@ -31,3 +31,5 @@ data class LastReadEntity(
     val surah: Int,
     val ayah: Int,
 )
+
+data class AyahPlace(val surah: Int, val juz: Int, val page: Int)

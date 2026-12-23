@@ -1,7 +1,9 @@
 package com.example.quran.features.surah.presentation.mushaf
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.quran.common.navigation.LAST_READ_PAGE
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.MushafPage
@@ -19,9 +21,11 @@ class MushafViewModel @Inject constructor(
     private val quranRepository: QuranRepository,
     private val mushafRepository: MushafRepository,
     preferences: SettingsPreferences,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val riwaya = preferences.settings.value.riwaya
+    private val chosenPage = savedStateHandle.get<Int>("page")?.takeIf { it != LAST_READ_PAGE }
     private val _state = MutableStateFlow(MushafState())
     val state = _state.asStateFlow()
 
@@ -34,7 +38,7 @@ class MushafViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = when (val result = quranRepository.ensureText(riwaya)) {
                 is DataResult.Failure -> MushafState(error = result.error)
-                is DataResult.Success -> MushafState(startPage = quranRepository.lastRead(riwaya).first()?.page ?: 1)
+                is DataResult.Success -> MushafState(startPage = chosenPage ?: quranRepository.lastRead(riwaya).first()?.page ?: 1)
             }
         }
     }

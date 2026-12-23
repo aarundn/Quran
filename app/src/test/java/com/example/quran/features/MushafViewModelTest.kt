@@ -1,5 +1,7 @@
 package com.example.quran.features
 
+import androidx.lifecycle.SavedStateHandle
+import com.example.quran.common.navigation.LAST_READ_PAGE
 import com.example.quran.contextWithPreferences
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.Ayah
@@ -45,6 +47,12 @@ class MushafViewModelTest {
     }
 
     @Test
+    fun opensThePageChosenInTheIndex() {
+        lastRead = lastReadOn(page = 42)
+        assertEquals(300, viewModel(page = 300).state.value.startPage)
+    }
+
+    @Test
     fun showsTheErrorWhenThereIsNoText() {
         textResult = DataResult.Failure(DataError.Offline)
         val state = viewModel().state.value
@@ -61,7 +69,12 @@ class MushafViewModelTest {
         assertEquals(listOf(2 to 257), saved)
     }
 
-    private fun viewModel() = MushafViewModel(quranRepository, mushafRepository, SettingsPreferences(contextWithPreferences()))
+    private fun viewModel(page: Int = LAST_READ_PAGE) = MushafViewModel(
+        quranRepository,
+        mushafRepository,
+        SettingsPreferences(contextWithPreferences()),
+        SavedStateHandle(mapOf("page" to page)),
+    )
 
     private fun lastReadOn(page: Int) = LastRead(surahNumber = 2, surahName = "", surahEnglishName = "", ayahNumber = 255, ayahCount = 286, page = page)
 
@@ -78,5 +91,7 @@ class MushafViewModelTest {
     private val mushafRepository = object : MushafRepository {
         override suspend fun page(riwaya: Riwaya, number: Int) =
             DataResult.Success(MushafPage(number, SurahInfo(2, "", "", 286, medinan = true), firstAyah = 257, juz = 3, lines = emptyList()))
+
+        override suspend fun index(riwaya: Riwaya) = DataResult.Failure(DataError.Other)
     }
 }

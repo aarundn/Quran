@@ -29,6 +29,11 @@
     <string name="mushaf_surah" translatable="false">سورة %1$s</string>
     <string name="mushaf_juz" translatable="false">الجزء %1$s</string>
     <string name="mushaf_index">الفهرس</string>
+    <string name="mushaf_index_title">فهرس المصحف</string>
+    <string name="juzs">الأجزاء</string>
+    <string name="pages">الصفحات</string>
+    <string name="juz_name">الجزء %1$s</string>
+    <string name="page_name">صفحة %1$s</string>
     <string name="mushaf_auto_scroll">تمرير تلقائي</string>
     <string name="mushaf_listen">استماع</string>
     <string name="mushaf_bookmark">علامة</string>

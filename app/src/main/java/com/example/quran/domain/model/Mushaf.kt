@@ -16,4 +16,12 @@ sealed interface MushafLine {
     data class Words(val words: List<MushafWord>, val centered: Boolean) : MushafLine
 }
 
+data class MushafIndex(
+    val surahs: List<MushafPlace>,
+    val juzs: List<MushafPlace>,
+    val pages: List<MushafPlace>,
+)
+
+data class MushafPlace(val surah: SurahInfo, val juz: Int, val page: Int)
+
 data class MushafWord(val text: String, val surah: Int, val ayah: Int)

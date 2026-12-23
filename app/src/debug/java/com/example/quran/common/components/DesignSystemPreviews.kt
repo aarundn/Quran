@@ -176,6 +176,12 @@ fun MushafPreview() = Sample {
     AutoScrollBar(false, AutoScrollSpeed.X0_5, {}, {}, {}, {}, Modifier.padding(horizontal = QuranSpacing.lg))
 }
 
+@Preview(name = "Mushaf, large text", widthDp = 390, locale = "ar")
+@Composable
+fun MushafLargePreview() = Sample {
+    MushafPage(samplePage.number, samplePage, "سورة الملك", textSize = AyahTextSize.Large)
+}
+
 @Preview(name = "Sheets", widthDp = 390, locale = "ar")
 @Composable
 fun SheetsPreview() = Sample {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.quran.common.navigation.Destination
+import com.example.quran.common.navigation.LAST_READ_PAGE
 import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.features.surah.presentation.details.navigateToDetailsScreen
 import com.example.quran.features.surah.presentation.home.navigateToHomeScreen
@@ -42,7 +43,11 @@ class QuranAppState(
     }
     fun goToHome() = mainNavController.navigateToHomeScreen()
     fun goToDetail(surahId: Int, ayah: Int) = mainNavController.navigateToDetailsScreen(surahId, ayah)
-    fun goToMushaf() = mainNavController.navigate(Destination.Mushaf) { launchSingleTop = true }
+    fun goToMushaf(page: Int = LAST_READ_PAGE) = mainNavController.navigate(Destination.Mushaf(page)) {
+        popUpTo<Destination.Mushaf> { inclusive = true }
+        launchSingleTop = true
+    }
+    fun goToMushafIndex(page: Int) = mainNavController.navigate(Destination.MushafIndex(page)) { launchSingleTop = true }
     fun goToLanguage() = mainNavController.navigate(Destination.Language) { launchSingleTop = true }
     fun goToRiwaya() = mainNavController.navigate(Destination.Riwaya) { launchSingleTop = true }
     fun goToTheme() = mainNavController.navigate(Destination.Theme) { launchSingleTop = true }

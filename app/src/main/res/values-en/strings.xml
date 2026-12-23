@@ -26,6 +26,11 @@
     <string name="mushaf_hafs">Hafs Mushaf</string>
     <string name="mushaf_warsh">Warsh Mushaf</string>
     <string name="mushaf_index">Index</string>
+    <string name="mushaf_index_title">Mushaf index</string>
+    <string name="juzs">Juz</string>
+    <string name="pages">Pages</string>
+    <string name="juz_name">Juz %1$s</string>
+    <string name="page_name">Page %1$s</string>
     <string name="mushaf_auto_scroll">Auto scroll</string>
     <string name="mushaf_listen">Listen</string>
     <string name="mushaf_bookmark">Bookmark</string>

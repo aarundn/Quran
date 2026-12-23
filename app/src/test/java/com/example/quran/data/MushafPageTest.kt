@@ -1,9 +1,11 @@
 package com.example.quran.data
 
+import com.example.quran.data.local.AyahPlace
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.PageLayout
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.parseMushafLayout
+import com.example.quran.data.repository.buildMushafIndex
 import com.example.quran.data.repository.buildMushafPage
 import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
 import com.example.quran.domain.model.MushafLine
@@ -27,6 +29,18 @@ class MushafPageTest {
         val lines = pages.flatMap { it.lines }
         assertEquals((1..114).toList(), lines.filterIsInstance<LineLayout.SurahTitle>().map { it.surah })
         assertEquals(basmalas, lines.count { it == LineLayout.Basmala })
+    }
+
+    @Test
+    fun indexGivesTheFirstPageOfEachSurahAndJuz() {
+        // Surah 2 begins in the middle of page 2.
+        val ayahs = listOf(AyahPlace(1, 1, 1), AyahPlace(1, 1, 2)) + (2..MUSHAF_PAGE_COUNT).map { AyahPlace(2, 1, it) }
+        val index = buildMushafIndex(ayahs, surahs)
+        assertEquals(MUSHAF_PAGE_COUNT, index.pages.size)
+        assertEquals(1, index.pages[1].surah.number)
+        assertEquals(listOf(1, 2), index.surahs.map { it.page })
+        assertEquals((1..30).toList(), index.juzs.map { it.juz })
+        assertEquals(201, index.juzs[10].page)
     }
 
     @Test

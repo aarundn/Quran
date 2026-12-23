@@ -62,7 +62,7 @@ Clean Architecture in one module, package `com.example.quran`:
 
 - `@TextApi`: Hafs and Warsh text of the King Fahd Complex, fixed to one version, downloaded once into Room.
 - `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
-- Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. Each file fits one version of its text only, so check every ayah again if either changes.
+- Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. `index` gives the first page of each surah, juz and page. Each file fits one version of its text only, so check every ayah again if either changes.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
 - The chosen riwaya is `AppSettings.riwaya`: ViewModels read it from `SettingsPreferences`, composables from `LocalRiwaya`.
 - Draw Quran text with `AyahText`, or with `LocalQuranFont` and `forQuranFont(font)` when drawing it by hand: the fonts need other codes for some marks. Compare every mark with the King Fahd font before using a new one.
