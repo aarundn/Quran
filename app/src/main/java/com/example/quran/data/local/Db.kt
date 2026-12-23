@@ -8,9 +8,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         QuranSurahEntity::class, QuranAyahEntity::class, LastReadEntity::class,
-        PageBookmarkEntity::class, RecitationEntity::class, AyahTimingEntity::class,
+        PageBookmarkEntity::class, AyahBookmarkEntity::class, RecitationEntity::class, AyahTimingEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,5 +35,12 @@ val addAyahTimings = object : Migration(6, 7) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
         "CREATE TABLE IF NOT EXISTS `ayah_timing` (`recitationId` INTEGER NOT NULL, `surah` INTEGER NOT NULL, `ayah` INTEGER NOT NULL, " +
             "`startMs` INTEGER NOT NULL, `endMs` INTEGER NOT NULL, PRIMARY KEY(`recitationId`, `surah`, `ayah`))"
+    )
+}
+
+val addAyahBookmarks = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
+        "CREATE TABLE IF NOT EXISTS `ayah_bookmark` (`riwaya` TEXT NOT NULL, `surah` INTEGER NOT NULL, `ayah` INTEGER NOT NULL, " +
+            "PRIMARY KEY(`riwaya`, `surah`, `ayah`))"
     )
 }

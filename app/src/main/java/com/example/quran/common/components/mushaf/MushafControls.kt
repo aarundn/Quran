@@ -69,7 +69,7 @@ fun MushafToolbar(
             Tool(QuranIcons.TextSize, stringResource(R.string.text_size), onTextSize)
             Tool(QuranIcons.AutoScroll, stringResource(R.string.mushaf_auto_scroll), onAutoScroll)
             Tool(QuranIcons.Play, stringResource(R.string.mushaf_listen), onListen)
-            Tool(QuranIcons.Bookmark, stringResource(R.string.mushaf_bookmark), onBookmark, selected = bookmarked)
+            Tool(if (bookmarked) QuranIcons.BookmarkFilled else QuranIcons.Bookmark, stringResource(R.string.mushaf_bookmark), onBookmark, selected = bookmarked)
         }
     }
 }

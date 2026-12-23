@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -60,7 +59,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.launch
 
 private const val READING_DELAY_MS = 1_000L
 
@@ -74,6 +72,7 @@ fun DetailsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playing by viewModel.playing.collectAsStateWithLifecycle()
     val playingAyah by viewModel.playingAyah.collectAsStateWithLifecycle()
+    val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
     // Leaving the screen or the app ends the lesson.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.pause() }
@@ -91,6 +90,8 @@ fun DetailsScreen(
         onPlay = viewModel::playPause,
         playingAyah = playingAyah,
         onPlayAyah = viewModel::playPauseAyah,
+        bookmarks = bookmarks,
+        onBookmark = viewModel::toggleBookmark,
         download = download,
         onDownload = {
             when (download) {
@@ -129,19 +130,12 @@ fun DetailsContent(
     onPlay: () -> Unit = {},
     playingAyah: Int? = null,
     onPlayAyah: (Int) -> Unit = {},
+    bookmarks: Set<Int> = emptySet(),
+    onBookmark: (Int) -> Unit = {},
     download: DownloadState = DownloadState.NotDownloaded,
     onDownload: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: bookmark once its data exists
-    val comingSoon: () -> Unit = {
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(comingSoonText)
-        }
-    }
     val context = LocalContext.current
     LaunchedEffect(messages) {
         messages.collectLatest { snackbar.showSnackbar(context.getString(it)) }
@@ -165,7 +159,7 @@ fun DetailsContent(
         if (surah == null || state.ayahs.isEmpty()) {
             DetailsSkeleton(innerPadding)
         } else {
-            AyahList(surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah, comingSoon, innerPadding) { title ->
+            AyahList(surah, state.ayahs, startAyah, textSize, onRead, playingAyah, onPlayAyah, bookmarks, onBookmark, innerPadding) { title ->
                 SurahBanner(
                     surahNumber = surah.number,
                     surahName = title,
@@ -190,7 +184,8 @@ private fun AyahList(
     onRead: (Int) -> Unit,
     playingAyah: Int?,
     onPlayAyah: (Int) -> Unit,
-    comingSoon: () -> Unit,
+    bookmarks: Set<Int>,
+    onBookmark: (Int) -> Unit,
     innerPadding: PaddingValues,
     banner: @Composable (title: String) -> Unit,
 ) {
@@ -229,10 +224,11 @@ private fun AyahList(
                 number = ayah.number,
                 text = ayah.text,
                 onPlayPause = { onPlayAyah(ayah.number) },
-                onBookmark = comingSoon,
+                onBookmark = { onBookmark(ayah.number) },
                 onShare = { context.shareText("${ayah.text}\n\n$reference") },
                 textSize = textSize,
                 playing = ayah.number == playingAyah,
+                bookmarked = ayah.number in bookmarks,
             )
         }
     }

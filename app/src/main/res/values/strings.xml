@@ -115,6 +115,13 @@
     <string name="menu_home">الرئيسية</string>
     <string name="menu_mushaf">المصحف</string>
     <string name="menu_bookmarks">العلامات المرجعية</string>
+    <string name="ayahs">الآيات</string>
+    <string name="ayah_reference">%1$s • الآية %2$s</string>
+    <string name="no_bookmarks_title">لا توجد علامات مرجعية</string>
+    <string name="no_bookmarks_message">اضغط على رمز العلامة بجانب أي آية لحفظها هنا</string>
+    <string name="browse_surahs">تصفح السور</string>
+    <string name="bookmark_removed">أُزيلت العلامة</string>
+    <string name="action_undo">تراجع</string>
     <string name="menu_reciter">القارئ</string>
     <string name="choose_reciter">اختيار القارئ</string>
     <string name="search_reciter">ابحث عن قارئ</string>

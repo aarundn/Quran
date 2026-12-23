@@ -56,7 +56,7 @@ fun AyahCard(
                 tint = colors.primary,
             )
             QuranIconButton(
-                icon = QuranIcons.Bookmark,
+                icon = if (bookmarked) QuranIcons.BookmarkFilled else QuranIcons.Bookmark,
                 contentDescription = stringResource(if (bookmarked) R.string.action_remove_bookmark else R.string.action_bookmark),
                 onClick = onBookmark,
                 tint = if (bookmarked) colors.primary else colors.onSurfaceVariant,
@@ -82,7 +82,7 @@ fun BookmarkCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(reference, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            QuranIconButton(QuranIcons.Bookmark, stringResource(R.string.action_remove_bookmark), onRemove, tint = MaterialTheme.colorScheme.primary)
+            QuranIconButton(QuranIcons.BookmarkFilled, stringResource(R.string.action_remove_bookmark), onRemove, tint = MaterialTheme.colorScheme.primary)
         }
         AyahText(text, textSize)
     }

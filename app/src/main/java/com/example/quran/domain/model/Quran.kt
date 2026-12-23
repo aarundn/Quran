@@ -24,6 +24,10 @@ data class Ayah(
 
 data class AyahRef(val surah: Int, val ayah: Int)
 
+data class AyahBookmark(val surah: SurahInfo, val ayah: Ayah) {
+    val ref get() = AyahRef(surah.number, ayah.number)
+}
+
 data class LastRead(
     val surahNumber: Int,
     val surahName: String,

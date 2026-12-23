@@ -20,6 +20,6 @@ fun PlayerPreview() = QuranTheme {
         repeating = false,
         timerOn = false,
         onBack = {}, onChangeReciter = {}, onSeek = {}, onPlayPause = {}, onPrevious = {}, onNext = {},
-        onSpeed = {}, onRepeat = {}, onTimer = {},
+        onSpeed = {}, onRepeat = {}, onTimer = {}, onBookmark = {},
     )
 }

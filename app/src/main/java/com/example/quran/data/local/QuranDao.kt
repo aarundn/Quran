@@ -59,6 +59,22 @@ interface QuranDao {
     @Delete
     suspend fun removeBookmark(bookmark: PageBookmarkEntity)
 
+    @Query(
+        """
+        SELECT a.* FROM ayah_bookmark b
+        JOIN quran_ayah a ON a.riwaya = b.riwaya AND a.surah = b.surah AND a.number = b.ayah
+        WHERE b.riwaya = :riwaya
+        ORDER BY a.surah, a.number
+        """
+    )
+    fun ayahBookmarks(riwaya: Riwaya): Flow<List<QuranAyahEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addAyahBookmark(bookmark: AyahBookmarkEntity)
+
+    @Delete
+    suspend fun removeAyahBookmark(bookmark: AyahBookmarkEntity)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSurahs(surahs: List<QuranSurahEntity>)
 

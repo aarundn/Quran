@@ -6,6 +6,8 @@ import com.example.quran.core.network.NetworkMonitor
 import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.AyahBookmark
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
@@ -91,6 +93,8 @@ class HomeViewModelTest {
         override fun ayahs(riwaya: Riwaya, surahNumber: Int): Flow<List<Ayah>> = flowOf(emptyList())
         override fun lastRead(riwaya: Riwaya): Flow<LastRead?> = flowOf(null)
         override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) = Unit
+        override fun bookmarks(riwaya: Riwaya): Flow<List<AyahBookmark>> = flowOf(emptyList())
+        override suspend fun setBookmark(riwaya: Riwaya, ayah: AyahRef, marked: Boolean) = Unit
         override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> {
             loaded += riwaya
             failure?.let { return DataResult.Failure(it) }

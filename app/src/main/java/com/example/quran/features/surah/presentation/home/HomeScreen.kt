@@ -65,12 +65,14 @@ fun HomeScreen(
     goToReciters: () -> Unit,
     goToTheme: () -> Unit,
     goToPlayer: () -> Unit,
+    goToBookmarks: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(
         state, settings, viewModel::load, onTextSizeChange, goToDetails, goToMushaf, goToLanguage, goToRiwaya, goToReciters, goToTheme,
         bottomBar = { PlayerBar(onOpen = goToPlayer) },
+        goToBookmarks = goToBookmarks,
     )
 }
 
@@ -88,12 +90,13 @@ fun HomeContent(
     goToTheme: () -> Unit,
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
     bottomBar: @Composable () -> Unit = {},
+    goToBookmarks: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
     var showTextSize by rememberSaveable { mutableStateOf(false) }
-    // TODO: open search, bookmarks and about once those screens are built
+    // TODO: open search and about once those screens are built
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -109,6 +112,7 @@ fun HomeContent(
                 when (item) {
                     DrawerItem.Home -> Unit
                     DrawerItem.Mushaf -> goToMushaf()
+                    DrawerItem.Bookmarks -> goToBookmarks()
                     DrawerItem.Language -> goToLanguage()
                     DrawerItem.Riwaya -> goToRiwaya()
                     DrawerItem.Reciter -> goToReciters()

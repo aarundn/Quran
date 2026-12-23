@@ -1,5 +1,6 @@
 package com.example.quran.data.repository
 
+import com.example.quran.data.local.AyahBookmarkEntity
 import com.example.quran.data.local.LastReadEntity
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.QuranDao
@@ -8,6 +9,8 @@ import com.example.quran.data.remote.AyahDto
 import com.example.quran.data.remote.QuranTextApi
 import com.example.quran.data.utils.resultOf
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.AyahBookmark
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
 import com.example.quran.domain.model.Riwaya
@@ -16,6 +19,7 @@ import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.QuranRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -35,6 +39,17 @@ class QuranRepositoryImpl @Inject constructor(
 
     override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) =
         dao.saveLastRead(LastReadEntity(riwaya, surahNumber, ayahNumber))
+
+    override fun bookmarks(riwaya: Riwaya): Flow<List<AyahBookmark>> =
+        combine(dao.ayahBookmarks(riwaya), dao.surahs(riwaya)) { ayahs, surahs ->
+            val infos = surahs.associate { it.number to it.toInfo() }
+            ayahs.mapNotNull { ayah -> infos[ayah.surah]?.let { AyahBookmark(it, ayah.toAyah()) } }
+        }
+
+    override suspend fun setBookmark(riwaya: Riwaya, ayah: AyahRef, marked: Boolean) {
+        val bookmark = AyahBookmarkEntity(riwaya, ayah.surah, ayah.ayah)
+        if (marked) dao.addAyahBookmark(bookmark) else dao.removeAyahBookmark(bookmark)
+    }
 
     override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> = withContext(Dispatchers.IO) {
         if (dao.hasText(riwaya)) return@withContext DataResult.Success(Unit)

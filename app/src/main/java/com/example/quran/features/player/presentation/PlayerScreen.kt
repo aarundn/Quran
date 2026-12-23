@@ -95,6 +95,7 @@ fun PlayerScreen(goToReciters: () -> Unit, onBack: () -> Unit, viewModel: Player
         onSpeed = { showSpeeds = true },
         onRepeat = viewModel::toggleRepeat,
         onTimer = { showSleepTimes = true },
+        onBookmark = viewModel::toggleBookmark,
         snackbar = snackbar,
     )
     if (showSpeeds) {
@@ -142,6 +143,7 @@ fun PlayerContent(
     onSpeed: () -> Unit,
     onRepeat: () -> Unit,
     onTimer: () -> Unit,
+    onBookmark: () -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
@@ -155,7 +157,13 @@ fun PlayerContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PlayerCover(state.title.removePrefix("سورة "))
-            NowPlaying(state.title, state.reciter, onChangeReciter)
+            NowPlaying(
+                title = state.title,
+                reciter = state.reciter,
+                onChangeReciter = onChangeReciter,
+                bookmarked = ayah?.bookmarked == true,
+                onBookmark = onBookmark.takeIf { ayah != null },
+            )
             if (ayah != null) {
                 CurrentAyah(
                     position = stringResource(R.string.ayah_of, localizedDigits(ayah.ref.ayah), localizedDigits(ayah.ayahCount)),

@@ -28,5 +28,7 @@ sealed interface Destination {
     data object Theme:Destination
     @Serializable
     data object Player:Destination
+    @Serializable
+    data object Bookmarks:Destination
 
 }

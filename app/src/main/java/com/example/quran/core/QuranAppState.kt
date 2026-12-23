@@ -51,6 +51,7 @@ class QuranAppState(
     fun goToLanguage() = mainNavController.navigate(Destination.Language) { launchSingleTop = true }
     fun goToRiwaya() = mainNavController.navigate(Destination.Riwaya) { launchSingleTop = true }
     fun goToReciters() = mainNavController.navigate(Destination.Reciters) { launchSingleTop = true }
+    fun goToBookmarks() = mainNavController.navigate(Destination.Bookmarks) { launchSingleTop = true }
     fun goToPlayer() = mainNavController.navigate(Destination.Player) { launchSingleTop = true }
     fun goToTheme() = mainNavController.navigate(Destination.Theme) { launchSingleTop = true }
 }

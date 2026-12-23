@@ -123,7 +123,7 @@ fun NowPlaying(
             ReciterChip(reciter, onChangeReciter)
         }
         if (onBookmark != null) CircleIcon(
-            icon = QuranIcons.Bookmark,
+            icon = if (bookmarked) QuranIcons.BookmarkFilled else QuranIcons.Bookmark,
             container = colors.secondaryContainer,
             tint = if (bookmarked) colors.primary else colors.onSecondaryContainer,
             contentDescription = stringResource(if (bookmarked) R.string.action_remove_bookmark else R.string.action_bookmark),

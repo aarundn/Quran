@@ -15,6 +15,7 @@ object QuranIcons {
     @DrawableRes val Play = R.drawable.ic_ph_play
     @DrawableRes val Pause = R.drawable.ic_ph_pause
     @DrawableRes val Bookmark = R.drawable.ic_ph_bookmark_simple
+    @DrawableRes val BookmarkFilled = R.drawable.ic_ph_bookmark_simple_fill
     @DrawableRes val Bookmarks = R.drawable.ic_ph_bookmarks_simple
     @DrawableRes val Share = R.drawable.ic_ph_share_network
     @DrawableRes val SkipNext = R.drawable.ic_ph_skip_forward

@@ -5,6 +5,8 @@ import com.example.quran.common.navigation.LAST_READ_PAGE
 import com.example.quran.contextWithPreferences
 import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.AyahBookmark
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.LastRead
@@ -99,6 +101,8 @@ class MushafViewModelTest {
         override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) {
             saved += surahNumber to ayahNumber
         }
+        override fun bookmarks(riwaya: Riwaya): Flow<List<AyahBookmark>> = flowOf(emptyList())
+        override suspend fun setBookmark(riwaya: Riwaya, ayah: AyahRef, marked: Boolean) = Unit
         override suspend fun ensureText(riwaya: Riwaya) = textResult
     }
 

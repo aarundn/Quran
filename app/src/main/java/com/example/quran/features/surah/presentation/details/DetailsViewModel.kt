@@ -10,6 +10,7 @@ import com.example.quran.common.navigation.Destination.Details
 import com.example.quran.core.player.SurahPlayer
 import com.example.quran.core.player.title
 import com.example.quran.core.settings.SettingsPreferences
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.DataResult
 import com.example.quran.domain.model.DownloadState
 import com.example.quran.domain.model.Recitation
@@ -71,6 +72,10 @@ class DetailsViewModel @Inject constructor(
         if (recitation == null) flowOf(DownloadState.NotDownloaded) else downloads.state(recitation, route.surahId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadState.NotDownloaded)
 
+    val bookmarks = quranRepository.bookmarks(riwaya).map { bookmarks ->
+        bookmarks.filter { it.surah.number == route.surahId }.map { it.ayah.number }.toSet()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     init {
         viewModelScope.launch {
             player.state.map { it != null && it.failed }.distinctUntilChanged().filter { it }
@@ -80,6 +85,12 @@ class DetailsViewModel @Inject constructor(
 
     fun saveLastRead(ayah: Int) {
         viewModelScope.launch { quranRepository.saveLastRead(riwaya, route.surahId, ayah) }
+    }
+
+    fun toggleBookmark(ayah: Int) {
+        viewModelScope.launch {
+            quranRepository.setBookmark(riwaya, AyahRef(route.surahId, ayah), marked = ayah !in bookmarks.value)
+        }
     }
 
     fun playPause() {
