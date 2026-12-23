@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,9 +18,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +57,14 @@ private const val LARGEST_TEXT = 20f
  * The printed lines fill the width at the medium size, so larger text runs on without them.
  */
 @Composable
-fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Modifier = Modifier, textSize: AyahTextSize = AyahTextSize.Medium) {
+fun MushafPage(
+    number: Int,
+    page: MushafPage?,
+    surahTitle: String,
+    modifier: Modifier = Modifier,
+    textSize: AyahTextSize = AyahTextSize.Medium,
+    bookmarked: Boolean = false,
+) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -65,6 +75,7 @@ fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Mod
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(surahTitle, style = type.bodySmall, color = colors.onSurfaceVariant)
+                if (bookmarked) Ribbon()
                 Text(
                     page?.let { stringResource(R.string.mushaf_juz, it.juz.toArabicDigits()) }.orEmpty(),
                     style = type.bodySmall,
@@ -90,6 +101,24 @@ fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Mod
             }
         }
     }
+}
+
+@Composable
+private fun Ribbon() {
+    val color = MaterialTheme.colorScheme.primary
+    val description = stringResource(R.string.page_marked)
+    Spacer(
+        Modifier.size(12.dp, 18.dp).semantics { contentDescription = description }.drawBehind {
+            val ribbon = Path().apply {
+                lineTo(size.width, 0f)
+                lineTo(size.width, size.height)
+                lineTo(size.width / 2, size.height - size.width / 2)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(ribbon, color)
+        }
+    )
 }
 
 @Composable

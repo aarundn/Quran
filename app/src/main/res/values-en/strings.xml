@@ -27,6 +27,11 @@
     <string name="mushaf_warsh">Warsh Mushaf</string>
     <string name="mushaf_index">Index</string>
     <string name="mushaf_index_title">Mushaf index</string>
+    <string name="marks">Marks</string>
+    <string name="page_marked">Marked page</string>
+    <string name="no_marks_title">No marks yet</string>
+    <string name="no_marks_message">Tap Bookmark below the Mushaf to save the page you are reading</string>
+    <string name="back_to_mushaf">Back to the Mushaf</string>
     <string name="juzs">Juz</string>
     <string name="pages">Pages</string>
     <string name="juz_name">Juz %1$s</string>

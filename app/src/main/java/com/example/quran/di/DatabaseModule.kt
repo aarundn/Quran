@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.quran.data.local.AppDatabase
 import com.example.quran.data.local.QuranDao
+import com.example.quran.data.local.addPageBookmarks
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,7 +20,8 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "quran_database")
-            // TODO: write migrations before the first release, or an update would erase the reading place
+            .addMigrations(addPageBookmarks)
+            // TODO: remove before the first release, so that a missing migration can never erase the reader's marks
             .fallbackToDestructiveMigration()
             .build()
 

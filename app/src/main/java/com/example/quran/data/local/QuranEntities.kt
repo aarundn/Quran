@@ -33,3 +33,6 @@ data class LastReadEntity(
 )
 
 data class AyahPlace(val surah: Int, val juz: Int, val page: Int)
+
+@Entity(tableName = "page_bookmark", primaryKeys = ["riwaya", "page"])
+data class PageBookmarkEntity(val riwaya: Riwaya, val page: Int)

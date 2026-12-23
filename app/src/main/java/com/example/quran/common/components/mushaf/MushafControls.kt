@@ -27,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
@@ -58,6 +60,7 @@ fun MushafToolbar(
     onListen: () -> Unit,
     onBookmark: () -> Unit,
     modifier: Modifier = Modifier,
+    bookmarked: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -66,24 +69,26 @@ fun MushafToolbar(
             Tool(QuranIcons.TextSize, stringResource(R.string.text_size), onTextSize)
             Tool(QuranIcons.AutoScroll, stringResource(R.string.mushaf_auto_scroll), onAutoScroll)
             Tool(QuranIcons.Play, stringResource(R.string.mushaf_listen), onListen)
-            Tool(QuranIcons.Bookmark, stringResource(R.string.mushaf_bookmark), onBookmark)
+            Tool(QuranIcons.Bookmark, stringResource(R.string.mushaf_bookmark), onBookmark, selected = bookmarked)
         }
     }
 }
 
 @Composable
-private fun RowScope.Tool(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+private fun RowScope.Tool(@DrawableRes icon: Int, label: String, onClick: () -> Unit, selected: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .weight(1f)
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
+            .semantics { if (selected) this.selected = true }
             .padding(vertical = QuranSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        QuranIcon(icon)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        QuranIcon(icon, tint = if (selected) colors.primary else colors.onSurface)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = if (selected) colors.primary else colors.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 

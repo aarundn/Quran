@@ -1,6 +1,7 @@
 package com.example.quran.data.local
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -48,6 +49,15 @@ interface QuranDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveLastRead(lastRead: LastReadEntity)
+
+    @Query("SELECT page FROM page_bookmark WHERE riwaya = :riwaya ORDER BY page")
+    fun bookmarks(riwaya: Riwaya): Flow<List<Int>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addBookmark(bookmark: PageBookmarkEntity)
+
+    @Delete
+    suspend fun removeBookmark(bookmark: PageBookmarkEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSurahs(surahs: List<QuranSurahEntity>)

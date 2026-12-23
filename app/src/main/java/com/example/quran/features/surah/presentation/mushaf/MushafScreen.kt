@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -74,23 +75,39 @@ fun MushafScreen(
     viewModel: MushafViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MushafContent(state, textSize, viewModel::page, viewModel::load, viewModel::saveLastRead, onTextSizeChange, goToIndex, onBack)
+    val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    MushafContent(
+        state = state,
+        bookmarks = bookmarks,
+        textSize = textSize,
+        loadPage = viewModel::page,
+        onRetry = viewModel::load,
+        onRead = viewModel::saveLastRead,
+        onBookmark = viewModel::toggleBookmark,
+        onTextSizeChange = onTextSizeChange,
+        goToIndex = goToIndex,
+        onBack = onBack,
+    )
 }
 
 @Composable
 fun MushafContent(
     state: MushafState,
+    bookmarks: List<Int>,
     textSize: AyahTextSize,
     loadPage: suspend (Int) -> MushafPage?,
     onRetry: () -> Unit,
     onRead: (page: Int) -> Unit,
+    onBookmark: (page: Int) -> Unit,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         when {
-            state.startPage != null -> MushafReader(state.startPage, textSize, loadPage, onRead, onTextSizeChange, goToIndex, onBack)
+            state.startPage != null -> MushafReader(
+                state.startPage, bookmarks, textSize, loadPage, onRead, onBookmark, onTextSizeChange, goToIndex, onBack,
+            )
             else -> Column {
                 QuranTopBar(mushafTitle(), onBack)
                 state.error?.let { ErrorState(it, onRetry) }
@@ -102,18 +119,21 @@ fun MushafContent(
 @Composable
 private fun MushafReader(
     startPage: Int,
+    bookmarks: List<Int>,
     textSize: AyahTextSize,
     loadPage: suspend (Int) -> MushafPage?,
     onRead: (page: Int) -> Unit,
+    onBookmark: (page: Int) -> Unit,
     onTextSizeChange: (AyahTextSize) -> Unit,
     goToIndex: (page: Int) -> Unit,
     onBack: () -> Unit,
 ) {
     val listState = rememberLazyListState(startPage - 1)
+    val shownPage by remember { derivedStateOf { listState.pageInTheMiddle() } }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoonText = stringResource(R.string.coming_soon)
-    // TODO: listening and bookmarks
+    // TODO: listening
     val comingSoon: () -> Unit = {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -149,7 +169,7 @@ private fun MushafReader(
             items((1..MUSHAF_PAGE_COUNT).toList(), key = { it }) { number ->
                 val page by produceState<MushafPage?>(null, number) { value = loadPage(number) }
                 val title = page?.let { stringResource(R.string.mushaf_surah, simpleArabic(it.surah.name)) }.orEmpty()
-                MushafPage(number, page, title, textSize = textSize)
+                MushafPage(number, page, title, textSize = textSize, bookmarked = number in bookmarks)
             }
         }
         AnimatedVisibility(
@@ -168,11 +188,12 @@ private fun MushafReader(
                 exit = slideOutVertically { it },
             ) {
                 MushafToolbar(
-                    onIndex = { goToIndex(listState.firstVisibleItemIndex + 1) },
+                    onIndex = { goToIndex(shownPage) },
                     onTextSize = { showTextSize = true },
                     onAutoScroll = { showSpeeds = true },
                     onListen = comingSoon,
-                    onBookmark = comingSoon,
+                    onBookmark = { onBookmark(shownPage) },
+                    bookmarked = shownPage in bookmarks,
                 )
             }
             AnimatedVisibility(
@@ -201,6 +222,12 @@ private fun MushafReader(
             })
         }
     }
+}
+
+// The first visible page may show only its last line.
+private fun LazyListState.pageInTheMiddle(): Int {
+    val middle = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
+    return (layoutInfo.visibleItemsInfo.lastOrNull { it.offset <= middle }?.index ?: firstVisibleItemIndex) + 1
 }
 
 @Composable

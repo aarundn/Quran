@@ -11,8 +11,10 @@ import com.example.quran.domain.repository.MushafRepository
 import com.example.quran.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,6 +30,8 @@ class MushafViewModel @Inject constructor(
     private val chosenPage = savedStateHandle.get<Int>("page")?.takeIf { it != LAST_READ_PAGE }
     private val _state = MutableStateFlow(MushafState())
     val state = _state.asStateFlow()
+    val bookmarks = mushafRepository.bookmarks(riwaya)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         load()
@@ -49,6 +53,10 @@ class MushafViewModel @Inject constructor(
             _state.value = MushafState(error = result.error)
             null
         }
+    }
+
+    fun toggleBookmark(page: Int) {
+        viewModelScope.launch { mushafRepository.setBookmark(riwaya, page, marked = page !in bookmarks.value) }
     }
 
     fun saveLastRead(pageNumber: Int) {

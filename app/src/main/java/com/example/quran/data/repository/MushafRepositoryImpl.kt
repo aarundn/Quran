@@ -3,6 +3,7 @@ package com.example.quran.data.repository
 import com.example.quran.data.local.AyahPlace
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.MushafLayout
+import com.example.quran.data.local.PageBookmarkEntity
 import com.example.quran.data.local.PageLayout
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.QuranDao
@@ -17,6 +18,7 @@ import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.domain.repository.MushafRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -35,6 +37,13 @@ class MushafRepositoryImpl @Inject constructor(
 
     override suspend fun index(riwaya: Riwaya): DataResult<MushafIndex> = withContext(Dispatchers.IO) {
         resultOf { buildMushafIndex(dao.ayahPlaces(riwaya), dao.surahs(riwaya).first().map { it.toInfo() }) }
+    }
+
+    override fun bookmarks(riwaya: Riwaya): Flow<List<Int>> = dao.bookmarks(riwaya)
+
+    override suspend fun setBookmark(riwaya: Riwaya, page: Int, marked: Boolean) {
+        val bookmark = PageBookmarkEntity(riwaya, page)
+        if (marked) dao.addBookmark(bookmark) else dao.removeBookmark(bookmark)
     }
 }
 

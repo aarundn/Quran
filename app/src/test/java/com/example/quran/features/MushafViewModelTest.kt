@@ -17,9 +17,12 @@ import com.example.quran.features.surah.presentation.mushaf.MushafViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -69,6 +72,17 @@ class MushafViewModelTest {
         assertEquals(listOf(2 to 257), saved)
     }
 
+    @Test
+    fun marksAPageAndRemovesTheMark() = runTest(UnconfinedTestDispatcher()) {
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.bookmarks.collect {} }
+        viewModel.toggleBookmark(42)
+        viewModel.toggleBookmark(7)
+        assertEquals(listOf(42, 7), viewModel.bookmarks.value)
+        viewModel.toggleBookmark(42)
+        assertEquals(listOf(7), viewModel.bookmarks.value)
+    }
+
     private fun viewModel(page: Int = LAST_READ_PAGE) = MushafViewModel(
         quranRepository,
         mushafRepository,
@@ -93,5 +107,11 @@ class MushafViewModelTest {
             DataResult.Success(MushafPage(number, SurahInfo(2, "", "", 286, medinan = true), firstAyah = 257, juz = 3, lines = emptyList()))
 
         override suspend fun index(riwaya: Riwaya) = DataResult.Failure(DataError.Other)
+
+        private val marks = MutableStateFlow(emptyList<Int>())
+        override fun bookmarks(riwaya: Riwaya) = marks
+        override suspend fun setBookmark(riwaya: Riwaya, page: Int, marked: Boolean) {
+            marks.value = if (marked) marks.value + page else marks.value - page
+        }
     }
 }
