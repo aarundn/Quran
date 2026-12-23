@@ -7,6 +7,7 @@
   "documentAccess": "dynamic-page",
   "networkAccess": { "allowedDomains": ["none"] },
   "menu": [
+    { "name": "Update design (adds everything new)", "command": "update" },
     { "name": "Build screens", "command": "build" },
     { "name": "Rebuild screens (replaces the generated ones)", "command": "rebuild" }
   ]

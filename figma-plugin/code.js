@@ -177,6 +177,10 @@ async function choosePage() {
   throw new Error('Neither blank divider page is empty, so nothing was added.');
 }
 
+function findTitleFont(all) {
+  return all.find(function (f) { return f.family.toLowerCase() === 'thmanyah serif display' && f.style === 'Bold'; });
+}
+
 async function loadFonts() {
   step = 'loading fonts';
   const all = (await figma.listAvailableFontsAsync()).map(function (f) { return f.fontName; });
@@ -190,11 +194,12 @@ async function loadFonts() {
   }
   if (!uiFont) throw new Error('Neither IBM Plex Sans Arabic nor Noto Sans Arabic is available.');
   uiFont.ayah = pick([['Amiri Quran', 'Regular'], ['Amiri', 'Regular'], ['Scheherazade New', 'Regular']]);
-  uiFont.name = pick([['Amiri', 'Bold'], ['Scheherazade New', 'Bold'], [uiFont.family, uiFont.strong]]);
+  // Titles use the font of the logo. It is too fine for small text and lacks some Quran marks.
+  uiFont.title = findTitleFont(all) || { family: uiFont.family, style: uiFont.strong };
   await figma.loadFontAsync({ family: uiFont.family, style: uiFont.regular });
   await figma.loadFontAsync({ family: uiFont.family, style: uiFont.strong });
   await figma.loadFontAsync(uiFont.ayah);
-  await figma.loadFontAsync(uiFont.name);
+  await figma.loadFontAsync(uiFont.title);
 }
 
 async function makeStyles() {
@@ -217,9 +222,9 @@ async function makeStyles() {
   const ui = async function (key, name, size, strong) {
     await add(key, name, { family: uiFont.family, style: strong ? uiFont.strong : uiFont.regular }, size, TYPE[size][2], true);
   };
-  await ui('h4', 'Heading/h4', 32, true);
-  await ui('h5', 'Heading/h5', 24, true);
-  await ui('lgb', 'Body/lg-strong', 20, true);
+  await add('h4', 'Heading/h4', uiFont.title, 32, 40, true);
+  await add('h5', 'Heading/h5', uiFont.title, 24, 32, true);
+  await add('lgb', 'Body/lg-strong', uiFont.title, 20, 28, true);
   await ui('mdb', 'Body/md-strong', 16, true);
   await ui('md', 'Body/md', 16, false);
   await ui('smb', 'Body/sm-strong', 14, true);
@@ -243,7 +248,7 @@ async function makeStyles() {
   await add('surahTitle', 'Mushaf/Surah title', uiFont.ayah, 18, 32, false);
   await add('bismillah', 'Mushaf/Bismillah', uiFont.ayah, 20, LINE_H, false);
   await add('mushafLarge', 'Mushaf/lg', uiFont.ayah, 28, 54, false);
-  await add('name', 'Surah name', uiFont.name, 32, 48, false);
+  await add('name', 'Surah name', uiFont.title, 32, 48, false);
 }
 
 // ---------- building blocks ----------
@@ -334,6 +339,22 @@ function starShape(size, color) {
   s.fills = [];
   s.resize(size, size * 36 / 37);
   recolor(s, color);
+  return s;
+}
+
+// The app logo: the letter qaf with its damma, white on a circle in the primary color.
+const LOGO = 'M271.98,343.09C210.61,343.09 131.16,336.02 60.18,292.76L57.35,297.28L98.64,359.49C148.12,383.53 203.26,393.99 265.47,393.99C341.82,393.99 406.29,378.16 441.07,359.78C452.39,332.91 454.65,304.92 454.65,284.84C454.65,212.45 425.24,189.55 398.94,189.55C364.73,189.55 346.35,228.29 346.35,261.09C346.35,287.11 356.24,308.60 385.93,308.60C407.42,308.60 428.63,297.57 442.49,282.86C445.03,292.19 446.73,303.22 447.58,316.51C395.83,332.07 348.04,343.09 271.98,343.09ZM443.90,146.00C444.19,145.72 444.19,142.04 443.90,141.76L420.15,118.01L398.94,139.21L377.73,118.01L353.70,142.04L353.70,145.72L377.73,169.75L398.94,148.55L420.15,169.75ZM385.09,238.47C401.77,238.47 418.45,242.43 430.33,257.41C419.30,258.83 400.36,260.52 383.95,260.52C366.42,260.52 351.72,257.70 351.72,249.21C351.72,243.28 366.42,238.47 385.09,238.47ZM248.77,164.95L257.53,168.34C244.24,180.22 232.65,188.98 218.23,197.18L219.64,200.86L242.55,198.03C250.46,191.81 258.10,181.35 263.47,170.32L275.07,174.84L281.85,157.60L269.41,153.07C274.50,131.86 268.00,120.83 259.23,120.83C251.88,120.83 243.40,127.90 237.74,142.04C234.06,150.53 233.50,159.01 248.77,164.95ZM265.45,151.66L240.28,142.61C242.55,138.37 245.66,136.67 249.33,136.67C256.40,136.67 264.04,143.17 265.45,151.66Z';
+function logo(size) {
+  const s = figma.createNodeFromSvg('<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="256" cy="256" r="256" fill="#3B86FE"/><path fill="#FFFFFF" d="' + LOGO + '"/></svg>');
+  s.name = 'Logo';
+  s.fills = [];
+  const shapes = s.findAll(function (n) { return 'fills' in n && Array.isArray(n.fills) && n.fills.length > 0; });
+  if (shapes.length !== 2) { s.remove(); throw new Error('The logo was not imported correctly.'); }
+  shapes[0].name = 'circle';
+  shapes[0].fills = [paint('pri')];
+  shapes[1].name = 'qaf';
+  shapes[1].fills = [paint('white')];
+  s.resize(size, size);
   return s;
 }
 
@@ -615,7 +636,7 @@ async function makeComponents(y) {
   };
   const items = variants([
     await item('Home', 'home', 'الرئيسية', ' '), await item('Mushaf', 'mushaf', 'المصحف', '٦٠٤ صفحات'), await item('Bookmarks', 'bookmarks', 'العلامات المرجعية', '٣'),
-    await item('Language', 'translate', 'اللغة', 'العربية'), await item('Reciter', 'reciter', 'القارئ', 'مشاري العفاسي'), await item('Riwaya', 'riwaya', 'الرواية', 'حفص'), await item('Text size', 'textSize', 'حجم الخط', 'متوسط'), await item('Theme', 'moon', 'المظهر', 'فاتح'), await item('About', 'info', 'عن التطبيق', ' ')
+    await item('Language', 'translate', 'اللغة والأرقام', 'العربية'), await item('Reciter', 'reciter', 'القارئ', 'مشاري العفاسي'), await item('Riwaya', 'riwaya', 'الرواية', 'حفص'), await item('Text size', 'textSize', 'حجم الخط', 'متوسط'), await item('Theme', 'moon', 'المظهر', 'فاتح'), await item('About', 'info', 'عن التطبيق', ' ')
   ], 'Quran/Menu Item', 'Entries of the side menu.', 1460, y);
   Q.item = { node: items, keys: {} };
 
@@ -789,29 +810,121 @@ async function emptyState(iconName, title, message, action, type) {
   ], { just: 'CENTER', al: 'CENTER' });
 }
 
+// ---------- top of the home screen ----------
+
+function setSpacing(node, gap, pad) {
+  const values = { itemSpacing: gap, paddingTop: pad[0], paddingRight: pad[1], paddingBottom: pad[2], paddingLeft: pad[3] };
+  for (const k of Object.keys(values)) {
+    node[k] = values[k];
+    node.setBoundVariable(k, SPACE[values[k]] ? vars[SPACE[values[k]]] : null);
+  }
+}
+
+// Last read: the surah with its number, then the way back in and how far along the reader is.
+async function lastReadParts() {
+  const w = 152, done = Math.round(w * 3 / 30);
+  const bar = box('H', { name: 'Progress', w: w, h: 4 }, []);
+  const put = function (name, width, opacity) {
+    const n = box('H', { name: name, w: width, h: 4, r: 99, fill: 'white' }, []);
+    n.opacity = opacity;
+    bar.appendChild(n);
+    n.layoutPositioning = 'ABSOLUTE';
+    n.x = w - width;
+    n.y = 0;
+  };
+  put('track', w, 0.35);
+  put('read', done, 1);
+  return {
+    top: fill(box('H', { name: 'Surah', gap: 16 }, [
+      fill(box('V', { name: 'labels', gap: 4 }, [
+        box('H', { gap: 8, name: 'label' }, [await icon('book', 'white', 20), await text('آخر قراءة', 'sm', 'white')]),
+        await text('سورة الملك', 'h5', 'white')
+      ])),
+      await numberStar()
+    ])),
+    progress: box('V', { name: 'Reading progress', w: w, gap: 8 }, [await text('الآية ٣ من ٣٠', 'sm', 'white'), bar])
+  };
+}
+function fillLastRead(card, resume, parts) {
+  const row = fill(box('H', { name: 'Continue', gap: 16 }, [fill(resume), parts.progress]));
+  card.appendChild(parts.top);
+  card.appendChild(row);
+  setSpacing(card, 16, [16, 16, 16, 16]);
+  card.clipsContent = true;
+  starRipple(card);
+}
+
+// An open Mushaf: two decorated pages, like the opening pages of a printed one.
+function openMushaf() {
+  const parts = [];
+  const add = function (d, color, stroke, opacity) { parts.push({ d: d, color: color, stroke: stroke, opacity: opacity || 1 }); };
+  const bar = function (x, y, w, h) { return 'M' + x + ' ' + y + 'H' + (x + w) + 'V' + (y + h) + 'H' + x + 'Z'; };
+  add('M4 14C24 4 52 4 70 13C88 4 116 4 136 14V120H4Z', 'pri', 0, 0.25);
+  [[8, 'M8 10C28 1 54 2 70 11V120H8Z'], [70, 'M132 10C112 1 86 2 70 11V120H132Z']].forEach(function (p) { add(p[1], 'bg', 0); add(p[1], 'pri', 1.5); });
+  const star = function (cx, cy, r) {
+    let d = '';
+    for (let i = 0; i < 16; i++) {
+      const q = i % 2 ? r * 0.765 : r, t = i * Math.PI / 8;
+      d += (i ? 'L' : 'M') + (cx + q * Math.sin(t)).toFixed(2) + ' ' + (cy - q * Math.cos(t)).toFixed(2);
+    }
+    return d + 'Z';
+  };
+  [16, 78].forEach(function (x) {
+    const cx = x + 23, cy = 66;
+    add(bar(x, 19, 46, 101), 'pri', 1.5);
+    add(bar(x + 3, 22, 40, 98), 'pri', 0, 0.12);
+    add(bar(x + 3, 22, 40, 11), 'pri', 0);
+    add(bar(x + 13, 26, 20, 3), 'bg', 0);
+    add(star(cx, cy, 21), 'pri', 0);
+    add(star(cx, cy, 18), 'bg', 0);
+    [[-7, 14], [-2.5, 20], [2, 20], [6.5, 14]].forEach(function (l) { add(bar(cx - l[1] / 2, cy + l[0], l[1], 2), 'pri', 0, 0.5); });
+    add(bar(x + 3, 99, 40, 11), 'pri', 0);
+  });
+  const art = figma.createNodeFromSvg('<svg width="140" height="120" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">' + parts.map(function (p) {
+    return '<path d="' + p.d + '" fill="' + (p.stroke ? 'none' : '#000000') + '"' + (p.stroke ? ' stroke="#000000" stroke-width="' + p.stroke + '"' : '') + '/>';
+  }).join('') + '</svg>');
+  art.name = 'open Mushaf';
+  art.fills = [];
+  const vectors = art.findAll(function (v) { return v.type === 'VECTOR'; });
+  if (vectors.length !== parts.length) { art.remove(); throw new Error('The Mushaf drawing was not imported correctly.'); }
+  vectors.forEach(function (v, i) {
+    v.fills = parts[i].stroke ? [] : [paint(parts[i].color)];
+    v.strokes = parts[i].stroke ? [paint(parts[i].color)] : [];
+    v.opacity = parts[i].opacity;
+  });
+  return art;
+}
+async function mushafCardParts() {
+  return {
+    labels: fill(box('V', { name: 'labels', gap: 4 }, [
+      await text('المصحف الكامل', 'lgb', 'heading'), await text('٦٠٤ صفحات • ٣٠ جزءًا', 'sm', 'muted'),
+      box('H', { name: 'Resume page', gap: 4, p: [12, 0, 0, 0] }, [await text('تابع من صفحة ٥٦٢', 'smb', 'pri'), await icon('caret', 'pri', 16)])
+    ])),
+    art: openMushaf()
+  };
+}
+function fillMushafCard(card, parts) {
+  card.appendChild(parts.labels);
+  // The book rises from the bottom edge, on the left. The text keeps clear of it.
+  setSpacing(card, 0, [16, 16, 16, 172]);
+  card.clipsContent = true;
+  card.appendChild(parts.art);
+  parts.art.layoutPositioning = 'ABSOLUTE';
+  parts.art.x = 16;
+  parts.art.y = 16;
+}
+
 async function homeKids() {
-  const hero = box('V', { name: 'Last read', p: [16, 16, 16, 16], gap: 8, r: 16, fill: 'pri', clip: true }, [
-    box('H', { gap: 8, name: 'label' }, [await icon('book', 'white', 20), await text('آخر قراءة', 'sm', 'white')]),
-    await text('سورة الملك', 'h5', 'white'),
-    await text('الآية ٣', 'sm', 'white'),
-    await button('متابعة القراءة', 'Secondary', 'md')
-  ]);
-  const deco = starShape(170, 'white');
-  deco.opacity = 0.15;
-  hero.appendChild(deco);
-  deco.layoutPositioning = 'ABSOLUTE';
-  deco.x = -36;
-  deco.y = 28;
+  const hero = box('V', { name: 'Last read', r: 16, fill: 'pri', clip: true }, []);
+  const mushaf = box('H', { name: 'Open Mushaf', r: 16, fill: 'priBg', clip: true }, []);
+  fillLastRead(hero, await button('متابعة القراءة', 'Secondary', 'md'), await lastReadParts());
+  fillMushafCard(mushaf, await mushafCardParts());
   return [
     use(Q.status), appBar('Home', 'القرآن الكريم'),
     body([
       fill(box('V', { gap: 4, name: 'Greeting' }, [await text('السلام عليكم', 'h5', 'heading'), await text('واصل القراءة من حيث توقفت', 'sm', 'muted')])),
       fill(hero),
-      fill(box('H', { name: 'Open Mushaf', p: [12, 16, 12, 16], gap: 12, r: 16, fill: 'priBg' }, [
-        await icon('mushaf', 'pri'),
-        fill(box('V', { gap: 4, name: 'labels' }, [fill(await text('المصحف الكامل', 'mdb', 'heading')), fill(await text('٦٠٤ صفحات • ٣٠ جزءًا', 'sm', 'muted'))])),
-        await icon('caret', 'muted', 20)
-      ])),
+      fill(mushaf),
       await sectionTitle('السور', '١١٤ سورة'),
       fill(box('V', { name: 'Surah list' }, [
         surah('١', 'سورة الفاتحة', 'مكية • ٧ آيات'), surah('٢', 'سورة البقرة', 'مدنية • ٢٨٦ آية'), surah('٣', 'سورة آل عمران', 'مدنية • ٢٠٠ آية'),
@@ -821,41 +934,124 @@ async function homeKids() {
   ];
 }
 
-async function surahBanner() {
-  return fill(box('V', { name: 'Surah header', p: [24, 16, 24, 16], gap: 8, r: 16, fill: 'pri', al: 'CENTER' }, [
-    await text('سورة الملك', 'name', 'white', 'CENTER'),
-    await text('مكية • ٣٠ آية', 'sm', 'white', 'CENTER'),
-    await text(AYAH.bismillah, 'ayah', 'white', 'CENTER'),
-    await button('تشغيل السورة', 'Secondary', 'md', 'play')
+async function numberStar() {
+  const number = box('H', { name: 'number', w: 72, h: 72, just: 'CENTER' }, [await text('٦٧', 'lgb', 'white', 'CENTER', 'num')]);
+  const star = starShape(72, 'white');
+  number.insertChild(0, star);
+  star.layoutPositioning = 'ABSOLUTE';
+  star.x = 0;
+  star.y = (72 - star.height) / 2;
+  return number;
+}
+
+// Surah card: name and details on the right, the number in its star on the left.
+async function surahCardTop() {
+  const number = await numberStar();
+  return fill(box('H', { name: 'Surah', gap: 16 }, [
+    fill(box('V', { gap: 4, name: 'labels' }, [
+      fill(await text('سورة الملك', 'name', 'white', 'RIGHT', 'name')),
+      fill(await text('مكية • ٣٠ آية • الجزء ٢٩', 'sm', 'white', 'RIGHT', 'meta'))
+    ])),
+    number
   ]));
+}
+// Fainter copies of the star spread out from the number, behind the content.
+function starRipple(card) {
+  [[112, 0.28], [176, 0.16], [256, 0.09]].forEach(function (r) {
+    const s = starShape(r[0], 'white');
+    s.name = 'star ripple';
+    s.opacity = r[1];
+    card.insertChild(0, s);
+    s.layoutPositioning = 'ABSOLUTE';
+    s.x = 52 - s.width / 2;
+    s.y = 52 - s.height / 2;
+  });
+}
+// Stands above the first ayah, as in a printed Mushaf. Not shown for At-Tawbah, nor for
+// Al-Fatihah, where it is the first ayah.
+function basmala() { return text(AYAH.bismillah, 'ayah', 'heading', 'CENTER', 'Basmala'); }
+
+async function surahBanner() {
+  const card = fill(box('V', { name: 'Surah header', p: [16, 16, 16, 16], gap: 16, r: 16, fill: 'pri', clip: true }, [
+    await surahCardTop(), fill(await button('تشغيل السورة', 'Secondary', 'md', 'play'))
+  ]));
+  starRipple(card);
+  return [card, fill(await basmala())];
+}
+
+// Player, top to bottom: cover, title, current ayah, timeline, controls, listening tools.
+async function playerCover() {
+  const w = INNER, h = 184;
+  const cover = box('H', { name: 'Cover', w: w, h: h, r: 20, fill: 'pri', clip: true, just: 'CENTER' }, [await text('الملك', 'name', 'white', 'CENTER', 'name')]);
+  [[144, 1], [208, 0.28], [288, 0.16], [384, 0.09]].forEach(function (r) {
+    const s = starShape(r[0], 'white');
+    s.name = r[1] === 1 ? 'star' : 'star ripple';
+    s.opacity = r[1];
+    cover.insertChild(0, s);
+    s.layoutPositioning = 'ABSOLUTE';
+    s.x = (w - s.width) / 2;
+    s.y = (h - s.height) / 2;
+  });
+  return cover;
+}
+// Runs from right to left, like the times under it.
+function scrubber(part) {
+  const f = box('H', { name: 'Scrubber', w: INNER, h: 16 }, []);
+  const put = function (name, color, w, h, x) {
+    const n = box('H', { name: name, w: w, h: h, r: 99, fill: color }, []);
+    f.appendChild(n);
+    n.layoutPositioning = 'ABSOLUTE';
+    n.x = x;
+    n.y = (16 - h) / 2;
+  };
+  const done = Math.round(INNER * part);
+  put('track', 'line', INNER, 4, 0);
+  put('played', 'pri', done, 4, INNER - done);
+  put('thumb', 'pri', 16, 16, INNER - done - 8);
+  return f;
+}
+function changeReciter(name, caret) { return box('H', { name: 'Change reciter', p: [8, 12, 8, 12], gap: 8, r: 99, fill: 'priBg' }, [name, caret]); }
+
+// Everything is created before it is put together, so a failure leaves an existing screen as it was.
+async function playerParts() {
+  const tool = async function (label, top) {
+    return fill(box('V', { name: label, gap: 4, al: 'CENTER' }, [top, await text(label, 'xs', 'muted', 'CENTER', 'label')]));
+  };
+  return {
+    cover: await playerCover(),
+    title: await text('سورة الملك', 'h5', 'heading'),
+    save: await circle(48, 'sec', await icon('bookmark', 'heading')),
+    ayah: fill(box('V', { name: 'Current ayah', gap: 4, al: 'CENTER' }, [
+      await text('الآية ٢ من ٣٠', 'smb', 'pri', 'CENTER'), fill(await text(AYAH.m2, 'ayah', 'heading', 'CENTER', 'ayah'))
+    ])),
+    time: box('V', { name: 'Timeline', gap: 8, w: INNER }, [
+      scrubber(0.4), fill(box('H', { just: 'SPACE_BETWEEN', name: 'times' }, [await text('٠:٠٦', 'xs', 'muted'), await text('٠:١٥', 'xs', 'muted')]))
+    ]),
+    toRight: await icon('toRight', 'heading', 32),
+    toLeft: await icon('toLeft', 'heading', 32),
+    tools: fill(box('H', { name: 'Listening tools' }, [
+      await tool('السرعة', await text('١×', 'mdb', 'heading', 'CENTER')),
+      await tool('تكرار الآية', await icon('repeat', 'heading')),
+      await tool('مؤقت النوم', await icon('moon', 'heading'))
+    ]))
+  };
+}
+function playerKids(p, reciter, play) {
+  return [
+    p.cover,
+    fill(box('H', { name: 'Now playing', gap: 16 }, [fill(box('V', { name: 'labels', gap: 8 }, [p.title, reciter])), p.save])),
+    p.ayah, p.time,
+    box('H', { gap: 40, name: 'Controls' }, [p.toRight, play, p.toLeft]),
+    p.tools
+  ];
 }
 
 async function playerScreen(playing) {
-  const art = box('H', { name: 'Artwork', w: 200, h: 200, r: 20, fill: 'priBg', just: 'CENTER' }, [await icon('book', 'pri', 56)]);
-  const s = starShape(168, 'pri');
-  art.insertChild(0, s);
-  s.layoutPositioning = 'ABSOLUTE';
-  s.x = 16;
-  s.y = (200 - s.height) / 2;
+  const reciter = changeReciter(await text('مشاري راشد العفاسي', 'smb', 'pri'), await icon('down', 'pri', 16));
+  const play = await circle(72, 'pri', await icon(playing ? 'pause' : 'play', 'white', 32));
   return screen([
     use(Q.status), appBar('Plain', 'التلاوة'),
-    body([
-      art,
-      fill(box('V', { gap: 4, name: 'Now playing', al: 'CENTER' }, [
-        await text('سورة الملك', 'h5', 'heading', 'CENTER'), await text('الآية ٢ من ٣٠', 'sm', 'muted', 'CENTER'),
-        box('H', { name: 'Change reciter', p: [8, 12, 8, 12], gap: 8, r: 99, fill: 'priBg' }, [await text('مشاري راشد العفاسي', 'smb', 'pri'), await icon('down', 'pri', 16)])
-      ])),
-      fill(await text(AYAH.m2, 'ayah', 'heading', 'CENTER', 'ayah')),
-      box('V', { gap: 8, name: 'Timeline', w: 333 }, [
-        await progress('40'),
-        fill(box('H', { just: 'SPACE_BETWEEN', name: 'times' }, [await text('٠:٠٦', 'xs', 'muted'), await text('٠:١٥', 'xs', 'muted')]))
-      ]),
-      box('H', { gap: 24, name: 'Controls' }, [
-        await icon('repeat', 'muted'), await icon('toRight', 'heading', 32),
-        await circle(72, 'pri', await icon(playing ? 'pause' : 'play', 'white', 32)),
-        await icon('toLeft', 'heading', 32), await icon('volume', 'muted')
-      ])
-    ], { gap: 24, al: 'CENTER', just: 'CENTER' })
+    body(playerKids(await playerParts(), reciter, play), { gap: 16, al: 'CENTER', just: 'SPACE_BETWEEN' })
   ]);
 }
 
@@ -987,12 +1183,7 @@ async function riwayaScreen(edition) {
 
 const SCREENS = [
   ['01 Welcome', async function () {
-    const art = box('H', { name: 'Artwork', w: 240, h: 240, just: 'CENTER' }, [await icon('book', 'pri', 80)]);
-    const s = starShape(240, 'pri');
-    art.insertChild(0, s);
-    s.layoutPositioning = 'ABSOLUTE';
-    s.x = 0;
-    s.y = (240 - s.height) / 2;
+    const art = box('H', { name: 'Artwork', w: 240, h: 240, just: 'CENTER' }, [logo(200)]);
     return screen([
       use(Q.status),
       body([art, fill(await text('القرآن الكريم', 'h4', 'heading', 'CENTER')), fill(await text('اقرأ القرآن الكريم، واستمع إلى التلاوة، واحفظ آياتك المفضلة في مكان واحد', 'md', 'muted', 'CENTER'))], { gap: 24, just: 'CENTER', al: 'CENTER' }),
@@ -1032,7 +1223,7 @@ const SCREENS = [
       await emptyState('search', 'لا توجد نتائج', 'تحقق من كتابة اسم السورة ثم حاول مرة أخرى', 'مسح البحث', 'Secondary')]);
   }],
   ['08 Surah', async function () {
-    return screen([use(Q.status), appBar('Reader', 'سورة الملك'), body([await surahBanner(), ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2), ayahCard('٣', AYAH.m3)])]);
+    return screen([use(Q.status), appBar('Reader', 'سورة الملك'), body((await surahBanner()).concat([ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2), ayahCard('٣', AYAH.m3)]))]);
   }],
   ['09 Surah - playing', async function () {
     return screen([use(Q.status), appBar('Reader', 'سورة الملك'), body([ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2, true), ayahCard('٣', AYAH.m3)]), use(Q.mini)]);
@@ -1120,6 +1311,235 @@ SPEEDS.forEach(function (v, i) {
     ['P Scroll ' + v.name + ' speed', async function () { return speedSheet(v.distance, i); }]
   );
 });
+
+// ---------- settings: language and numbers, theme, about ----------
+
+// Changes ٠١٢ to 012 in everything on a screen. Mushaf pages are not used here: they stay as printed.
+async function latinNumbers(root) {
+  const has = /[٠-٩٫]/;
+  const latin = function (v) { return v.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/٫/g, '.'); };
+  for (const t of root.findAll(function (n) { return n.type === 'TEXT' && has.test(n.characters); })) {
+    if (t.fontName === figma.mixed) throw new Error('"' + t.characters + '" uses more than one font.');
+    await figma.loadFontAsync(t.fontName);
+    t.characters = latin(t.characters);
+  }
+}
+
+async function themeModes() {
+  const tokens = await figma.variables.getVariableCollectionByIdAsync(vars[COLOR.bg].variableCollectionId);
+  const mode = function (name) {
+    const m = tokens && tokens.modes.find(function (x) { return x.name.toLowerCase() === name; });
+    if (!m) throw new Error('The design system colors have no "' + name + '" mode.');
+    return function (node) { node.setExplicitVariableModeForCollection(tokens, m.modeId); return node; };
+  };
+  return { light: mode('light'), dark: mode('dark') };
+}
+
+// The blue cards and the logo keep their light colors in the dark theme, so what is on them stays white.
+async function keepCardsWhite(roots) {
+  step = 'keeping the blue cards white in the dark theme';
+  const modes = await themeModes();
+  let count = 0;
+  for (const root of roots) {
+    for (const n of root.findAll(function (x) { return x.type === 'FRAME' && ['Last read', 'Surah header', 'Cover', 'Logo'].indexOf(x.name) >= 0; })) {
+      modes.light(n);
+      count++;
+    }
+  }
+  return count;
+}
+
+async function settingsComponents(x, y) {
+  step = 'building the option components';
+  const look = function (on, o) { return Object.assign({ fill: on ? 'priBg' : 'bg', stroke: on ? 'pri' : 'line', r: 16 }, o); };
+  const option = async function (state) {
+    const on = state === 'Selected';
+    return component(box('H', look(on, { w: INNER, h: 56, p: [12, 16, 12, 16], gap: 12 }), [fill(await text('العربية', 'mdb', 'heading', 'RIGHT', 'label'))]
+      .concat(on ? [await icon('check', 'pri')] : [])), 'State=' + state);
+  };
+  const options = variants([await option('Default'), await option('Selected')], 'Quran/Option Row', 'One choice in a settings list.', x, y);
+  Q.option = { node: options, keys: textProps(options, { label: 'Label' }) };
+  const digits = async function (state) {
+    const on = state === 'Selected';
+    return component(box('V', look(on, { w: 173, p: [16, 12, 16, 12], gap: 4, al: 'CENTER' }), [
+      await text('١٢٣', 'h4', on ? 'pri' : 'heading', 'CENTER', 'sample'), await text('أرقام عربية', on ? 'smb' : 'sm', 'heading', 'CENTER', 'label')
+    ]), 'State=' + state);
+  };
+  const numbers = variants([await digits('Default'), await digits('Selected')], 'Quran/Number Style', 'The digits used across the app, shown by example.', x + 440, y);
+  Q.digits = { node: numbers, keys: textProps(numbers, { sample: 'Sample', label: 'Label' }) };
+  const link = async function (type, symbol, label) {
+    const row = component(box('H', { w: INNER, h: 56, p: [12, 16, 12, 16], gap: 12 }, [symbol, fill(await text(label, 'md', 'heading', 'RIGHT', 'label')), await icon('caret', 'muted', 20)]), 'Item=' + type);
+    return row;
+  };
+  const links = variants([
+    await link('Rate', starShape(24, 'heading'), 'تقييم التطبيق'), await link('Share', await icon('share', 'heading'), 'مشاركة التطبيق'),
+    await link('Contact', lineIcon('mail', 'M3 6H21V18H3ZM3 7L12 13.5L21 7', 'heading'), 'تواصل معنا'),
+    await link('Privacy', lineIcon('shield', 'M12 3L20 6V11C20 16 16.5 19.5 12 21C7.5 19.5 4 16 4 11V6Z', 'heading'), 'سياسة الخصوصية'),
+    await link('Licenses', await icon('book', 'heading'), 'المصادر والتراخيص')
+  ], 'Quran/About Item', 'Entries of the About screen.', x + 860, y);
+  Q.about = { node: links, keys: {} };
+}
+
+async function languageScreen(latin) {
+  const group = function (name, kids) { return fill(box('V', { name: name, gap: 8 }, kids)); };
+  const n = latin ? 'State=Selected' : 'State=Default', a = latin ? 'State=Default' : 'State=Selected';
+  const s = screen([use(Q.status), appBar('Plain', 'اللغة والأرقام'), body([
+    group('App language', [
+      fill(await text('لغة التطبيق', 'mdb', 'heading')),
+      fill(use(Q.option, { label: 'العربية' }, 'State=Selected')), fill(use(Q.option, { label: 'English' }, 'State=Default'))
+    ]),
+    group('Number style', [
+      fill(await text('شكل الأرقام', 'mdb', 'heading')),
+      fill(box('H', { name: 'Numbers', gap: 12 }, [fill(use(Q.digits, { sample: '١٢٣', label: 'أرقام عربية' }, a)), fill(use(Q.digits, { sample: '123', label: 'أرقام لاتينية' }, n))])),
+      fill(await text('تتغيّر الأرقام في كل شاشات التطبيق، أما صفحات المصحف فتبقى كما طُبعت.', 'sm', 'muted'))
+    ]),
+    group('Preview', [
+      fill(await text('معاينة', 'mdb', 'heading')),
+      fill(box('V', { name: 'Sample', p: [4, 16, 4, 16], r: 16, fill: 'overlay' }, [surah('٦٧', 'سورة الملك', 'مكية • ٣٠ آية')]))
+    ])
+  ], { gap: 24 })]);
+  if (latin) {
+    // Not the whole screen: one of the two cards has to keep offering the Arabic digits.
+    for (const k of s.findAll(function (x) { return x.name === 'Quran/Status Bar' || x.name === 'Preview'; })) await latinNumbers(k);
+  }
+  return s;
+}
+
+// A tiny screen, drawn in the light or dark colors whatever the theme around it is.
+function miniScreen(w, inTheme) {
+  const bar = function (width, color, h) { return box('H', { name: 'line', w: width, h: h || 6, r: 99, fill: color }, []); };
+  return inTheme(box('V', { name: 'Mini screen', w: w, h: 168, p: [16, 8, 8, 8], gap: 8, fill: 'bg', clip: true }, [
+    bar(Math.min(40, w - 16), 'heading'), box('H', { name: 'card', w: w - 16, h: 48, r: 8, fill: 'pri' }, []),
+    bar(w - 16, 'line'), bar(Math.round((w - 16) * 0.7), 'line'), bar(w - 16, 'line'), bar(Math.round((w - 16) * 0.5), 'line')
+  ]));
+}
+async function themeScreen(dark, modes) {
+  const w = 104;
+  const option = async function (label, minis, on) {
+    const frame = box('H', { name: 'Frame', w: w, h: 168, r: 16, clip: true, stroke: on ? 'pri' : 'line' }, minis);
+    frame.strokeAlign = 'OUTSIDE'; // the mini screens would cover it
+    if (on) frame.strokeWeight = 2;
+    return fill(box('V', { name: 'Theme ' + label, gap: 8, al: 'CENTER' }, [
+      frame, await text(label, on ? 'mdb' : 'md', on ? 'pri' : 'heading', 'CENTER', 'label'),
+      on ? await icon('check', 'pri') : box('H', { name: 'empty radio', w: 20, h: 20, r: 99, stroke: 'line' }, [])
+    ]));
+  };
+  return screen([use(Q.status), appBar('Plain', 'المظهر'), body([
+    fill(await text('اختر مظهر التطبيق', 'mdb', 'heading')),
+    fill(box('H', { name: 'Themes', gap: 12, al: 'MIN' }, [
+      await option('فاتح', [miniScreen(w, modes.light)], !dark),
+      await option('داكن', [miniScreen(w, modes.dark)], dark),
+      await option('تلقائي', [miniScreen(w / 2, modes.light), miniScreen(w / 2, modes.dark)], false)
+    ])),
+    fill(await text('يتبع المظهر التلقائي إعدادات جهازك.', 'sm', 'muted'))
+  ])]);
+}
+
+async function aboutScreen() {
+  const row = function (type) { return fill(use(Q.about, null, 'Item=' + type)); };
+  const group = function (name, rows) { return fill(box('V', { name: name, r: 16, stroke: 'line', clip: true }, rows)); };
+  return screen([use(Q.status), appBar('Plain', 'عن التطبيق'), body([
+    fill(box('V', { name: 'App', p: [16, 0, 8, 0], gap: 8, al: 'CENTER' }, [
+      logo(96), await text('القرآن الكريم', 'h5', 'heading', 'CENTER'), await text('الإصدار ١٫٠', 'sm', 'muted', 'CENTER'),
+      fill(await text('تطبيق لقراءة القرآن الكريم والاستماع إلى تلاوته وحفظ آياتك المفضلة.', 'md', 'body', 'CENTER'))
+    ])),
+    group('Support', [row('Rate'), row('Share'), row('Contact')]),
+    group('Legal', [row('Privacy'), row('Licenses')])
+  ])]);
+}
+
+// Adds the settings screens, and copies of three main screens that show each choice at work.
+async function addSettings(byName, x, y) {
+  const pick = function (key) {
+    const name = Object.keys(byName).find(function (n) { return n.slice(0, 3) === key + ' '; });
+    if (!name) throw new Error('Screen ' + key + ' was not found.');
+    return byName[name];
+  };
+  const home = pick('02'), reader = pick('08'), playing = pick('09'), player = pick('10'), paused = pick('11'), menu = pick('14');
+  const modes = await themeModes();
+  await settingsComponents(x, y + 2 * (H + 160));
+  const out = {};
+  const put = async function (node, name, col, row) {
+    step = 'building screen ' + name;
+    node.name = name;
+    own(node, x + col * (W + 80), y + row * (H + 160));
+    own(await text(name, 'mdb', 'muted', 'LEFT'), node.x, node.y - 40);
+    out[name.slice(0, 2)] = node;
+    return node;
+  };
+  await put(finish(await languageScreen(false)), '30 Language and numbers', 0, 0);
+  await put(finish(await languageScreen(true)), '31 Language - Latin numbers', 1, 0);
+  await put(home.clone(), '32 Home - Latin numbers', 2, 0);
+  await put(reader.clone(), '33 Surah - Latin numbers', 3, 0);
+  await put(player.clone(), '34 Player - Latin numbers', 4, 0);
+  for (const k of ['32', '33', '34']) await latinNumbers(out[k]);
+  await put(finish(await themeScreen(false, modes)), '35 Theme', 0, 1);
+  await put(finish(await themeScreen(true, modes)), '36 Theme - dark', 1, 1);
+  await put(home.clone(), '37 Home - dark', 2, 1);
+  await put(reader.clone(), '38 Surah - dark', 3, 1);
+  await put(player.clone(), '39 Player - dark', 4, 1);
+  for (const k of ['36', '37', '38', '39']) modes.dark(out[k]);
+  await put(finish(await aboutScreen()), '40 About', 5, 0);
+
+  step = 'linking the settings screens';
+  const go = async function (node, to) {
+    await node.setReactionsAsync([{ trigger: { type: 'ON_CLICK' }, actions: [{
+      type: 'NODE', destinationId: to.id, navigation: 'NAVIGATE', transition: { type: 'DISSOLVE', easing: { type: 'EASE_OUT' }, duration: 0.2 }, resetScrollPosition: true
+    }] }]);
+  };
+  const named = function (root, name) {
+    const n = root.findOne(function (x) { return x.name === name; });
+    if (!n) throw new Error('"' + name + '" was not found on "' + root.name + '".');
+    return n;
+  };
+  const backs = [['30', home], ['31', out['32']], ['35', home], ['36', out['37']], ['40', menu]];
+  for (const b of backs) await go(named(out[b[0]], 'icon/back'), b[1]);
+  // Rows are stored left to right, so the Arabic digits come last.
+  await go(named(out['30'], 'Numbers').children[0], out['31']);
+  await go(named(out['31'], 'Numbers').children[1], out['30']);
+  await go(named(out['35'], 'Theme داكن'), out['36']);
+  await go(named(out['36'], 'Theme فاتح'), out['35']);
+
+  // The copies lead to each other, so the choice does not get lost on the way.
+  for (const set of [['32', '33', '34'], ['37', '38', '39']]) {
+    const h = out[set[0]], r = out[set[1]], p = out[set[2]];
+    const usual = [[home.id, h], [reader.id, r], [playing.id, p], [player.id, p]];
+    for (const root of [h, r, p]) {
+      const map = {};
+      usual.forEach(function (u) { map[u[0]] = u[1].id; });
+      if (root === p) map[playing.id] = r.id;
+      for (const n of root.findAll(function (x) { return 'reactions' in x && x.reactions.length > 0; })) {
+        const next = [];
+        let changed = false;
+        for (const re of n.reactions) {
+          const actions = (re.actions || []).map(function (a) {
+            if (a.type !== 'NODE' || !map[a.destinationId]) return a;
+            changed = true;
+            return Object.assign({}, a, { destinationId: map[a.destinationId] });
+          }).filter(function (a) {
+            // The paused player has no copy, so its button stays put.
+            const drop = a.type === 'NODE' && (a.destinationId === paused.id && root === p || a.destinationId === root.id);
+            changed = changed || drop;
+            return !drop;
+          });
+          if (actions.length) next.push({ trigger: re.trigger, actions: actions });
+        }
+        if (changed) await n.setReactionsAsync(next);
+      }
+    }
+  }
+  const entry = async function (label, to) {
+    const t = menu.findOne(function (n) { return n.type === 'TEXT' && n.characters === label; });
+    if (!t) throw new Error('"' + label + '" was not found in the menu.');
+    let row = t;
+    for (let q = t; q && q.id !== menu.id; q = q.parent) if (q.type === 'INSTANCE') row = q;
+    await go(row, to);
+  };
+  await entry('اللغة والأرقام', out['30']);
+  await entry('المظهر', out['35']);
+  await entry('عن التطبيق', out['40']);
+  return Object.keys(out).length;
+}
 
 // ---------- prototype ----------
 
@@ -1319,15 +1739,251 @@ async function build() {
   let linked;
   try { linked = 'Prototype ready with ' + (await linkPrototype(byName, target.mine)) + ' links.'; }
   catch (e) { console.error(e); linked = 'The screens are complete, but the prototype links stopped: ' + (e && e.message ? e.message : e); }
+  let extra;
+  try {
+    extra = (await addSettings(byName, 7 * (W + 80) + 120, offset)) + ' settings screens added.';
+    await keepCardsWhite(made.filter(function (n) { return n.type === 'FRAME'; }));
+  }
+  catch (e) { console.error(e); extra = 'Stopped while ' + step + ': ' + (e && e.message ? e.message : e); }
   // The new version is complete, so the previous one can go.
   step = 'removing the previous version';
   for (const n of target.mine) if (!n.removed) n.remove();
   figma.currentPage.selection = [];
   figma.viewport.scrollAndZoomIntoView(frames);
-  return 'Done: ' + SCREENS.length + ' screens. Font: ' + uiFont.family + '. ' + linked;
+  return 'Done: ' + SCREENS.length + ' screens. Font: ' + uiFont.family + '. ' + linked + ' ' + extra;
 }
 
-build().then(function (message) {
+// Puts the logo on the existing Welcome screen and changes nothing else.
+async function updateLogo() {
+  await loadVariables();
+  const target = await choosePage();
+  step = 'finding the Welcome screen';
+  const welcome = target.mine.find(function (n) { return n.name === '01 Welcome'; });
+  if (!welcome) throw new Error('"01 Welcome" was not found. Run "Build screens" first.');
+  const art = welcome.findOne(function (n) { return n.type === 'FRAME' && n.name === 'Artwork'; });
+  if (!art) throw new Error('The "Artwork" layer was not found on "01 Welcome".');
+  await figma.setCurrentPageAsync(target.page);
+  step = 'adding the logo';
+  const old = art.children.filter(function (n) { return ['star', 'icon/book', 'Logo'].indexOf(n.name) >= 0; });
+  const mark = logo(200);
+  try { art.appendChild(mark); } catch (e) { mark.remove(); throw e; }
+  for (const n of old) n.remove();
+  figma.currentPage.selection = [mark];
+  figma.viewport.scrollAndZoomIntoView([welcome]);
+  return 'Done: the new logo is on the Welcome screen.';
+}
+
+// Changes the font of the title styles, so every title on every screen follows. Sizes stay the same.
+async function updateTitleFont() {
+  step = 'changing the title font';
+  const font = findTitleFont((await figma.listAvailableFontsAsync()).map(function (f) { return f.fontName; }));
+  if (!font) throw new Error('Figma cannot see "thmanyah serif display" Bold. Restart the Figma desktop app and try again.');
+  const names = ['Quran/Heading/h4', 'Quran/Heading/h5', 'Quran/Body/lg-strong', 'Quran/Surah name'];
+  const found = (await figma.getLocalTextStylesAsync()).filter(function (s) { return names.indexOf(s.name) >= 0; });
+  const missing = names.filter(function (n) { return !found.some(function (s) { return s.name === n; }); });
+  if (missing.length) throw new Error('These text styles were not found: ' + missing.join(', '));
+  await figma.loadFontAsync(font);
+  for (const s of found) await figma.loadFontAsync(s.fontName);
+  const old = found.map(function (s) { return s.fontName; });
+  try { for (const s of found) s.fontName = font; }
+  catch (e) { found.forEach(function (s, i) { s.fontName = old[i]; }); throw e; }
+  return 'Done: all titles now use the font of the logo.';
+}
+
+// Reads text styles that an earlier build created.
+async function useStyles(list) {
+  step = 'loading the text styles';
+  const local = await figma.getLocalTextStylesAsync();
+  for (const x of list) {
+    const s = local.find(function (l) { return l.name === 'Quran/' + x[1]; });
+    if (!s) throw new Error('The text style "Quran/' + x[1] + '" was not found.');
+    await figma.loadFontAsync(s.fontName);
+    styles[x[0]] = s;
+  }
+}
+
+// Redesigns the card on the existing Surah screen. Keeps the card and its button, and so their links.
+async function updateSurahCard() {
+  await loadVariables();
+  const target = await choosePage();
+  step = 'finding the surah card';
+  const root = target.mine.find(function (n) { return n.name === '08 Surah'; });
+  if (!root) throw new Error('"08 Surah" was not found. Run "Build screens" first.');
+  const card = root.findOne(function (n) { return n.type === 'FRAME' && n.name === 'Surah header'; });
+  const play = card && card.findOne(function (n) { return n.name === 'Button'; });
+  if (!play) throw new Error('The "Surah header" card or its "Button" was not found on "08 Surah".');
+  await useStyles([['name', 'Surah name'], ['lgb', 'Body/lg-strong'], ['sm', 'Body/sm'], ['ayah', 'Ayah/md']]);
+  await figma.setCurrentPageAsync(target.page);
+  step = 'redesigning the surah card';
+  const parts = [];
+  try {
+    parts.push(await surahCardTop());
+    parts.push(await basmala());
+  } catch (e) { parts.forEach(function (n) { n.remove(); }); throw e; }
+  const content = card.parent;
+  const old = card.children.filter(function (n) { return n.id !== play.id; })
+    .concat(content.children.filter(function (n) { return n.name === 'Basmala'; }));
+  card.insertChild(0, parts[0]);
+  for (const n of old) n.remove();
+  for (const k of ['itemSpacing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft']) {
+    card[k] = 16;
+    card.setBoundVariable(k, vars[SPACE[16]]);
+  }
+  card.clipsContent = true;
+  fill(play);
+  finish(card);
+  starRipple(card);
+  content.insertChild(content.children.indexOf(card) + 1, parts[1]);
+  parts[1].textAutoResize = 'HEIGHT';
+  parts[1].layoutSizingHorizontal = 'FILL';
+  figma.currentPage.selection = [card];
+  figma.viewport.scrollAndZoomIntoView([root]);
+  return 'Done: the surah card has its new design.';
+}
+
+// Redesigns the cards above the surah list, on every copy of the home screen. The surah list, the
+// button and the Mushaf card itself stay, and so do their links.
+async function updateHome() {
+  await loadVariables();
+  const target = await choosePage();
+  step = 'finding the home screen';
+  const jobs = [];
+  target.mine.forEach(function (root) {
+    if (root.type !== 'FRAME') return;
+    const find = function (name) { return root.findOne(function (n) { return n.type === 'FRAME' && n.name === name; }); };
+    const hero = find('Last read'), mushaf = find('Open Mushaf');
+    const resume = hero && hero.findOne(function (n) { return n.name === 'Button'; });
+    if (hero && mushaf && resume) jobs.push({ root: root, hero: hero, mushaf: mushaf, resume: resume });
+  });
+  if (!jobs.some(function (j) { return j.root.name === '02 Home'; })) throw new Error('The cards were not found on "02 Home".');
+  await useStyles([['h5', 'Heading/h5'], ['lgb', 'Body/lg-strong'], ['smb', 'Body/sm-strong'], ['sm', 'Body/sm']]);
+  await figma.setCurrentPageAsync(target.page);
+  step = 'redesigning the top of the home screen';
+  for (const j of jobs) {
+    const loose = [];
+    let last, book;
+    try {
+      last = await lastReadParts();
+      loose.push(last.top, last.progress);
+      book = await mushafCardParts();
+      loose.push(book.labels, book.art);
+      if (/Latin numbers/.test(j.root.name)) for (const n of [last.top, last.progress, book.labels]) await latinNumbers(n);
+    } catch (e) { loose.forEach(function (n) { n.remove(); }); throw e; }
+    const old = j.hero.children.concat(j.mushaf.children).filter(function (n) { return n.id !== j.resume.id; });
+    fillLastRead(j.hero, j.resume, last);
+    fillMushafCard(j.mushaf, book);
+    for (const n of old) n.remove();
+    finish(j.hero);
+    finish(j.mushaf);
+  }
+  figma.currentPage.selection = [];
+  figma.viewport.scrollAndZoomIntoView([jobs.find(function (j) { return j.root.name === '02 Home'; }).root]);
+  return 'Done: the top of the home screen has its new design.';
+}
+
+// Redesigns the two existing player screens. Keeps the reciter and play buttons, and so their links.
+async function updatePlayer() {
+  await loadVariables();
+  const target = await choosePage();
+  step = 'finding the player screens';
+  const jobs = [['10 Player - playing', 'icon/pause'], ['11 Player - paused', 'icon/play']].map(function (x) {
+    const root = target.mine.find(function (n) { return n.name === x[0]; });
+    if (!root) throw new Error('"' + x[0] + '" was not found. Run "Build screens" first.');
+    const content = root.findOne(function (n) { return n.type === 'FRAME' && n.name === 'Content'; });
+    const reciter = content && content.findOne(function (n) { return n.name === 'Change reciter'; });
+    const symbol = content && content.findOne(function (n) { return n.name === x[1]; });
+    if (!reciter || !symbol || symbol.parent.name !== 'circle') throw new Error('The reciter or play button was not found on "' + x[0] + '".');
+    return { root: root, content: content, reciter: reciter, play: symbol.parent };
+  });
+  await useStyles([['name', 'Surah name'], ['h5', 'Heading/h5'], ['mdb', 'Body/md-strong'], ['smb', 'Body/sm-strong'], ['xs', 'Body/xs'], ['ayah', 'Ayah/md']]);
+  await figma.setCurrentPageAsync(target.page);
+  step = 'redesigning the player';
+  for (const j of jobs) {
+    const parts = await playerParts();
+    const old = j.content.children.slice();
+    for (const k of playerKids(parts, j.reciter, j.play)) j.content.appendChild(k);
+    for (const n of old) n.remove();
+    j.content.itemSpacing = 16;
+    j.content.setBoundVariable('itemSpacing', vars[SPACE[16]]);
+    j.content.primaryAxisAlignItems = 'SPACE_BETWEEN';
+    finish(j.content);
+  }
+  figma.currentPage.selection = jobs.map(function (j) { return j.root; });
+  figma.viewport.scrollAndZoomIntoView(figma.currentPage.selection);
+  return 'Done: the player has its new design.';
+}
+
+// Adds the settings screens to a file that was built without them.
+async function updateSettings() {
+  await loadVariables();
+  const target = await choosePage();
+  page = target.page;
+  if (page.children.some(function (n) { return n.name === '30 Language and numbers'; })) return 'The settings screens are already here.';
+  step = 'finding the existing screens and components';
+  await figma.setCurrentPageAsync(page);
+  const component = function (name) {
+    const n = target.mine.find(function (m) { return m.name === name; });
+    if (!n) throw new Error('"' + name + '" was not found. Run "Build screens" first.');
+    return n;
+  };
+  const reuse = function (name, map) {
+    const node = component(name);
+    const all = Object.keys(node.componentPropertyDefinitions);
+    const keys = {};
+    Object.keys(map).forEach(function (k) {
+      keys[k] = all.find(function (d) { return d.split('#')[0] === map[k]; });
+      if (!keys[k]) throw new Error('"' + name + '" has no property "' + map[k] + '".');
+    });
+    return { node: node, keys: keys };
+  };
+  Q.status = reuse('Quran/Status Bar', {});
+  Q.bar = reuse('Quran/App Bar', { title: 'Title' });
+  Q.row = reuse('Quran/Surah Row', { name: 'Name', meta: 'Details', num: 'Number' });
+  const menuLabel = component('Quran/Menu Item').findOne(function (n) { return n.type === 'TEXT' && (n.characters === 'اللغة' || n.characters === 'اللغة والأرقام'); });
+  if (!menuLabel) throw new Error('The language entry was not found in "Quran/Menu Item".');
+  await useStyles([['h4', 'Heading/h4'], ['h5', 'Heading/h5'], ['mdb', 'Body/md-strong'], ['md', 'Body/md'], ['smb', 'Body/sm-strong'], ['sm', 'Body/sm'], ['xs', 'Body/xs']]);
+  const byName = {};
+  target.mine.forEach(function (n) { if (n.type === 'FRAME') byName[n.name] = n; });
+  // To the right of whatever is on those rows already.
+  const y = byName['01 Welcome'] ? byName['01 Welcome'].y : 0;
+  const x = page.children.reduce(function (m, n) { return n.y < y + 3 * (H + 160) && n.y + n.height > y - 60 ? Math.max(m, n.x + n.width) : m; }, 0) + 160;
+  const had = menuLabel.characters;
+  const start = made.length;
+  const existing = new Set(page.children.map(function (n) { return n.id; }));
+  try {
+    await figma.loadFontAsync(menuLabel.fontName);
+    menuLabel.characters = 'اللغة والأرقام';
+    const count = await addSettings(byName, x, y);
+    figma.currentPage.selection = [];
+    figma.viewport.scrollAndZoomIntoView(made.slice(start));
+    return 'Done: ' + count + ' new screens for language, numbers, theme and about.';
+  } catch (e) {
+    for (const n of made.splice(start)) if (!n.removed) n.remove();
+    for (const n of page.children.slice()) if (!existing.has(n.id)) n.remove();
+    if (menuLabel.characters !== had) menuLabel.characters = had;
+    throw e;
+  }
+}
+
+async function updateCardColors() {
+  await loadVariables();
+  const target = await choosePage();
+  const count = await keepCardsWhite(target.mine.filter(function (n) { return n.type === 'FRAME'; }));
+  if (!count) throw new Error('No blue cards were found.');
+  return 'Done: the blue cards stay white in the dark theme.';
+}
+
+// The parts are independent, so a problem in one does not stop the others.
+async function updateDesign() {
+  const messages = [];
+  for (const part of [updateTitleFont, updateLogo, updateSurahCard, updatePlayer, updateHome, updateSettings, updateCardColors]) {
+    try { messages.push(await part()); }
+    catch (e) { console.error(e); messages.push('Stopped while ' + step + ': ' + (e && e.message ? e.message : e)); }
+  }
+  return messages.join(' ');
+}
+
+(figma.command === 'update' ? updateDesign() : build()).then(function (message) {
   figma.closePlugin(message);
 }).catch(function (e) {
   const message = 'Stopped while ' + step + ': ' + (e && e.message ? e.message : e);
