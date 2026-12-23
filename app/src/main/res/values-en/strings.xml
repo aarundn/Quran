@@ -68,6 +68,7 @@
     <string name="playback_position">Playback position</string>
     <string name="playback_speed">Speed</string>
     <string name="repeat_ayah">Repeat ayah</string>
+    <string name="stop_repeating">Stop repeating the ayah</string>
     <string name="sleep_timer">Sleep timer</string>
 
     <!-- Welcome and home -->

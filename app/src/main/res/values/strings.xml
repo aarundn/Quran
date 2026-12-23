@@ -73,6 +73,7 @@
     <string name="playback_position">موضع التلاوة</string>
     <string name="playback_speed">السرعة</string>
     <string name="repeat_ayah">تكرار الآية</string>
+    <string name="stop_repeating">إيقاف تكرار الآية</string>
     <string name="sleep_timer">مؤقت النوم</string>
 
     <!-- Welcome and home -->

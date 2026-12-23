@@ -64,7 +64,7 @@ Clean Architecture in one module, package `com.example.quran`:
 - `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
 - Reciters come from `RecitationRepository`. A `Recitation` is one recording: `surahs` may be incomplete and its timings may be empty. Its timings count ayahs as our text of the same riwaya does.
 - Audio has two players over `RecitationPlayer`. `SurahPlayer` is for learning on the surah screen: one surah, highlighted ayah by ayah, no notification, stops with the screen. `BackgroundPlayer` is for listening from the Mushaf: it goes on through the surahs in `PlaybackService` (Media3) with a notification, and starts the surah again when the reciter changes. Both prefer a downloaded file to the link.
-- `PlayerBar` controls the `BackgroundPlayer` on the Mushaf and home screens, and opens `PlayerScreen`.
+- `PlayerBar` controls the `BackgroundPlayer` on the Mushaf and home screens, and opens `PlayerScreen`. Android draws the notification: its colors come from `recitation_artwork.png`, and its extra buttons from `PlaybackService`.
 - Downloads go through `DownloadRepository`, which uses the download manager of Android.
 - Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. `index` gives the first page of each surah, juz and page. Each file fits one version of its text only, so check every ayah again if either changes.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.

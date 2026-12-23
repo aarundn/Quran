@@ -2,6 +2,7 @@ package com.example.quran.core.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
@@ -54,6 +55,9 @@ class BackgroundPlayer @Inject constructor(
     val sleepMinutes = _sleepMinutes.asStateFlow()
 
     override val continuesAfterSurah = true
+
+    // Android takes the colors of the notification from it.
+    override val artwork: Uri get() = Uri.parse("android.resource://${context.packageName}/${R.drawable.recitation_artwork}")
 
     init {
         // Another reciter starts the surah again.

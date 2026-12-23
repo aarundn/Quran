@@ -88,6 +88,8 @@ abstract class RecitationPlayer(
 
     protected abstract val continuesAfterSurah: Boolean
 
+    protected open val artwork: Uri? = null
+
     protected abstract suspend fun open(): Player
 
     /** Called when the listener moves to another place. */
@@ -189,6 +191,7 @@ abstract class RecitationPlayer(
                     MediaMetadata.Builder()
                         .setTitle(surah.title(language))
                         .setArtist(if (language == AppLanguage.Arabic) recitation.reciter else recitation.englishReciter)
+                        .setArtworkUri(artwork)
                         .build()
                 )
                 .build()
