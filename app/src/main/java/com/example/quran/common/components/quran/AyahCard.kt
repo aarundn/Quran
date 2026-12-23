@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -18,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranIconButton
+import com.example.quran.common.components.mushaf.ShapedText
+import com.example.quran.common.components.mushaf.rememberMushafShapes
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.LocalQuranFont
@@ -108,6 +112,23 @@ fun AyahText(
     highlighted: IntRange? = null,
 ) {
     val highlight = MaterialTheme.colorScheme.primary
+    // The font of this text looks unlike the Mushaf, so it only keeps the space while the shapes load.
+    val usesShapes = font == QuranFont.WarshEastern
+    val shapes = if (usesShapes) rememberMushafShapes(font) else null
+    val places = remember(text) { word.findAll(text).toList() }
+    val words = remember(places, shapes) { places.mapNotNull { shapes?.word(it.value) } }
+    if (shapes != null && words.isNotEmpty() && words.size == places.size) {
+        ShapedText(
+            words = words,
+            shapes = shapes,
+            description = text,
+            style = textSize.style,
+            textAlign = textAlign,
+            modifier = modifier,
+            highlighted = places.indices.filter { highlighted != null && places[it].range.first in highlighted }.toSet(),
+        )
+        return
+    }
     Text(
         // The text for the font keeps every letter at its place.
         text = buildAnnotatedString {
@@ -117,9 +138,11 @@ fun AyahText(
         style = textSize.style.copy(fontFamily = font.family),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().alpha(if (usesShapes && shapes == null) 0f else 1f),
     )
 }
+
+private val word = Regex("[^\\s\u00A0]+")
 
 // The King Fahd texts write some marks with codes that only its own fonts draw as intended.
 fun String.forQuranFont(font: QuranFont): String = when (font) {

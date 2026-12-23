@@ -72,7 +72,7 @@ import com.example.quran.domain.model.MushafWord
 private const val LINE_HEIGHT = 40f
 private const val LINES_PER_PAGE = 15
 private const val LARGEST_TEXT = 20f
-private const val BASELINE = 0.625f
+internal const val BASELINE = 0.625f
 
 /**
  * Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading.
@@ -265,7 +265,8 @@ private fun List<DrawnLine>.wrapped(width: Float): List<DrawnLine> = flatMapInde
             val block = drop(index).takeWhile { it.line is MushafLine.Words }
             val words = block.flatMap { (it.line as MushafLine.Words).words }
             val left = words.iterator()
-            block.mapNotNull { it.shape }.wrapped(width, line.centered) { words[it].isNumber }.map { shape ->
+            val textAlign = if (line.centered) TextAlign.Center else TextAlign.Justify
+            block.flatMap { it.shape?.looseWords().orEmpty() }.wrapped(width, textAlign) { words[it].isNumber }.map { shape ->
                 DrawnLine(MushafLine.Words(List(shape.words.size) { left.next() }, line.centered), shape)
             }
         }

@@ -1,5 +1,6 @@
 package com.example.quran.data
 
+import androidx.compose.ui.text.style.TextAlign
 import com.example.quran.common.components.mushaf.MushafShapes
 import com.example.quran.common.components.mushaf.wrapped
 import com.example.quran.data.local.AyahPlace
@@ -48,14 +49,21 @@ class MushafPageTest {
     fun largerTextKeepsAllWordsInOrder() {
         val shapes = MushafShapes(File("src/main/assets/mushaf/warsh_shapes.bin").readBytes())
         (1..MUSHAF_PAGE_COUNT).forEach { page ->
-            val printed = shapes.lines(page)
-            val larger = printed.wrapped(width = 10_000f, centered = false) { false }
-            assertEquals(printed.flatMap { it.words }.map { it.id }, larger.flatMap { it.words }.map { it.id })
+            val printed = shapes.lines(page).flatMap { it.looseWords() }
+            val larger = printed.wrapped(width = 10_000f, TextAlign.Justify)
+            assertEquals(printed.map { it.id }, larger.flatMap { it.words }.map { it.id })
             larger.forEach { line ->
                 assertTrue(line.words.zipWithNext().all { (word, next) -> next.right < word.left })
                 assertTrue(line.words.last().left >= -1)
             }
         }
+    }
+
+    @Test
+    fun findsTheShapeOfAWord() {
+        val shapes = MushafShapes(File("src/main/assets/mushaf/warsh_shapes.bin").readBytes())
+        assertTrue("مَلِكِ يَوْمِ اِ۬لدِّينِۖ".split(" ").all { shapes.word(it) != null })
+        assertEquals(null, shapes.word("كلمة"))
     }
 
     @Test
