@@ -25,8 +25,6 @@ object DatabaseModule {
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "quran_database")
             .addMigrations(addPageBookmarks, addRecitations, addAyahTimings, addAyahBookmarks)
-            // TODO: remove before the first release, so that a missing migration can never erase the reader's marks
-            .fallbackToDestructiveMigration()
             .build()
 
     @Provides
