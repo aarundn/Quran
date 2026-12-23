@@ -48,9 +48,11 @@ import com.example.quran.common.components.mushaf.AutoScrollSpeed
 import com.example.quran.common.components.mushaf.MushafPage
 import com.example.quran.common.components.mushaf.MushafToolbar
 import com.example.quran.common.components.mushaf.SpeedSheet
+import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
 import com.example.quran.domain.model.MushafPage
+import com.example.quran.domain.model.Riwaya
 import com.example.quran.features.surah.presentation.components.simpleArabic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -79,7 +81,7 @@ fun MushafContent(
         when {
             state.startPage != null -> MushafReader(state.startPage, loadPage, onRead, onBack)
             else -> Column {
-                QuranTopBar(stringResource(R.string.mushaf_hafs), onBack)
+                QuranTopBar(mushafTitle(), onBack)
                 state.error?.let { ErrorState(it, onRetry) }
             }
         }
@@ -141,7 +143,7 @@ private fun MushafReader(
             enter = slideInVertically { -it },
             exit = slideOutVertically { -it },
         ) {
-            QuranTopBar(stringResource(R.string.mushaf_hafs), onBack)
+            QuranTopBar(mushafTitle(), onBack)
         }
         Column(Modifier.align(Alignment.BottomCenter)) {
             SnackbarHost(snackbar)
@@ -174,6 +176,14 @@ private fun MushafReader(
         }
     }
 }
+
+@Composable
+private fun mushafTitle() = stringResource(
+    when (LocalRiwaya.current) {
+        Riwaya.Hafs -> R.string.mushaf_hafs
+        Riwaya.Warsh -> R.string.mushaf_warsh
+    }
+)
 
 @Composable
 private fun AutoScrollEffect(listState: LazyListState, speed: AutoScrollSpeed, onEnd: () -> Unit) {

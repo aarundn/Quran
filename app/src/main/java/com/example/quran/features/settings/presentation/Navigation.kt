@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.quran.common.navigation.Destination.Language
+import com.example.quran.common.navigation.Destination.Riwaya
 import com.example.quran.common.navigation.Destination.Theme
 import com.example.quran.core.MainViewModel
 import com.example.quran.core.QuranAppState
@@ -13,6 +14,10 @@ fun NavGraphBuilder.settingsRoutes(appState: QuranAppState, mainViewModel: MainV
     composable<Language> {
         val settings by mainViewModel.settings.collectAsStateWithLifecycle()
         LanguageScreen(settings, mainViewModel::setLanguage, mainViewModel::setNumbers, appState::mainNavigateUp)
+    }
+    composable<Riwaya> {
+        val settings by mainViewModel.settings.collectAsStateWithLifecycle()
+        RiwayaScreen(settings.riwaya, mainViewModel::setRiwaya, appState::mainNavigateUp)
     }
     composable<Theme> {
         val settings by mainViewModel.settings.collectAsStateWithLifecycle()

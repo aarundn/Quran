@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.quran.common.navigation.Destination.Details
-import com.example.quran.domain.model.Riwaya
+import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,10 +18,10 @@ import javax.inject.Inject
 class DetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val quranRepository: QuranRepository,
+    preferences: SettingsPreferences,
 ) : ViewModel() {
 
-    // TODO: use the riwaya the reader chose, once there is a screen to choose it
-    private val riwaya = Riwaya.Hafs
+    private val riwaya = preferences.settings.value.riwaya
     private val route = savedStateHandle.toRoute<Details>()
     val startAyah = route.ayah
 

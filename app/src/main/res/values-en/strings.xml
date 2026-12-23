@@ -24,6 +24,7 @@
     <string name="text_size">Text size</string>
     <string name="text_size_note">Applies to the Mushaf and surah pages</string>
     <string name="mushaf_hafs">Hafs Mushaf</string>
+    <string name="mushaf_warsh">Warsh Mushaf</string>
     <string name="mushaf_index">Index</string>
     <string name="mushaf_auto_scroll">Auto scroll</string>
     <string name="mushaf_listen">Listen</string>
@@ -83,6 +84,10 @@
     <string name="menu_bookmarks">Bookmarks</string>
     <string name="menu_reciter">Reciter</string>
     <string name="menu_riwaya">Riwaya</string>
+    <string name="choose_riwaya">Riwaya of the Mushaf</string>
+    <string name="riwaya_note">Choose the riwaya you read. The text of the Mushaf and the numbering of the ayahs change with it.</string>
+    <string name="riwaya_hafs">Hafs from Asim</string>
+    <string name="riwaya_warsh">Warsh from Nafi</string>
     <string name="menu_about">About</string>
     <string name="language_and_numbers">Language and numbers</string>
     <string name="app_language">App language</string>

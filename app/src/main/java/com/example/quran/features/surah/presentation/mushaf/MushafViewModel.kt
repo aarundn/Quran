@@ -2,10 +2,9 @@ package com.example.quran.features.surah.presentation.mushaf
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.DataResult
-import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
-import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.repository.MushafRepository
 import com.example.quran.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,9 +18,10 @@ import javax.inject.Inject
 class MushafViewModel @Inject constructor(
     private val quranRepository: QuranRepository,
     private val mushafRepository: MushafRepository,
+    preferences: SettingsPreferences,
 ) : ViewModel() {
 
-    private val riwaya = Riwaya.Hafs
+    private val riwaya = preferences.settings.value.riwaya
     private val _state = MutableStateFlow(MushafState())
     val state = _state.asStateFlow()
 
@@ -39,7 +39,7 @@ class MushafViewModel @Inject constructor(
         }
     }
 
-    suspend fun page(number: Int): MushafPage? = when (val result = mushafRepository.page(number)) {
+    suspend fun page(number: Int): MushafPage? = when (val result = mushafRepository.page(riwaya, number)) {
         is DataResult.Success -> result.data
         is DataResult.Failure -> {
             _state.value = MushafState(error = result.error)
@@ -51,8 +51,8 @@ class MushafViewModel @Inject constructor(
         viewModelScope.launch {
             // The surah screen may have saved a later ayah of this same page.
             if (quranRepository.lastRead(riwaya).first()?.page == pageNumber) return@launch
-            val firstWord = page(pageNumber)?.lines?.filterIsInstance<MushafLine.Words>()?.first()?.words?.first() ?: return@launch
-            quranRepository.saveLastRead(riwaya, firstWord.surah, firstWord.ayah)
+            val page = page(pageNumber) ?: return@launch
+            quranRepository.saveLastRead(riwaya, page.surah.number, page.firstAyah)
         }
     }
 }

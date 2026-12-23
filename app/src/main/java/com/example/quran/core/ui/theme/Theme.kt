@@ -8,20 +8,23 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.res.stringResource
 import com.example.quran.R
 import com.example.quran.core.settings.NumberStyle
+import com.example.quran.domain.model.Riwaya
 
 object QuranTheme {
     val typography = QuranTypography()
 }
 
 val LocalNumberStyle = staticCompositionLocalOf { NumberStyle.Arabic }
+val LocalRiwaya = staticCompositionLocalOf { Riwaya.Hafs }
 
 @Composable
 fun QuranTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     numbers: NumberStyle = if (stringResource(R.string.language_code) == "ar") NumberStyle.Arabic else NumberStyle.Latin,
+    riwaya: Riwaya = Riwaya.Hafs,
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(LocalNumberStyle provides numbers) {
+    CompositionLocalProvider(LocalNumberStyle provides numbers, LocalRiwaya provides riwaya) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             shapes = AppShapes,

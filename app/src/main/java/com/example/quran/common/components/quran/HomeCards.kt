@@ -136,11 +136,11 @@ fun SurahBanner(
 
 /**
  * Stands above the first ayah, as in a printed Mushaf. Leave it out for At-Tawbah, and for
- * Al-Fatihah, where it is the first ayah.
+ * Al-Fatihah in Hafs, where it is the first ayah.
  */
 @Composable
 fun Basmala(modifier: Modifier = Modifier) {
-    AyahText(stringResource(R.string.basmala), AyahTextSize.Medium, modifier, TextAlign.Center)
+    AyahText(basmala(), AyahTextSize.Medium, modifier, TextAlign.Center)
 }
 
 @Composable

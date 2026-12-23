@@ -66,6 +66,7 @@ fun HomeDrawer(settings: AppSettings, onClick: (DrawerItem) -> Unit) {
                     onClick = { onClick(item) },
                     value = when (item) {
                         DrawerItem.Language -> settings.language.label
+                        DrawerItem.Riwaya -> stringResource(settings.riwaya.label)
                         DrawerItem.Theme -> stringResource(settings.theme.label)
                         else -> null
                     },

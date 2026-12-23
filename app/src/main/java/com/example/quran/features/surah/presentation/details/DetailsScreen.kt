@@ -42,8 +42,10 @@ import com.example.quran.common.components.quran.TextSizeBottomSheet
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
@@ -52,7 +54,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val READING_DELAY_MS = 1_000L
-private val surahsWithoutBasmala = setOf(1, 9)
 
 @Composable
 fun DetailsScreen(
@@ -122,6 +123,7 @@ private fun AyahList(
 ) {
     val context = LocalContext.current
     val title = surahTitle(surah.name, surah.englishName)
+    val basmalaIsFirstAyah = surah.number == 1 && LocalRiwaya.current == Riwaya.Hafs
     // The banner is item 0, so ayah n is item n.
     val listState = rememberLazyListState(if (startAyah > 1) startAyah else 0)
 
@@ -142,7 +144,7 @@ private fun AyahList(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg)) {
                 SurahBanner(surah.number, title, surahDetails(surah), onPlay = comingSoon)
-                if (surah.number !in surahsWithoutBasmala) Basmala()
+                if (surah.number != 9 && !basmalaIsFirstAyah) Basmala()
             }
         }
         items(ayahs, key = { it.number }) { ayah ->

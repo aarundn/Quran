@@ -31,13 +31,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
+import com.example.quran.common.components.quran.basmala
 import com.example.quran.common.components.quran.forQuranFont
 import com.example.quran.common.components.quran.toArabicDigits
+import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.core.ui.theme.font
 import com.example.quran.core.ui.theme.quranText
 import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.MushafWord
+import com.example.quran.domain.model.Riwaya
 
 private const val LINE_HEIGHT = 40f
 private const val LINES_PER_PAGE = 15
@@ -79,13 +83,14 @@ fun MushafPage(number: Int, page: MushafPage?, surahTitle: String, modifier: Mod
 @Composable
 private fun PageLines(lines: List<MushafLine>) {
     val color = MaterialTheme.colorScheme.onSurface
-    val basmala = stringResource(R.string.basmala)
+    val riwaya = LocalRiwaya.current
+    val basmala = basmala()
     val measurer = rememberTextMeasurer(cacheSize = 0)
     // Width of the longest line for text of size 1, with an ordinary space between words.
-    val widest = remember(lines, measurer) {
-        val sample = quranText(100, 200)
+    val widest = remember(lines, measurer, riwaya) {
+        val sample = quranText(100, 200).copy(fontFamily = riwaya.font)
         lines.filterIsInstance<MushafLine.Words>().maxOf { line ->
-            measurer.measure(line.words.joinToString(" ") { it.printed }, sample, softWrap = false)
+            measurer.measure(line.words.joinToString(" ") { it.printed(riwaya) }, sample, softWrap = false)
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
         }
     }
@@ -93,11 +98,12 @@ private fun PageLines(lines: List<MushafLine>) {
         lines.forEach { line ->
             when (line) {
                 is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
-                MushafLine.Basmala -> PageLine(listOf(basmala), basmala, true, measurer, color) { LARGEST_TEXT * it / MUSHAF_WIDTH }
+                MushafLine.Basmala -> PageLine(listOf(basmala), basmala, true, riwaya, measurer, color) { LARGEST_TEXT * it / MUSHAF_WIDTH }
                 is MushafLine.Words -> PageLine(
-                    words = line.words.map { it.printed },
+                    words = line.words.map { it.printed(riwaya) },
                     description = line.words.joinToString(" ") { it.text },
                     centered = line.centered,
+                    riwaya = riwaya,
                     measurer = measurer,
                     color = color,
                 ) { minOf(it / widest, LARGEST_TEXT * it / MUSHAF_WIDTH) }
@@ -106,15 +112,18 @@ private fun PageLines(lines: List<MushafLine>) {
     }
 }
 
-// The font draws the ornament of an ayah number around the digits that follow U+06DD.
-private val MushafWord.printed: String
-    get() = (if (text.all { it in '٠'..'٩' }) "\u06DD$text" else text).forQuranFont()
+// Amiri Quran draws the ornament of an ayah number around digits that follow U+06DD, the Warsh font around any digits.
+private fun MushafWord.printed(riwaya: Riwaya): String {
+    val isNumber = text.all { it in '٠'..'٩' }
+    return (if (isNumber && riwaya == Riwaya.Hafs) "\u06DD$text" else text).forQuranFont(riwaya)
+}
 
 @Composable
 private fun PageLine(
     words: List<String>,
     description: String,
     centered: Boolean,
+    riwaya: Riwaya,
     measurer: TextMeasurer,
     color: Color,
     fontPx: (width: Float) -> Float,
@@ -126,6 +135,7 @@ private fun PageLine(
             .semantics { contentDescription = description }
             .drawWithCache {
                 val style = quranText(17, 40).copy(
+                    fontFamily = riwaya.font,
                     fontSize = fontPx(size.width).toSp(),
                     lineHeight = size.height.toSp(),
                     color = color,

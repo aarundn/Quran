@@ -18,7 +18,10 @@ import com.example.quran.R
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
+import com.example.quran.core.ui.theme.LocalRiwaya
 import com.example.quran.core.ui.theme.QuranSpacing
+import com.example.quran.core.ui.theme.font
+import com.example.quran.domain.model.Riwaya
 
 @Composable
 fun AyahCard(
@@ -90,10 +93,11 @@ fun AyahText(
     textSize: AyahTextSize,
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Right,
+    riwaya: Riwaya = LocalRiwaya.current,
 ) {
     Text(
-        text = text.forQuranFont(),
-        style = textSize.style,
+        text = text.forQuranFont(riwaya),
+        style = textSize.style.copy(fontFamily = riwaya.font),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
         modifier = modifier.fillMaxWidth(),
@@ -101,5 +105,15 @@ fun AyahText(
 }
 
 // The King Fahd text writes the open tanween with codes that Amiri Quran draws as other marks.
-fun String.forQuranFont(): String =
-    replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')
+fun String.forQuranFont(riwaya: Riwaya): String = when (riwaya) {
+    Riwaya.Hafs -> replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2')
+    Riwaya.Warsh -> this
+}
+
+@Composable
+fun basmala(): String = stringResource(
+    when (LocalRiwaya.current) {
+        Riwaya.Hafs -> R.string.basmala
+        Riwaya.Warsh -> R.string.basmala_warsh
+    }
+)

@@ -13,6 +13,7 @@ private const val THEME = "theme"
 private const val LANGUAGE = "language"
 private const val NUMBERS = "numbers"
 private const val TEXT_SIZE = "text_size"
+private const val RIWAYA = "riwaya"
 
 @Singleton
 class SettingsPreferences @Inject constructor(@ApplicationContext context: Context) {
@@ -28,6 +29,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             putString(LANGUAGE, settings.language.name)
             putString(NUMBERS, settings.numbers.name)
             putString(TEXT_SIZE, settings.textSize.name)
+            putString(RIWAYA, settings.riwaya.name)
         }
     }
 
@@ -37,6 +39,7 @@ class SettingsPreferences @Inject constructor(@ApplicationContext context: Conte
             language = preferences.enum(LANGUAGE, default.language),
             numbers = preferences.enum(NUMBERS, default.numbers),
             textSize = preferences.enum(TEXT_SIZE, default.textSize),
+            riwaya = preferences.enum(RIWAYA, default.riwaya),
         )
     }
 }

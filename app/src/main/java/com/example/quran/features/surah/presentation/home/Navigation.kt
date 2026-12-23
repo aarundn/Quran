@@ -26,6 +26,7 @@ fun NavGraphBuilder.homeRoute(appState: QuranAppState, mainViewModel: MainViewMo
             goToDetails = appState::goToDetail,
             goToMushaf = appState::goToMushaf,
             goToLanguage = appState::goToLanguage,
+            goToRiwaya = appState::goToRiwaya,
             goToTheme = appState::goToTheme,
         )
     }

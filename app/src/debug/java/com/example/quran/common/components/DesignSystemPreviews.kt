@@ -57,6 +57,7 @@ import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.MushafWord
+import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 
 private const val AYAH_1 = "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"
@@ -119,8 +120,8 @@ fun PlayerPreview() = Sample {
     Padded {
         ReciterRow("مشاري راشد العفاسي", "حفص عن عاصم", true, {}, {})
         ReciterRow("محمود خليل الحصري", "حفص عن عاصم", false, {}, {})
-        RiwayaCard("حفص عن عاصم", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "٦ قرّاء", !warsh, { warsh = false })
-        RiwayaCard("ورش عن نافع", "مَلِكِ يَوْمِ اِ۬لدِّينِۖ", "٣ قرّاء", warsh, { warsh = true })
+        RiwayaCard(Riwaya.Hafs, "حفص عن عاصم", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "٦ قرّاء", !warsh, { warsh = false })
+        RiwayaCard(Riwaya.Warsh, "ورش عن نافع", "مَلِكِ يَوْمِ اِ۬لدِّينِۖ", "٣ قرّاء", warsh, { warsh = true })
         QuranMenuItem(QuranIcons.Mushaf, "المصحف", {}, value = "٦٠٤ صفحات")
         QuranMenuItem(QuranIcons.Home, "الرئيسية", {})
         Column(
@@ -209,6 +210,7 @@ private val alMulk = SurahInfo(67, "المُلك", "Al-Mulk", 30, medinan = fals
 private val samplePage = MushafPage(
     number = 562,
     surah = alMulk,
+    firstAyah = 1,
     juz = 29,
     lines = listOf(MushafLine.SurahTitle(alMulk), MushafLine.Basmala) + listOf(
         "تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ ۝١ ٱلَّذِى خَلَقَ",

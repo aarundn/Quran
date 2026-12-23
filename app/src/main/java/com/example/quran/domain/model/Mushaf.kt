@@ -5,6 +5,7 @@ const val MUSHAF_PAGE_COUNT = 604
 data class MushafPage(
     val number: Int,
     val surah: SurahInfo,
+    val firstAyah: Int,
     val juz: Int,
     val lines: List<MushafLine>,
 )

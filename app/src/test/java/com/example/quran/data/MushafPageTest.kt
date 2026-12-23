@@ -1,11 +1,13 @@
 package com.example.quran.data
 
 import com.example.quran.data.local.LineLayout
+import com.example.quran.data.local.PageLayout
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.parseMushafLayout
 import com.example.quran.data.repository.buildMushafPage
 import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
 import com.example.quran.domain.model.MushafLine
+import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.Riwaya
 import com.example.quran.domain.model.SurahInfo
 import org.junit.Assert.assertEquals
@@ -15,16 +17,28 @@ import java.io.File
 
 class MushafPageTest {
 
-    private val layout = File("src/main/assets/mushaf/hafs_lines.txt").useLines { parseMushafLayout(it) }
+    private val layout = layoutOf("hafs")
     private val surahs = List(114) { SurahInfo(it + 1, "", "", 0, medinan = false) }
 
     @Test
-    fun layoutIsComplete() {
-        assertEquals(MUSHAF_PAGE_COUNT, layout.size)
-        assertEquals(setOf(8, 15), layout.map { it.size }.toSet())
-        val lines = layout.flatten()
+    fun layoutsAreComplete() = listOf(layout to 112, layoutOf("warsh") to 113).forEach { (pages, basmalas) ->
+        assertEquals(MUSHAF_PAGE_COUNT, pages.size)
+        assertEquals(setOf(8, 15), pages.map { it.lines.size }.toSet())
+        val lines = pages.flatMap { it.lines }
         assertEquals((1..114).toList(), lines.filterIsInstance<LineLayout.SurahTitle>().map { it.surah })
-        assertEquals(112, lines.count { it == LineLayout.Basmala })
+        assertEquals(basmalas, lines.count { it == LineLayout.Basmala })
+    }
+
+    @Test
+    fun splitsAnAyahThatRunsOverTwoPages() {
+        val lines = listOf(LineLayout.Words(2, centered = false))
+        val long = ayah(1, 2, "ب ٢").copy(page = 1, lineStart = 15, lineEnd = 1)
+        val firstPage = buildMushafPage(1, PageLayout(lines), listOf(ayah(1, 1, "١").copy(page = 1), long), surahs)
+        val secondPage = buildMushafPage(2, PageLayout(lines, skippedWords = 1), listOf(long, ayah(1, 3, "ج").copy(page = 2)), surahs)
+
+        assertEquals(listOf("١", "ب"), firstPage.words())
+        assertEquals(listOf("٢", "ج"), secondPage.words())
+        assertEquals(3, secondPage.firstAyah)
     }
 
     @Test
@@ -46,6 +60,10 @@ class MushafPageTest {
             buildMushafPage(604, layout[603], lastPage.drop(1), surahs)
         }
     }
+
+    private fun layoutOf(riwaya: String) = File("src/main/assets/mushaf/${riwaya}_lines.txt").useLines { parseMushafLayout(it) }
+
+    private fun MushafPage.words() = lines.flatMap { (it as MushafLine.Words).words }.map { it.text }
 
     private val lastPage get() = listOf(
         ayah(112, 1, "قُلۡ هُوَ ٱللَّهُ أَحَدٌ\u00A0١"),

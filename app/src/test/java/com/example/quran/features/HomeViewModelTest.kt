@@ -1,7 +1,10 @@
 package com.example.quran.features
 
 import android.content.ContextWrapper
+import com.example.quran.contextWithPreferences
 import com.example.quran.core.network.NetworkMonitor
+import com.example.quran.core.settings.AppSettings
+import com.example.quran.core.settings.SettingsPreferences
 import com.example.quran.domain.model.Ayah
 import com.example.quran.domain.model.DataError
 import com.example.quran.domain.model.DataResult
@@ -30,6 +33,7 @@ class HomeViewModelTest {
 
     private val network = MutableStateFlow(false)
     private val repository = FakeRepository()
+    private val preferences = SettingsPreferences(contextWithPreferences())
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -60,16 +64,27 @@ class HomeViewModelTest {
         network.value = true
 
         assertEquals(DataError.Other, viewModel.state.value.error)
-        assertEquals(1, repository.attempts)
+        assertEquals(1, repository.loaded.size)
     }
 
-    private fun viewModel() = HomeViewModel(repository, object : NetworkMonitor(ContextWrapper(null)) {
-        override val isOnline = network
-    })
+    @Test
+    fun loadsTheTextOfTheChosenRiwaya() = runTest(UnconfinedTestDispatcher()) {
+        viewModel()
+        preferences.save(AppSettings(riwaya = Riwaya.Warsh))
+        assertEquals(listOf(Riwaya.Hafs, Riwaya.Warsh), repository.loaded)
+    }
+
+    private fun viewModel() = HomeViewModel(
+        repository,
+        object : NetworkMonitor(ContextWrapper(null)) {
+            override val isOnline = network
+        },
+        preferences,
+    )
 
     private class FakeRepository : QuranRepository {
         var failure: DataError? = null
-        var attempts = 0
+        val loaded = mutableListOf<Riwaya>()
         private val surahs = MutableStateFlow(emptyList<SurahInfo>())
 
         override fun surahs(riwaya: Riwaya) = surahs
@@ -77,7 +92,7 @@ class HomeViewModelTest {
         override fun lastRead(riwaya: Riwaya): Flow<LastRead?> = flowOf(null)
         override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) = Unit
         override suspend fun ensureText(riwaya: Riwaya): DataResult<Unit> {
-            attempts++
+            loaded += riwaya
             failure?.let { return DataResult.Failure(it) }
             surahs.value = listOf(SurahInfo(1, "الفَاتِحة", "Al-Fātiḥah", 7, medinan = false))
             return DataResult.Success(Unit)

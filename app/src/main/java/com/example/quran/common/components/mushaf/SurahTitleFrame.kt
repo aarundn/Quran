@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.example.quran.core.ui.theme.LocalRiwaya
+import com.example.quran.core.ui.theme.font
 import com.example.quran.core.ui.theme.quranText
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -34,6 +36,7 @@ private const val TITLE_HEIGHT = 44f
 fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
+    val font = LocalRiwaya.current.font
     val ornament = remember { TitleOrnament() }
     Box(
         modifier
@@ -42,7 +45,7 @@ fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
             .semantics { contentDescription = title; heading() }
             .drawWithCache {
                 val unit = size.width / MUSHAF_WIDTH
-                val style = quranText(18, 32)
+                val style = quranText(18, 32).copy(fontFamily = font)
                 // The name follows the frame, not the font scale of the phone, or it would leave the plaque.
                 val name = measurer.measure(
                     title,

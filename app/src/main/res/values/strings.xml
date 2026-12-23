@@ -25,6 +25,7 @@
     <string name="text_size">حجم الخط</string>
     <string name="text_size_note">يُطبَّق على المصحف وصفحات السور</string>
     <string name="mushaf_hafs">مصحف حفص</string>
+    <string name="mushaf_warsh">مصحف ورش</string>
     <string name="mushaf_surah" translatable="false">سورة %1$s</string>
     <string name="mushaf_juz" translatable="false">الجزء %1$s</string>
     <string name="mushaf_index">الفهرس</string>
@@ -45,6 +46,7 @@
     <string name="play_surah">تشغيل السورة</string>
 
     <string name="basmala" translatable="false">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <string name="basmala_warsh" translatable="false">بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ</string>
     <string name="playback_position">موضع التلاوة</string>
     <string name="playback_speed">السرعة</string>
     <string name="repeat_ayah">تكرار الآية</string>
@@ -91,6 +93,12 @@
     <string name="menu_bookmarks">العلامات المرجعية</string>
     <string name="menu_reciter">القارئ</string>
     <string name="menu_riwaya">الرواية</string>
+    <string name="choose_riwaya">رواية المصحف</string>
+    <string name="riwaya_note">اختر الرواية التي تقرأ بها. يتغيّر معها نص المصحف وترقيم الآيات.</string>
+    <string name="riwaya_hafs">حفص عن عاصم</string>
+    <string name="riwaya_warsh">ورش عن نافع</string>
+    <string name="riwaya_hafs_sample" translatable="false">مَٰلِكِ يَوۡمِ ٱلدِّينِ</string>
+    <string name="riwaya_warsh_sample" translatable="false">مَلِكِ يَوْمِ اِ۬لدِّينِۖ</string>
     <string name="menu_about">عن التطبيق</string>
     <string name="language_and_numbers">اللغة والأرقام</string>
     <string name="app_language">لغة التطبيق</string>

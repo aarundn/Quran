@@ -2,6 +2,7 @@ package com.example.quran.data.repository
 
 import com.example.quran.data.local.LineLayout
 import com.example.quran.data.local.MushafLayout
+import com.example.quran.data.local.PageLayout
 import com.example.quran.data.local.QuranAyahEntity
 import com.example.quran.data.local.QuranDao
 import com.example.quran.data.utils.resultOf
@@ -22,13 +23,10 @@ class MushafRepositoryImpl @Inject constructor(
     private val dao: QuranDao,
 ) : MushafRepository {
 
-    // TODO: add Warsh once there is a line layout for the printing our Warsh text follows
-    private val riwaya = Riwaya.Hafs
-
-    override suspend fun page(number: Int): DataResult<MushafPage> = withContext(Dispatchers.IO) {
+    override suspend fun page(riwaya: Riwaya, number: Int): DataResult<MushafPage> = withContext(Dispatchers.IO) {
         resultOf {
             val surahs = dao.surahs(riwaya).first().map { it.toInfo() }
-            buildMushafPage(number, layout.page(number), dao.pageAyahs(riwaya, number), surahs)
+            buildMushafPage(number, layout.page(riwaya, number), dao.pageAyahs(riwaya, number), surahs)
         }
     }
 }
@@ -37,18 +35,20 @@ private val space = Regex("[\\s\u00A0]+")
 
 internal fun buildMushafPage(
     number: Int,
-    layout: List<LineLayout>,
+    layout: PageLayout,
     ayahs: List<QuranAyahEntity>,
     surahs: List<SurahInfo>,
 ): MushafPage {
-    val words = ayahs.flatMap { ayah ->
+    val wordsOfAyahs = ayahs.flatMap { ayah ->
         ayah.text.trim().split(space).map { MushafWord(it, ayah.surah, ayah.number) }
-    }
-    val wordsInLayout = layout.sumOf { if (it is LineLayout.Words) it.count else 0 }
+    }.drop(layout.skippedWords)
+    val wordsInLayout = layout.lines.sumOf { if (it is LineLayout.Words) it.count else 0 }
+    val endsOnNextPage = ayahs.last().let { it.page == number && it.lineEnd < it.lineStart }
+    val words = if (endsOnNextPage) wordsOfAyahs.take(wordsInLayout) else wordsOfAyahs
     check(words.size == wordsInLayout) { "Page $number has ${words.size} words, its layout $wordsInLayout" }
 
     var next = 0
-    val lines = layout.map { line ->
+    val lines = layout.lines.map { line ->
         when (line) {
             is LineLayout.SurahTitle -> MushafLine.SurahTitle(surahs[line.surah - 1])
             LineLayout.Basmala -> MushafLine.Basmala
@@ -59,5 +59,6 @@ internal fun buildMushafPage(
             }
         }
     }
-    return MushafPage(number, surahs[ayahs.first().surah - 1], ayahs.first().juz, lines)
+    val first = ayahs.first { it.page == number }
+    return MushafPage(number, surahs[first.surah - 1], first.number, first.juz, lines)
 }

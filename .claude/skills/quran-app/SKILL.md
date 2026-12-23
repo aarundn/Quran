@@ -43,7 +43,7 @@ Clean Architecture in one module, package `com.example.quran`:
 - Read colors, text and shapes from `MaterialTheme`. The palette, type scale and shapes in `core/ui/theme` fill Material's own roles.
 - Add a custom value only when Material has no role for it. Those that exist: `BlueCard` and `OnBlueCard`, `QuranTheme.typography`, `AyahTextSize`, `QuranSpacing`.
 - Blue cards look the same in light and dark. Everything else must work in both.
-- Fonts: Thmanyah for headlines and `titleLarge`, IBM Plex Sans Arabic for the rest, Amiri Quran for ayahs. `amiri_regular.ttf` is the colored Amiri Quran with its color tables removed, so the marks follow the text color.
+- Fonts: Thmanyah for headlines and `titleLarge`, IBM Plex Sans Arabic for the rest, Amiri Quran for ayahs in Hafs, the King Fahd Warsh font (never modify that file) for Warsh. `amiri_regular.ttf` is the colored Amiri Quran with its color tables removed, so the marks follow the text color.
 - Never commit `thmanyah_serif_display_bold.otf`: its license forbids sharing the file and the repository is public.
 - Reuse `common/components` and `QuranIcons` before drawing something new.
 - The design comes from `figma-plugin/code.js`; previews of it are in `logo/`.
@@ -62,9 +62,10 @@ Clean Architecture in one module, package `com.example.quran`:
 
 - `@TextApi`: Hafs and Warsh text of the King Fahd Complex, fixed to one version, downloaded once into Room.
 - `@AudioApi`: mp3quran.net for reciters, surah audio and ayah timings.
-- Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt`. That file fits this version of the Hafs text only, so check every ayah again if either changes.
+- Mushaf pages come from `MushafRepository`: the saved text, cut into the printed lines by `assets/mushaf/hafs_lines.txt` and `warsh_lines.txt`. Each file fits one version of its text only, so check every ayah again if either changes.
 - Warsh numbers ayahs differently from Hafs (6214 and 6236). Store and query ayahs, bookmarks and reading places with their `Riwaya`.
-- Draw Quran text with `AyahText`, or with `forQuranFont()` when drawing it by hand: the font needs other codes for some marks.
+- The chosen riwaya is `AppSettings.riwaya`: ViewModels read it from `SettingsPreferences`, composables from `LocalRiwaya`.
+- Draw Quran text with `AyahText`, or with `riwaya.font` and `forQuranFont(riwaya)` when drawing it by hand: each riwaya has its own font, and Amiri Quran needs other codes for some marks.
 - Call every API through `ApiClient`, which returns a `DataResult`. Never create or inject an `HttpClient` elsewhere.
 - A repository function that can fail returns a `DataResult`. Wrap other work that can fail in `resultOf`. ViewModels handle `Failure` and never catch exceptions.
 - Show a failed screen with `ErrorState`, and elsewhere use `DataError.title` and `DataError.message`. Never show the text of an exception.

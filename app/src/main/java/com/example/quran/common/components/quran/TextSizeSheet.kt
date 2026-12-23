@@ -127,7 +127,7 @@ fun TextSizeBottomSheet(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit
     QuranBottomSheet(onDismiss) {
         TextSizeSheet(
             size = size,
-            sample = stringResource(R.string.basmala),
+            sample = basmala(),
             onSizeChange = onSizeChange,
             onDone = onDismiss,
             onReset = { onSizeChange(AyahTextSize.Medium) },
