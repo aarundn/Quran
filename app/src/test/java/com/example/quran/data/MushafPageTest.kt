@@ -1,0 +1,70 @@
+package com.example.quran.data
+
+import com.example.quran.data.local.LineLayout
+import com.example.quran.data.local.QuranAyahEntity
+import com.example.quran.data.local.parseMushafLayout
+import com.example.quran.data.repository.buildMushafPage
+import com.example.quran.domain.model.MUSHAF_PAGE_COUNT
+import com.example.quran.domain.model.MushafLine
+import com.example.quran.domain.model.Riwaya
+import com.example.quran.domain.model.SurahInfo
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import java.io.File
+
+class MushafPageTest {
+
+    private val layout = File("src/main/assets/mushaf/hafs_lines.txt").useLines { parseMushafLayout(it) }
+    private val surahs = List(114) { SurahInfo(it + 1, "", "", 0, medinan = false) }
+
+    @Test
+    fun layoutIsComplete() {
+        assertEquals(MUSHAF_PAGE_COUNT, layout.size)
+        assertEquals(setOf(8, 15), layout.map { it.size }.toSet())
+        val lines = layout.flatten()
+        assertEquals((1..114).toList(), lines.filterIsInstance<LineLayout.SurahTitle>().map { it.surah })
+        assertEquals(112, lines.count { it == LineLayout.Basmala })
+    }
+
+    @Test
+    fun putsTheWordsOfTheLastPageOnTheirLines() {
+        val page = buildMushafPage(604, layout[603], lastPage, surahs)
+
+        assertEquals(112, page.surah.number)
+        assertEquals(30, page.juz)
+        assertEquals(MushafLine.SurahTitle(surahs[111]), page.lines[0])
+        assertEquals(MushafLine.Basmala, page.lines[1])
+        val lastLine = page.lines.last() as MushafLine.Words
+        assertEquals("ٱلۡجِنَّةِ وَٱلنَّاسِ ٦", lastLine.words.takeLast(3).joinToString(" ") { it.text })
+        assertEquals(6, lastLine.words.last().ayah)
+    }
+
+    @Test
+    fun refusesAPageWithMissingWords() {
+        assertThrows(IllegalStateException::class.java) {
+            buildMushafPage(604, layout[603], lastPage.drop(1), surahs)
+        }
+    }
+
+    private val lastPage get() = listOf(
+        ayah(112, 1, "قُلۡ هُوَ ٱللَّهُ أَحَدٌ\u00A0١"),
+        ayah(112, 2, "ٱللَّهُ ٱلصَّمَدُ\u00A0٢"),
+        ayah(112, 3, "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ\u00A0٣"),
+        ayah(112, 4, "وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ\u00A0٤"),
+        ayah(113, 1, "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ\u00A0١"),
+        ayah(113, 2, "مِن شَرِّ مَا خَلَقَ\u00A0٢"),
+        ayah(113, 3, "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ\u00A0٣"),
+        ayah(113, 4, "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ\u00A0٤"),
+        ayah(113, 5, "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\u00A0٥"),
+        ayah(114, 1, "قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ\u00A0١"),
+        ayah(114, 2, "مَلِكِ ٱلنَّاسِ\u00A0٢"),
+        ayah(114, 3, "إِلَٰهِ ٱلنَّاسِ\u00A0٣"),
+        ayah(114, 4, "مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ\u00A0٤"),
+        ayah(114, 5, "ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ\u00A0٥"),
+        ayah(114, 6, "مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ\u00A0٦"),
+    )
+
+    private fun ayah(surah: Int, number: Int, text: String) =
+        QuranAyahEntity(Riwaya.Hafs, surah, number, text, juz = 30, page = 604, lineStart = 0, lineEnd = 0)
+}
