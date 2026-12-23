@@ -60,6 +60,7 @@
     <string name="open_mushaf">افتح المصحف</string>
     <string name="full_mushaf">المصحف الكامل</string>
     <string name="full_mushaf_details">٦٠٤ صفحات • ٣٠ جزءًا</string>
+    <string name="surah_name">سورة %1$s</string>
     <string name="surahs">السور</string>
     <string name="surah_count">%1$s سورة</string>
     <string name="surah_details">%1$s • %2$s</string>

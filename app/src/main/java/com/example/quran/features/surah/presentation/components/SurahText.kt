@@ -5,28 +5,23 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.quran.R
 import com.example.quran.common.components.quran.localizedDigits
-import com.example.quran.domain.model.Surah
+import com.example.quran.domain.model.SurahInfo
 import java.text.Normalizer
 
 /** "مكية • ٧ آيات" */
 @Composable
-fun surahDetails(surah: Surah): String {
-    val count = surah.numberOfAyahs ?: 0
-    val type = when (surah.revelationType) {
-        "Meccan" -> stringResource(R.string.meccan)
-        "Medinan" -> stringResource(R.string.medinan)
-        else -> surah.revelationType.orEmpty()
-    }
-    val ayahs = pluralStringResource(R.plurals.ayah_count, count, localizedDigits(count))
-    return if (type.isEmpty()) ayahs else stringResource(R.string.surah_details, type, ayahs)
-}
+fun surahDetails(surah: SurahInfo): String = stringResource(
+    R.string.surah_details,
+    stringResource(if (surah.medinan) R.string.medinan else R.string.meccan),
+    pluralStringResource(R.plurals.ayah_count, surah.ayahCount, localizedDigits(surah.ayahCount)),
+)
 
-/** Arabic name in Arabic, "Al-Faatiha" in other languages. */
+/** "سورة الفاتحة" in Arabic, "Al-Fātiḥah" in other languages. */
 @Composable
-fun surahTitle(surah: Surah): String =
-    if (stringResource(R.string.language_code) == "ar") simpleArabic(surah.name.orEmpty()) else surah.englishName.orEmpty()
+fun surahTitle(name: String, englishName: String): String =
+    if (stringResource(R.string.language_code) == "ar") stringResource(R.string.surah_name, simpleArabic(name)) else englishName
 
-/** "سُورَةُ ٱلْفَاتِحَةِ" becomes "سورة الفاتحة", which is easier to read in a list. */
+/** "الفَاتِحة" becomes "الفاتحة", which is easier to read in a list. */
 internal fun simpleArabic(name: String): String =
     Normalizer.normalize(name, Normalizer.Form.NFC)
         .replace(marks, "")

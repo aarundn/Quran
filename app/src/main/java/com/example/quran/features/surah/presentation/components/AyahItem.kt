@@ -28,7 +28,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
-import com.example.quran.domain.model.Ayahs
+import com.example.quran.domain.model.Ayah
 
 @Composable
 fun AyahItem(
@@ -36,7 +36,7 @@ fun AyahItem(
     showTimeLine: Boolean,
     currentPosition: Long,
     duration: Long,
-    ayahs: Ayahs,
+    ayah: Ayah,
     @DrawableRes audioIcon: Int,
     onClick: () -> Unit
 ) {
@@ -47,7 +47,7 @@ fun AyahItem(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         IconsLabel(
-            number = ayahs.number ?: 0,
+            number = ayah.number,
             onClick = onClick,
             audioIcon = audioIcon,
             currentPosition = currentPosition,
@@ -56,7 +56,7 @@ fun AyahItem(
         )
         Spacer(modifier = modifier.height(8.dp))
         Text(
-            text = ayahs.text ?: "",
+            text = ayah.text,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Right,

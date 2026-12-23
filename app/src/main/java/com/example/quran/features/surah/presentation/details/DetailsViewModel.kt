@@ -1,34 +1,28 @@
 package com.example.quran.features.surah.presentation.details
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.example.quran.data.local.SurahDao
-import com.example.quran.data.utils.AudioDownloader
-import com.example.quran.domain.model.Ayahs
-import com.example.quran.domain.usecases.GetSurahDetailsUseCase
+import com.example.quran.domain.model.Riwaya
+import com.example.quran.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
-    private val detailsUseCase: GetSurahDetailsUseCase,
+    private val quranRepository: QuranRepository,
     @ApplicationContext val context: Context,
-    private val surahDao: SurahDao
 ): ViewModel() {
 
 
@@ -46,29 +40,11 @@ class DetailsViewModel @Inject constructor(
 
 
     suspend fun getSurahDetails(surahNumber: Int) {
-        viewModelScope.launch(IO) {
-            _state.update { it.copy(isLoading = true) }
-
-            val surah = surahDao.getSurahDetail(surahNumber).firstOrNull()
-
-            if (surah != null && surah.ayahs.isNotEmpty()) {
-                _state.update { it.copy(surahs = surah, isLoading = false) }
-            } else {
-                detailsUseCase.invoke(surahNumber).collect { surahs ->
-                    val ayahsWithLocalAudio = surahs.first().ayahs.map { ayah ->
-
-                        val localPath = ayah.getAudioUrl()?.let {
-                            AudioDownloader(context).downloadAudio(it, ayah.number ?: 0)
-                        }
-                        ayah.copy(localAudioPath = localPath)
-                    }
-
-                    val updatedSurah = surahs.first().copy(ayahs = ayahsWithLocalAudio)
-                    surahDao.insertSurahDetail(updatedSurah)
-                    _state.update { it.copy(surahs = updatedSurah, isLoading = false) }
-                }
-            }
-        }
+        _state.update { it.copy(isLoading = true) }
+        // TODO: use the riwaya the reader chose, once there is a screen to choose it
+        val surah = quranRepository.surahs(Riwaya.Hafs).first().find { it.number == surahNumber }
+        val ayahs = quranRepository.ayahs(Riwaya.Hafs, surahNumber).first()
+        _state.update { it.copy(surah = surah, ayahs = ayahs, isLoading = false) }
     }
 
     private fun createPlayer(): ExoPlayer {
@@ -120,8 +96,8 @@ class DetailsViewModel @Inject constructor(
             }
     }
 
-    fun setMediaList(ayah: Ayahs) {
-        val url = ayah.localAudioPath ?: ayah.audio ?: return
+    // TODO: nothing calls this until the recitations come from the audio API
+    fun setMedia(url: String) {
         val item = MediaItem.fromUri(url)
         exoPlayer.setMediaItem(item)
         exoPlayer.prepare()

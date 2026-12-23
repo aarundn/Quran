@@ -1,0 +1,67 @@
+package com.example.quran.data.repository
+
+import com.example.quran.data.local.LastReadEntity
+import com.example.quran.data.local.QuranAyahEntity
+import com.example.quran.data.local.QuranDao
+import com.example.quran.data.local.QuranSurahEntity
+import com.example.quran.data.remote.AyahDto
+import com.example.quran.data.remote.QuranTextApi
+import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.LastRead
+import com.example.quran.domain.model.Riwaya
+import com.example.quran.domain.model.SurahInfo
+import com.example.quran.domain.repository.QuranRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+class QuranRepositoryImpl @Inject constructor(
+    private val api: QuranTextApi,
+    private val dao: QuranDao,
+) : QuranRepository {
+
+    override fun surahs(riwaya: Riwaya): Flow<List<SurahInfo>> =
+        dao.surahs(riwaya).map { surahs -> surahs.map { it.toInfo() } }
+
+    override fun ayahs(riwaya: Riwaya, surahNumber: Int): Flow<List<Ayah>> =
+        dao.ayahs(riwaya, surahNumber).map { ayahs -> ayahs.map { Ayah(it.number, it.text, it.juz, it.page) } }
+
+    override fun lastRead(riwaya: Riwaya): Flow<LastRead?> = dao.lastRead(riwaya)
+
+    override suspend fun saveLastRead(riwaya: Riwaya, surahNumber: Int, ayahNumber: Int) =
+        dao.saveLastRead(LastReadEntity(riwaya, surahNumber, ayahNumber))
+
+    override suspend fun ensureText(riwaya: Riwaya) = withContext(Dispatchers.IO) {
+        if (dao.hasText(riwaya)) return@withContext
+        val ayahs = api.ayahs(riwaya)
+        val surahs = ayahs.toSurahs(riwaya)
+        // Never store an incomplete Quran.
+        check(ayahs.size == riwaya.ayahCount && surahs.size == SURAH_COUNT) {
+            "Incomplete $riwaya text: ${surahs.size} surahs, ${ayahs.size} ayahs"
+        }
+        dao.saveText(surahs, ayahs.map { it.toEntity(riwaya) })
+    }
+}
+
+const val SURAH_COUNT = 114
+
+/** The text files do not say where a surah was revealed. These are the Medinan ones in the Madinah Mushaf. */
+private val medinanSurahs = setOf(
+    2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 76, 98, 99, 110,
+)
+
+internal fun QuranSurahEntity.toInfo() =
+    SurahInfo(number, name, englishName, ayahCount, medinan = number in medinanSurahs)
+
+internal fun List<AyahDto>.toSurahs(riwaya: Riwaya): List<QuranSurahEntity> =
+    groupBy { it.surah }.map { (number, ayahs) ->
+        val first = ayahs.first()
+        // Both files misspell Ash-Shura, with a ya at the end.
+        val name = if (number == 42) "الشُّورى" else first.surahName.trim()
+        QuranSurahEntity(riwaya, number, name, first.surahEnglishName.trim(), ayahs.size)
+    }
+
+internal fun AyahDto.toEntity(riwaya: Riwaya) =
+    QuranAyahEntity(riwaya, surah, number, text, juz, firstPage, lineStart, lineEnd)

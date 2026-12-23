@@ -28,7 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
 import com.example.quran.common.components.LoadingIndicator
 import com.example.quran.common.components.TopAppBar
-import com.example.quran.domain.model.SurahEntity
+import com.example.quran.domain.model.Ayah
+import com.example.quran.domain.model.SurahInfo
 import com.example.quran.features.surah.presentation.components.AyahItem
 import com.example.quran.features.surah.presentation.components.DetailsBanner
 
@@ -57,7 +58,7 @@ fun DetailsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = state.surahs?.englishName ?: stringResource(R.string.quran_app),
+                title = state.surah?.englishName ?: stringResource(R.string.quran_app),
                 rightIcon = ImageVector.vectorResource(R.drawable.ic_back),
                 leftIcon = ImageVector.vectorResource(R.drawable.search),
                 onClick = onBack
@@ -76,7 +77,8 @@ fun DetailsScreen(
                 state.isLoading -> LoadingIndicator()
                 else -> {
                     DetailsContent(
-                        surah = state.surahs,
+                        surah = state.surah,
+                        ayahs = state.ayahs,
                         isPlaying = state.isPlaying,
                         currentPosition = currentPosition,
                         duration = duration,
@@ -92,7 +94,8 @@ fun DetailsScreen(
 
 @Composable
 fun DetailsContent(
-    surah: SurahEntity?,
+    surah: SurahInfo?,
+    ayahs: List<Ayah>,
     isPlaying : Boolean,
     currentPosition: Long,
     duration: Long,
@@ -108,14 +111,14 @@ fun DetailsContent(
         item {
             DetailsBanner(
                 surahName =  surah?.name ?: "",
-                surahType = surah?.revelationType ?: "",
-                versesCount = surah?.numberOfAyahs ?: 0,
+                surahType = surah?.let { stringResource(if (it.medinan) R.string.medinan else R.string.meccan) } ?: "",
+                versesCount = surah?.ayahCount ?: 0,
                 englishName = surah?.englishName ?: "",
                 modifier = modifier
             )
         }
-        surah?.ayahs?.size?.let {
-            items(it) { index ->
+        surah?.let {
+            items(ayahs.size) { index ->
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.SpaceBetween,
@@ -124,12 +127,11 @@ fun DetailsContent(
                     AyahItem(
                         currentPosition = currentPosition,
                         duration = duration,
-                        ayahs = surah.ayahs[index],
+                        ayah = ayahs[index],
                         audioIcon = if (isPlaying && clickedIndex == index) R.drawable.pause else R.drawable.play,
                         showTimeLine = clickedIndex == index,
                         onClick = {
                             clickedIndex = index
-                            viewModel.setMediaList(surah.ayahs[index])
                             viewModel.togglePlayback()
                         }
                     )

@@ -31,7 +31,6 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
-import com.example.quran.domain.model.ScreenBanner
 
 @Composable
 fun SurahItem(
@@ -144,4 +143,9 @@ fun EnglishLabel(
         }
 
     }
+}
+
+enum class ScreenBanner {
+    HOME_BANNER,
+    DETAILS_BANNER
 }

@@ -67,8 +67,6 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.graphics.shapes.android)
-    implementation(libs.androidx.paging.common.android)
-    implementation(libs.androidx.paging.compose.android)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -88,7 +86,6 @@ dependencies {
     implementation (libs.ktor.client.core)
     implementation (libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
-    implementation (libs.ktor.serialization.gson)
     implementation(libs.ktor.client.okhttp)
     implementation (libs.ktor.client.logging)
 
@@ -105,10 +102,6 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.ui)
-
-    //paging 3
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.paging.compose)
 }
 
 kapt {

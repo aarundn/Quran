@@ -26,7 +26,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.core.ui.theme.QuranTheme
-import com.example.quran.domain.model.ScreenBanner
 
 @Composable
 fun DetailsBanner(

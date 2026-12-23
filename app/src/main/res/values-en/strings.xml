@@ -58,6 +58,7 @@
     <string name="open_mushaf">Open the Mushaf</string>
     <string name="full_mushaf">The full Mushaf</string>
     <string name="full_mushaf_details">604 pages • 30 juz</string>
+    <string name="surah_name">Surah %1$s</string>
     <string name="surahs">Surahs</string>
     <string name="surah_count">%1$s surahs</string>
     <string name="surah_details">%1$s • %2$s</string>

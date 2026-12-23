@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -26,14 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.quran.R
 import com.example.quran.common.components.EmptyState
-import com.example.quran.common.components.QuranButton
-import com.example.quran.common.components.QuranButtonSize
-import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
 import com.example.quran.common.components.SkeletonBlock
@@ -44,14 +39,10 @@ import com.example.quran.common.components.quran.MushafEntryCard
 import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.domain.model.Surah
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
 import kotlinx.coroutines.launch
-import java.io.IOException
-
-private const val SURAH_COUNT = 114
 
 @Composable
 fun HomeScreen(
@@ -60,14 +51,13 @@ fun HomeScreen(
     goToDetails: (Int) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val surahs = viewModel.pagedSurahs.collectAsLazyPagingItems()
-    HomeContent(state = state, surahs = surahs, goToDetails = goToDetails, modifier = modifier)
+    HomeContent(state = state, onRetry = viewModel::load, goToDetails = goToDetails, modifier = modifier)
 }
 
 @Composable
 fun HomeContent(
     state: HomeState,
-    surahs: LazyPagingItems<Surah>,
+    onRetry: () -> Unit,
     goToDetails: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -96,10 +86,9 @@ fun HomeContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
-        val refresh = surahs.loadState.refresh
         when {
-            surahs.itemCount > 0 -> SurahList(state, surahs, innerPadding, goToDetails, onOpenMushaf = comingSoon)
-            refresh is LoadState.Error -> LoadError(refresh.error is IOException, surahs::retry, innerPadding)
+            state.surahs.isNotEmpty() -> SurahList(state, innerPadding, goToDetails, onOpenMushaf = comingSoon)
+            state.error != null -> LoadError(state.error == HomeError.Offline, onRetry, innerPadding)
             else -> HomeSkeleton(innerPadding)
         }
     }
@@ -108,7 +97,6 @@ fun HomeContent(
 @Composable
 private fun SurahList(
     state: HomeState,
-    surahs: LazyPagingItems<Surah>,
     innerPadding: PaddingValues,
     goToDetails: (Int) -> Unit,
     onOpenMushaf: () -> Unit,
@@ -128,7 +116,7 @@ private fun SurahList(
                 state.lastRead?.let { lastRead ->
                     LastReadCard(
                         surahNumber = lastRead.surahNumber,
-                        surahName = lastRead.surahName,
+                        surahName = surahTitle(lastRead.surahName, lastRead.surahEnglishName),
                         position = stringResource(R.string.ayah_of, localizedDigits(lastRead.ayahNumber), localizedDigits(lastRead.ayahCount)),
                         progress = lastRead.ayahNumber.toFloat() / lastRead.ayahCount,
                         onContinue = { goToDetails(lastRead.surahNumber) },
@@ -143,32 +131,17 @@ private fun SurahList(
                 )
                 SectionHeader(
                     title = stringResource(R.string.surahs),
-                    note = stringResource(R.string.surah_count, localizedDigits(SURAH_COUNT)),
+                    note = stringResource(R.string.surah_count, localizedDigits(state.surahs.size)),
                 )
             }
         }
-        items(surahs.itemCount) { index ->
-            val surah = surahs[index] ?: return@items
+        items(state.surahs, key = { it.number }) { surah ->
             SurahRow(
-                number = surah.number ?: 0,
-                name = surahTitle(surah),
+                number = surah.number,
+                name = surahTitle(surah.name, surah.englishName),
                 details = surahDetails(surah),
-                onClick = { surah.number?.let(goToDetails) },
+                onClick = { goToDetails(surah.number) },
             )
-        }
-        when (surahs.loadState.append) {
-            is LoadState.Loading -> item { SurahRowSkeleton() }
-            is LoadState.Error -> item {
-                Box(Modifier.fillMaxWidth().padding(QuranSpacing.lg), contentAlignment = Alignment.Center) {
-                    QuranButton(
-                        text = stringResource(R.string.action_retry),
-                        onClick = surahs::retry,
-                        type = QuranButtonType.Secondary,
-                        size = QuranButtonSize.Medium,
-                    )
-                }
-            }
-            else -> {}
         }
     }
 }
