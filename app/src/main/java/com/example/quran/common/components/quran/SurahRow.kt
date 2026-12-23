@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** One surah or juz in a list. [details] is the line under the name, such as "مكية • ٣٠ آية". */
 @Composable
@@ -34,11 +34,11 @@ fun SurahRow(
         ) {
             StarNumber(number)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-                Text(name, style = QuranTheme.typography.mediumStrong, color = QuranTheme.colors.heading)
-                Text(details, style = QuranTheme.typography.small, color = QuranTheme.colors.muted)
+                Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            QuranIcon(QuranIcons.Forward, tint = QuranTheme.colors.muted, size = 20.dp)
+            QuranIcon(QuranIcons.Forward, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 20.dp)
         }
-        HorizontalDivider(thickness = 1.dp, color = QuranTheme.colors.line)
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

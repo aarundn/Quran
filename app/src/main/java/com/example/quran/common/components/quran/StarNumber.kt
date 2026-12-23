@@ -2,6 +2,7 @@ package com.example.quran.common.components.quran
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,14 +13,13 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Eight-pointed star around a surah, ayah or juz number. */
 @Composable
 fun StarNumber(number: Int, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        QuranIcon(QuranIcons.StarFrame, tint = QuranTheme.colors.primary, size = size)
-        Text(localizedDigits(number), style = QuranTheme.typography.xSmall, color = QuranTheme.colors.heading)
+        QuranIcon(QuranIcons.StarFrame, tint = MaterialTheme.colorScheme.primary, size = size)
+        Text(localizedDigits(number), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -18,14 +19,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Icon that only decorates; it is not read out. Use [QuranIconButton] for one that can be tapped. */
 @Composable
 fun QuranIcon(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
-    tint: Color = QuranTheme.colors.heading,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
     size: Dp = 24.dp,
     contentDescription: String? = null,
 ) {
@@ -44,7 +44,7 @@ fun QuranIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = QuranTheme.colors.heading,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
     size: Dp = 24.dp,
     enabled: Boolean = true,
 ) {
@@ -71,8 +71,8 @@ fun CircleIcon(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     iconSize: Dp = 24.dp,
-    container: Color = QuranTheme.colors.primary,
-    tint: Color = QuranTheme.colors.onPrimary,
+    container: Color = MaterialTheme.colorScheme.primary,
+    tint: Color = MaterialTheme.colorScheme.onPrimary,
     contentDescription: String? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,

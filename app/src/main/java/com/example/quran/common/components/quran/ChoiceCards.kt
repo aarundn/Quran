@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +28,6 @@ import com.example.quran.common.components.QuranIconButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** One reciter. Tapping the row selects it; play previews the voice. */
 @Composable
@@ -40,7 +40,7 @@ fun ReciterRow(
     modifier: Modifier = Modifier,
     previewing: Boolean = false,
 ) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -51,20 +51,20 @@ fun ReciterRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).background(if (selected) colors.primary else colors.secondary, CircleShape),
+            Modifier.size(44.dp).background(if (selected) colors.primary else colors.secondaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(name.take(1), style = QuranTheme.typography.mediumStrong, color = if (selected) colors.onPrimary else colors.heading)
+            Text(name.take(1), style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSecondaryContainer)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-            Text(name, style = QuranTheme.typography.mediumStrong, color = colors.heading)
-            Text(details, style = QuranTheme.typography.small, color = colors.muted)
+            Text(name, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Text(details, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
         QuranIconButton(
             icon = if (previewing) QuranIcons.Pause else QuranIcons.Play,
             contentDescription = stringResource(if (previewing) R.string.action_pause else R.string.action_play),
             onClick = onPreview,
-            tint = if (selected) colors.primary else colors.muted,
+            tint = if (selected) colors.primary else colors.onSurfaceVariant,
         )
         if (selected) QuranIcon(QuranIcons.Check, tint = colors.primary)
     }
@@ -89,11 +89,11 @@ fun RiwayaCard(
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
     ) {
         Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = QuranTheme.typography.mediumStrong, color = QuranTheme.colors.heading, modifier = Modifier.weight(1f))
-            if (selected) QuranIcon(QuranIcons.Check, tint = QuranTheme.colors.primary)
+            Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            if (selected) QuranIcon(QuranIcons.Check, tint = MaterialTheme.colorScheme.primary)
         }
         AyahText(sample, AyahTextSize.Medium, textAlign = TextAlign.Center)
-        Text(details, style = QuranTheme.typography.small, color = QuranTheme.colors.muted)
+        Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -112,7 +112,7 @@ fun QuranMenuItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         QuranIcon(icon)
-        Text(label, style = QuranTheme.typography.medium, color = QuranTheme.colors.heading, modifier = Modifier.weight(1f))
-        if (value != null) Text(value, style = QuranTheme.typography.small, color = QuranTheme.colors.muted)
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

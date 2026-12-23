@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,9 +43,7 @@ import com.example.quran.common.components.quran.LastReadCard
 import com.example.quran.common.components.quran.MushafEntryCard
 import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.Surah
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.features.surah.presentation.components.surahDetails
@@ -84,7 +83,7 @@ fun HomeContent(
     }
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = QuranTheme.colors.background,
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             QuranTopBar(
                 title = stringResource(R.string.holy_quran),
@@ -175,13 +174,13 @@ private fun Greeting(hasLastRead: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
         Text(
             text = stringResource(R.string.asslamualaikum),
-            style = QuranTheme.typography.h5,
-            color = QuranTheme.colors.heading,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(if (hasLastRead) R.string.continue_where_you_stopped else R.string.choose_surah),
-            style = QuranTheme.typography.small,
-            color = QuranTheme.colors.muted,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -216,7 +215,7 @@ private fun HomeSkeleton(innerPadding: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
     ) {
         SkeletonBlock(180.dp, 32.dp)
-        SkeletonBlock(0.dp, 172.dp, Modifier.fillMaxWidth().height(172.dp), QuranShapes.lg)
+        SkeletonBlock(0.dp, 172.dp, Modifier.fillMaxWidth().height(172.dp), MaterialTheme.shapes.large)
         SkeletonBlock(80.dp, 24.dp)
         Column { repeat(6) { SurahRowSkeleton() } }
     }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,9 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** List heading with an optional note on the other side, such as a count. */
 @Composable
@@ -42,11 +41,11 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, note: String? = 
     ) {
         Text(
             title,
-            style = QuranTheme.typography.mediumStrong,
-            color = QuranTheme.colors.heading,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (note != null) Text(note, style = QuranTheme.typography.small, color = QuranTheme.colors.muted)
+        if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -70,18 +69,18 @@ fun EmptyState(
             icon = icon,
             size = 96.dp,
             iconSize = 40.dp,
-            container = QuranTheme.colors.primaryContainer,
-            tint = QuranTheme.colors.primary,
+            container = MaterialTheme.colorScheme.primaryContainer,
+            tint = MaterialTheme.colorScheme.primary,
         )
-        Text(title, style = QuranTheme.typography.largeStrong, color = QuranTheme.colors.heading, textAlign = TextAlign.Center)
-        Text(message, style = QuranTheme.typography.medium, color = QuranTheme.colors.muted, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         QuranButton(actionText, onAction, type = actionType)
     }
 }
 
 /** Pulsing placeholder shown while content loads. */
 @Composable
-fun SkeletonBlock(width: Dp, height: Dp, modifier: Modifier = Modifier, shape: Shape = QuranShapes.sm) {
+fun SkeletonBlock(width: Dp, height: Dp, modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.small) {
     val transition = rememberInfiniteTransition(label = "skeleton")
     val pulse by transition.animateFloat(1f, 0.5f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
     Box(
@@ -89,7 +88,7 @@ fun SkeletonBlock(width: Dp, height: Dp, modifier: Modifier = Modifier, shape: S
             .size(width, height)
             .graphicsLayer { alpha = pulse }
             .clip(shape)
-            .background(QuranTheme.colors.secondary)
+            .background(MaterialTheme.colorScheme.secondaryContainer)
     )
 }
 

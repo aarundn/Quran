@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +19,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Equal-width tabs. They sit directly under the top bar and span the whole screen. */
 @Composable
@@ -31,7 +31,7 @@ fun QuranTabs(
     Row(modifier.fillMaxWidth().selectableGroup()) {
         labels.forEachIndexed { index, label ->
             val selected = index == selectedIndex
-            val line = if (selected) QuranTheme.colors.primary else QuranTheme.colors.line
+            val line = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -46,8 +46,8 @@ fun QuranTabs(
             ) {
                 Text(
                     text = label,
-                    style = if (selected) QuranTheme.typography.smallStrong else QuranTheme.typography.small,
-                    color = if (selected) QuranTheme.colors.primary else QuranTheme.colors.body,
+                    style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }

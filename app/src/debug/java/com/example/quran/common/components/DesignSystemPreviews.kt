@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -191,7 +192,7 @@ fun Dark(content: @Composable () -> Unit) = CompositionLocalProvider(LocalPrevie
 private fun Sample(content: @Composable ColumnScope.() -> Unit) {
     QuranTheme(darkTheme = LocalPreviewDark.current) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Column(Modifier.fillMaxWidth().background(QuranTheme.colors.background), content = content)
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), content = content)
         }
     }
 }

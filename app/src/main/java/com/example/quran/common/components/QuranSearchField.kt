@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,9 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 @Composable
 fun QuranSearchField(
@@ -37,7 +36,7 @@ fun QuranSearchField(
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
 ) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     BasicTextField(
@@ -45,7 +44,7 @@ fun QuranSearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        textStyle = QuranTheme.typography.small.copy(color = colors.body),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         interactionSource = interactions,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -54,16 +53,16 @@ fun QuranSearchField(
             Row(
                 modifier = Modifier
                     .heightIn(min = 40.dp)
-                    .background(colors.background, QuranShapes.sm)
-                    .border(1.dp, if (focused || value.isNotEmpty()) colors.primary else colors.line, QuranShapes.sm)
+                    .background(colors.surface, MaterialTheme.shapes.small)
+                    .border(1.dp, if (focused || value.isNotEmpty()) colors.primary else colors.outlineVariant, MaterialTheme.shapes.small)
                     .padding(start = QuranSpacing.md),
                 horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                QuranIcon(QuranIcons.Search, tint = colors.muted, size = 20.dp)
+                QuranIcon(QuranIcons.Search, tint = colors.onSurfaceVariant, size = 20.dp)
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) {
-                        Text(placeholder, style = QuranTheme.typography.small, color = colors.muted, maxLines = 1)
+                        Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1)
                     }
                     field()
                 }
@@ -72,7 +71,7 @@ fun QuranSearchField(
                         icon = QuranIcons.Close,
                         contentDescription = stringResource(R.string.action_clear),
                         onClick = { onValueChange("") },
-                        tint = colors.muted,
+                        tint = colors.onSurfaceVariant,
                         size = 20.dp,
                     )
                 }

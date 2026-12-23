@@ -1,9 +1,10 @@
 package com.example.quran.core.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** Spacing scale of the design system. */
+/** Spacing scale of the design system. Material 3 has none. */
 object QuranSpacing {
     val xxs = 2.dp
     val xs = 4.dp
@@ -16,12 +17,5 @@ object QuranSpacing {
     val huge = 48.dp
 }
 
-/** Corner shapes of the design system. */
-object QuranShapes {
-    val sm = RoundedCornerShape(8.dp)
-    val md = RoundedCornerShape(12.dp)
-    val lg = RoundedCornerShape(16.dp)
-    val xl = RoundedCornerShape(20.dp)
-    val sheet = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-    val full = RoundedCornerShape(percent = 50)
-}
+/** Material's corners of 4, 8, 12 and 16. Only the largest differs: 20 instead of 28, for sheets and covers. */
+val AppShapes = Shapes(extraLarge = RoundedCornerShape(20.dp))

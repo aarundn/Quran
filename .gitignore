@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Licensed font: may be used in the app, but its file must not be shared. See Type.kt.
+/app/src/main/res/font/thmanyah_serif_display_bold.otf

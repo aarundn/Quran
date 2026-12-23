@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,15 +36,13 @@ import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.SheetContent
 import com.example.quran.core.ui.theme.AyahTextSize
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 import kotlin.math.roundToInt
 
 /** Five reading sizes. The smallest is on the reading side, so on the right in Arabic. */
 @Composable
 fun TextSizeSlider(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit, modifier: Modifier = Modifier) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val label = stringResource(R.string.text_size)
     val current by rememberUpdatedState(size)
@@ -85,9 +84,9 @@ fun TextSizeSlider(size: AyahTextSize, onSizeChange: (AyahTextSize) -> Unit, mod
                     return thumb + (this.size.width - 2 * thumb) * (if (rtl) 1 - part else part)
                 }
                 val track = 4.dp.toPx()
-                drawLine(colors.line, Offset(x(0), y), Offset(x(last), y), track, StrokeCap.Round)
+                drawLine(colors.outlineVariant, Offset(x(0), y), Offset(x(last), y), track, StrokeCap.Round)
                 drawLine(colors.primary, Offset(x(0), y), Offset(x(size.ordinal), y), track, StrokeCap.Round)
-                for (i in 0..last) drawCircle(if (i <= size.ordinal) colors.primary else colors.muted, 4.dp.toPx(), Offset(x(i), y))
+                for (i in 0..last) drawCircle(if (i <= size.ordinal) colors.primary else colors.onSurfaceVariant, 4.dp.toPx(), Offset(x(i), y))
                 drawCircle(colors.primary, thumb, Offset(x(size.ordinal), y))
                 drawCircle(colors.onPrimary, 6.dp.toPx(), Offset(x(size.ordinal), y))
             }
@@ -104,19 +103,19 @@ fun TextSizeSheet(
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val type = QuranTheme.typography
-    val colors = QuranTheme.colors
+    val type = MaterialTheme.typography
+    val colors = MaterialTheme.colorScheme
     SheetContent(modifier) {
-        Text(stringResource(R.string.text_size), style = type.largeStrong, color = colors.heading, modifier = Modifier.fillMaxWidth())
-        Column(Modifier.fillMaxWidth().background(colors.primaryContainer, QuranShapes.lg).padding(QuranSpacing.lg)) {
+        Text(stringResource(R.string.text_size), style = type.titleLarge, color = colors.onSurface, modifier = Modifier.fillMaxWidth())
+        Column(Modifier.fillMaxWidth().background(colors.primaryContainer, MaterialTheme.shapes.large).padding(QuranSpacing.lg)) {
             AyahText(sample, size, textAlign = TextAlign.Center)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            Text("أ", style = type.medium, color = colors.heading)
+            Text("أ", style = type.bodyLarge, color = colors.onSurface)
             TextSizeSlider(size, onSizeChange, Modifier.weight(1f))
-            Text("أ", style = type.h4, color = colors.heading)
+            Text("أ", style = type.headlineLarge, color = colors.onSurface)
         }
-        Text(stringResource(R.string.text_size_note), style = type.small, color = colors.muted, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.text_size_note), style = type.bodyMedium, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md)) {
             QuranButton(stringResource(R.string.action_done), onDone, Modifier.weight(1f))
             QuranButton(stringResource(R.string.action_reset), onReset, Modifier.weight(1f), type = QuranButtonType.Secondary)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +19,6 @@ import com.example.quran.common.components.QuranIconButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** One ayah with its actions. [playing] marks the ayah being recited. */
 @Composable
@@ -33,7 +33,7 @@ fun AyahCard(
     bookmarked: Boolean = false,
     textSize: AyahTextSize = AyahTextSize.Medium,
 ) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     Column(
         modifier = modifier.fillMaxWidth().cardSurface(playing).padding(QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
@@ -42,7 +42,7 @@ fun AyahCard(
             StarNumber(number, size = 40.dp)
             Text(
                 text = if (playing) stringResource(R.string.ayah_playing) else "",
-                style = QuranTheme.typography.small,
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.primary,
                 modifier = Modifier.weight(1f).padding(horizontal = QuranSpacing.lg),
             )
@@ -56,9 +56,9 @@ fun AyahCard(
                 icon = QuranIcons.Bookmark,
                 contentDescription = stringResource(if (bookmarked) R.string.action_remove_bookmark else R.string.action_bookmark),
                 onClick = onBookmark,
-                tint = if (bookmarked) colors.primary else colors.muted,
+                tint = if (bookmarked) colors.primary else colors.onSurfaceVariant,
             )
-            QuranIconButton(QuranIcons.Share, stringResource(R.string.action_share), onShare, tint = colors.muted)
+            QuranIconButton(QuranIcons.Share, stringResource(R.string.action_share), onShare, tint = colors.onSurfaceVariant)
         }
         AyahText(text, textSize)
     }
@@ -79,8 +79,8 @@ fun BookmarkCard(
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(reference, style = QuranTheme.typography.smallStrong, color = QuranTheme.colors.primary, modifier = Modifier.weight(1f))
-            QuranIconButton(QuranIcons.Bookmark, stringResource(R.string.action_remove_bookmark), onRemove, tint = QuranTheme.colors.primary)
+            Text(reference, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            QuranIconButton(QuranIcons.Bookmark, stringResource(R.string.action_remove_bookmark), onRemove, tint = MaterialTheme.colorScheme.primary)
         }
         AyahText(text, textSize)
     }
@@ -97,7 +97,7 @@ fun AyahText(
     Text(
         text = text,
         style = textSize.style,
-        color = QuranTheme.colors.heading,
+        color = MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
         modifier = modifier.fillMaxWidth(),
     )

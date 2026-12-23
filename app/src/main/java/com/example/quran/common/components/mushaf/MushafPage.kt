@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -27,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quran.common.components.quran.toArabicDigits
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.core.ui.theme.quranText
 
 /** One of the 15 lines of a printed page. */
@@ -54,8 +54,8 @@ data class MushafPageContent(
  */
 @Composable
 fun MushafPage(page: MushafPageContent, modifier: Modifier = Modifier) {
-    val type = QuranTheme.typography
-    val colors = QuranTheme.colors
+    val type = MaterialTheme.typography
+    val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer(cacheSize = 0)
     // Width of the longest line for text of size 1, with an ordinary space between words.
     val widest = remember(page, measurer) {
@@ -65,27 +65,27 @@ fun MushafPage(page: MushafPageContent, modifier: Modifier = Modifier) {
         } ?: (MUSHAF_WIDTH / 17)
     }
     Column(
-        modifier = modifier.fillMaxWidth().background(colors.background).padding(horizontal = 14.dp, vertical = QuranSpacing.sm),
+        modifier = modifier.fillMaxWidth().background(colors.surface).padding(horizontal = 14.dp, vertical = QuranSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(page.surahName, style = type.xSmall, color = colors.muted)
-            Text(page.juzName, style = type.xSmall, color = colors.muted)
+            Text(page.surahName, style = type.bodySmall, color = colors.onSurfaceVariant)
+            Text(page.juzName, style = type.bodySmall, color = colors.onSurfaceVariant)
         }
         Column {
             page.lines.forEach { line ->
                 when (line) {
                     is MushafLine.Title -> SurahTitleFrame(line.text)
-                    is MushafLine.Bismillah -> PageLine(listOf(line.text), line.text, measurer, colors.heading) { 20f * it / MUSHAF_WIDTH }
-                    is MushafLine.Words -> PageLine(line.words, line.words.joinToString(" "), measurer, colors.heading) { it / widest }
+                    is MushafLine.Bismillah -> PageLine(listOf(line.text), line.text, measurer, colors.onSurface) { 20f * it / MUSHAF_WIDTH }
+                    is MushafLine.Words -> PageLine(line.words, line.words.joinToString(" "), measurer, colors.onSurface) { it / widest }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md), verticalAlignment = Alignment.CenterVertically) {
-            HorizontalDivider(Modifier.weight(1f), color = colors.line)
-            Text(page.number.toArabicDigits(), style = type.xSmall, color = colors.heading)
-            HorizontalDivider(Modifier.weight(1f), color = colors.line)
+            HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
+            Text(page.number.toArabicDigits(), style = type.bodySmall, color = colors.onSurface)
+            HorizontalDivider(Modifier.weight(1f), color = colors.outlineVariant)
         }
     }
 }

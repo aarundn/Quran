@@ -3,6 +3,7 @@ package com.example.quran.common.components.mushaf
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,7 +21,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.core.ui.theme.quranText
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -37,7 +37,7 @@ private const val TITLE_HEIGHT = 44f
  */
 @Composable
 fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val ornament = remember { TitleOrnament() }
     Box(
@@ -51,11 +51,11 @@ fun SurahTitleFrame(title: String, modifier: Modifier = Modifier) {
                 // The name follows the frame, not the font scale of the phone, or it would leave the plaque.
                 val name = measurer.measure(
                     title,
-                    style.copy(fontSize = (18 * unit).toSp(), lineHeight = (32 * unit).toSp(), color = colors.heading),
+                    style.copy(fontSize = (18 * unit).toSp(), lineHeight = (32 * unit).toSp(), color = colors.onSurface),
                     softWrap = false,
                 )
                 onDrawBehind {
-                    scale(unit, pivot = Offset.Zero) { with(ornament) { draw(colors.primary, colors.background) } }
+                    scale(unit, pivot = Offset.Zero) { with(ornament) { draw(colors.primary, colors.surface) } }
                     drawText(name, topLeft = Offset((size.width - name.size.width) / 2, (size.height - name.size.height) / 2 - 4 * unit))
                 }
             }

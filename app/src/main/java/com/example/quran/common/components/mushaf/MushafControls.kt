@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,9 +37,7 @@ import com.example.quran.common.components.QuranIconButton
 import com.example.quran.common.components.SheetContent
 import com.example.quran.common.components.quran.PlayPauseButton
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Auto scroll speeds, slowest first. */
 enum class AutoScrollSpeed(val label: String, val secondsPerPage: Int, @StringRes val pace: Int) {
@@ -62,8 +61,8 @@ fun MushafToolbar(
     onBookmark: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth().background(QuranTheme.colors.background)) {
-        HorizontalDivider(color = QuranTheme.colors.line)
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.navigationBarsPadding().padding(horizontal = QuranSpacing.sm, vertical = QuranSpacing.xs)) {
             Tool(QuranIcons.Index, stringResource(R.string.mushaf_index), onIndex)
             Tool(QuranIcons.TextSize, stringResource(R.string.text_size), onTextSize)
@@ -79,14 +78,14 @@ private fun RowScope.Tool(@DrawableRes icon: Int, label: String, onClick: () -> 
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(QuranShapes.sm)
+            .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = QuranSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         QuranIcon(icon)
-        Text(label, style = QuranTheme.typography.xSmall, color = QuranTheme.colors.body, textAlign = TextAlign.Center)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -101,38 +100,38 @@ fun AutoScrollBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = QuranTheme.colors
-    val type = QuranTheme.typography
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(12.dp, QuranShapes.lg)
-            .background(colors.background)
-            .border(1.dp, colors.line, QuranShapes.lg)
+            .shadow(12.dp, MaterialTheme.shapes.large)
+            .background(colors.surface)
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
             .heightIn(min = 64.dp)
             .padding(start = QuranSpacing.md, end = QuranSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlayPauseButton(playing, onPlayPause)
         Column(Modifier.weight(1f).padding(horizontal = QuranSpacing.sm), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xxs)) {
-            Text(stringResource(if (playing) R.string.mushaf_auto_scroll else R.string.auto_scroll_paused), style = type.smallStrong, color = colors.heading)
-            Text(stringResource(speed.pace), style = type.xSmall, color = colors.muted)
+            Text(stringResource(if (playing) R.string.mushaf_auto_scroll else R.string.auto_scroll_paused), style = type.titleSmall, color = colors.onSurface)
+            Text(stringResource(speed.pace), style = type.bodySmall, color = colors.onSurfaceVariant)
         }
         StepButton(QuranIcons.Plus, stringResource(R.string.action_faster), speed.faster, onSpeedChange)
         Text(
             text = speed.label,
-            style = type.mediumStrong,
+            style = type.titleMedium,
             color = colors.primary,
             textAlign = TextAlign.Center,
             maxLines = 1,
             modifier = Modifier
-                .clip(QuranShapes.sm)
+                .clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.auto_scroll_speed), onClick = onOpenSpeeds)
                 .widthIn(min = 44.dp)
                 .padding(vertical = QuranSpacing.sm),
         )
         StepButton(QuranIcons.Minus, stringResource(R.string.action_slower), speed.slower, onSpeedChange)
-        QuranIconButton(QuranIcons.Close, stringResource(R.string.action_close), onClose, tint = colors.muted)
+        QuranIconButton(QuranIcons.Close, stringResource(R.string.action_close), onClose, tint = colors.onSurfaceVariant)
     }
 }
 
@@ -143,8 +142,8 @@ private fun StepButton(@DrawableRes icon: Int, description: String, target: Auto
         contentDescription = description,
         size = 32.dp,
         iconSize = 16.dp,
-        container = QuranTheme.colors.secondary,
-        tint = QuranTheme.colors.heading,
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        tint = MaterialTheme.colorScheme.onSecondaryContainer,
         enabled = target != null,
         onClick = { target?.let(onSpeedChange) },
     )
@@ -153,10 +152,10 @@ private fun StepButton(@DrawableRes icon: Int, description: String, target: Auto
 /** Content of the speed sheet. Put it inside a `QuranBottomSheet`. */
 @Composable
 fun SpeedSheet(speed: AutoScrollSpeed, onSpeedChange: (AutoScrollSpeed) -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = QuranTheme.colors
-    val type = QuranTheme.typography
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
     SheetContent(modifier) {
-        Text(stringResource(R.string.auto_scroll_speed), style = type.largeStrong, color = colors.heading, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.auto_scroll_speed), style = type.titleLarge, color = colors.onSurface, modifier = Modifier.fillMaxWidth())
         Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
             Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
                 AutoScrollSpeed.entries.forEach { option ->
@@ -164,26 +163,26 @@ fun SpeedSheet(speed: AutoScrollSpeed, onSpeedChange: (AutoScrollSpeed) -> Unit,
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.action_slower), style = type.xSmall, color = colors.muted)
-                Text(stringResource(R.string.action_faster), style = type.xSmall, color = colors.muted)
+                Text(stringResource(R.string.action_slower), style = type.bodySmall, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.action_faster), style = type.bodySmall, color = colors.onSurfaceVariant)
             }
         }
-        Text(stringResource(speed.pace), style = type.small, color = colors.muted)
+        Text(stringResource(speed.pace), style = type.bodyMedium, color = colors.onSurfaceVariant)
         QuranButton(stringResource(R.string.auto_scroll_start), onStart, Modifier.fillMaxWidth())
     }
 }
 
 @Composable
 fun SpeedChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
-            .clip(QuranShapes.md)
-            .background(if (selected) colors.primary else colors.secondary)
+            .clip(MaterialTheme.shapes.medium)
+            .background(if (selected) colors.primary else colors.secondaryContainer)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = QuranTheme.typography.mediumStrong, color = if (selected) colors.onPrimary else colors.body, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSecondaryContainer, maxLines = 1)
     }
 }

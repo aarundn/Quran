@@ -2,16 +2,15 @@ package com.example.quran.common.components.quran
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.example.quran.core.ui.theme.QuranShapes
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Outlined card surface; blue and tinted when it is selected or playing. */
 @Composable
 internal fun Modifier.cardSurface(highlighted: Boolean = false): Modifier = this
-    .clip(QuranShapes.lg)
-    .background(if (highlighted) QuranTheme.colors.primaryContainer else QuranTheme.colors.background)
-    .border(1.dp, if (highlighted) QuranTheme.colors.primary else QuranTheme.colors.line, QuranShapes.lg)
+    .clip(MaterialTheme.shapes.large)
+    .background(if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+    .border(1.dp, if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)

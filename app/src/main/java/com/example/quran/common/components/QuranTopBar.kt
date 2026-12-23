@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /**
  * Top bar of every screen. Pass [QuranIcons.Menu] on the home screen and keep the default back
@@ -38,7 +38,7 @@ fun QuranTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(QuranTheme.colors.background)
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .heightIn(min = 56.dp)
             .padding(horizontal = QuranSpacing.sm),
@@ -47,8 +47,8 @@ fun QuranTopBar(
         QuranIconButton(navigationIcon, navigationDescription, onNavigationClick)
         Text(
             text = title,
-            style = QuranTheme.typography.largeStrong,
-            color = QuranTheme.colors.heading,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier

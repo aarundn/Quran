@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +25,6 @@ import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 @Composable
 fun GetStartedScreen(
@@ -34,7 +34,7 @@ fun GetStartedScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(QuranTheme.colors.background)
+            .background(MaterialTheme.colorScheme.surface)
             .safeDrawingPadding(),
     ) {
         // Scrolls only when the text does not fit, on small screens or with very large text.
@@ -48,20 +48,20 @@ fun GetStartedScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                QuranIcon(QuranIcons.StarFrame, tint = QuranTheme.colors.primary, size = 240.dp)
-                QuranIcon(QuranIcons.Book, tint = QuranTheme.colors.primary, size = 80.dp)
+                QuranIcon(QuranIcons.StarFrame, tint = MaterialTheme.colorScheme.primary, size = 240.dp)
+                QuranIcon(QuranIcons.Book, tint = MaterialTheme.colorScheme.primary, size = 80.dp)
             }
             Text(
                 text = stringResource(R.string.holy_quran),
-                style = QuranTheme.typography.h4,
-                color = QuranTheme.colors.heading,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(R.string.welcome_message),
-                style = QuranTheme.typography.medium,
-                color = QuranTheme.colors.muted,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }

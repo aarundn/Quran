@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,9 +27,7 @@ import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.common.components.QuranProgressBar
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.QuranShapes
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.core.ui.theme.QuranTheme
 
 /** Playback bar at the bottom of a surah. Tapping it opens the full player. */
 @Composable
@@ -46,7 +46,7 @@ fun MiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             .shadow(16.dp)
-            .background(QuranTheme.colors.background)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onOpen)
             .navigationBarsPadding()
             .padding(QuranSpacing.lg),
@@ -55,8 +55,8 @@ fun MiniPlayer(
         QuranProgressBar(progress)
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-                Text(title, style = QuranTheme.typography.smallStrong, color = QuranTheme.colors.heading, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(reciter, style = QuranTheme.typography.xSmall, color = QuranTheme.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(reciter, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             QuranIconButton(QuranIcons.SkipPrevious, stringResource(R.string.action_previous), onPrevious)
             PlayPauseButton(playing, onPlayPause)
@@ -77,13 +77,13 @@ fun PlayerControls(
     modifier: Modifier = Modifier,
     repeating: Boolean = false,
 ) {
-    val colors = QuranTheme.colors
+    val colors = MaterialTheme.colorScheme
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-        QuranIconButton(QuranIcons.Repeat, stringResource(R.string.action_repeat), onRepeat, tint = if (repeating) colors.primary else colors.muted)
+        QuranIconButton(QuranIcons.Repeat, stringResource(R.string.action_repeat), onRepeat, tint = if (repeating) colors.primary else colors.onSurfaceVariant)
         QuranIconButton(QuranIcons.SkipPrevious, stringResource(R.string.action_previous), onPrevious, size = 32.dp)
         PlayPauseButton(playing, onPlayPause, large = true)
         QuranIconButton(QuranIcons.SkipNext, stringResource(R.string.action_next), onNext, size = 32.dp)
-        QuranIconButton(QuranIcons.Volume, stringResource(R.string.action_volume), onVolume, tint = colors.muted)
+        QuranIconButton(QuranIcons.Volume, stringResource(R.string.action_volume), onVolume, tint = colors.onSurfaceVariant)
     }
 }
 
@@ -102,9 +102,9 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
 /** Star artwork of the player. */
 @Composable
 fun PlayerArtwork(modifier: Modifier = Modifier) {
-    Box(modifier.size(200.dp).background(QuranTheme.colors.primaryContainer, QuranShapes.xl), contentAlignment = Alignment.Center) {
-        QuranIcon(QuranIcons.StarFrame, tint = QuranTheme.colors.primary, size = 168.dp)
-        QuranIcon(QuranIcons.Book, tint = QuranTheme.colors.primary, size = 56.dp)
+    Box(modifier.size(200.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraLarge), contentAlignment = Alignment.Center) {
+        QuranIcon(QuranIcons.StarFrame, tint = MaterialTheme.colorScheme.primary, size = 168.dp)
+        QuranIcon(QuranIcons.Book, tint = MaterialTheme.colorScheme.primary, size = 56.dp)
     }
 }
 
@@ -113,14 +113,14 @@ fun PlayerArtwork(modifier: Modifier = Modifier) {
 fun ReciterChip(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(QuranShapes.full)
-            .background(QuranTheme.colors.primaryContainer)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
             .padding(horizontal = QuranSpacing.md, vertical = QuranSpacing.sm),
         horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(name, style = QuranTheme.typography.smallStrong, color = QuranTheme.colors.primary)
-        QuranIcon(QuranIcons.ChevronDown, tint = QuranTheme.colors.primary, size = 16.dp)
+        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        QuranIcon(QuranIcons.ChevronDown, tint = MaterialTheme.colorScheme.primary, size = 16.dp)
     }
 }

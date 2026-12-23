@@ -8,113 +8,53 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
-
-// Styles of the older screens. They go away once those screens use QuranTheme.typography.
-
-val Poppins = FontFamily(
-    Font(R.font.poppins_regular, FontWeight.Normal),
-    Font(R.font.poppins_bold, FontWeight.Bold),
-    Font(R.font.poppins_medium, FontWeight.Medium),
-    Font(R.font.poppins_semi_bold ,FontWeight.SemiBold)
-
-)
-val Amiri = FontFamily(
-    Font(R.font.amiri_regular, FontWeight.Normal),
-    Font(R.font.amiri_bold, FontWeight.Bold),
-)
-val Typography = Typography(
-    // Headlines
-    headlineLarge = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 28.sp // 120% of font size
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 24.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Bold,
-        fontSize = 18.sp,
-        lineHeight = 21.6.sp
-    ),
-    // Body
-    bodyLarge = TextStyle(
-        fontFamily = Amiri,
-        fontWeight = FontWeight.Bold,
-        fontSize = 18.sp,
-        lineHeight = 2.5.em // 140%
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = Amiri,
-        fontWeight = FontWeight.Normal,
-        fontSize = 20.sp,
-        lineHeight = 20.8.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
-        lineHeight = 18.2.sp
-    ),
-    // Buttons
-    labelLarge = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 24.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 20.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 16.sp
-    ),
-    // Fields
-    // Placeholder
-    displaySmall = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp
-    ),
-    // Title & Description
-    displayMedium = TextStyle(
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        )
-)
-
-// ---------- design system ----------
 
 val PlexArabic = FontFamily(
     Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
     Font(R.font.ibm_plex_sans_arabic_semi_bold, FontWeight.SemiBold),
 )
 
+/**
+ * Large titles and names of surahs. The license does not allow sharing the font file, so Git ignores
+ * it: a fresh copy of the project needs `res/font/thmanyah_serif_display_bold.otf` added by hand.
+ */
+val Thmanyah = FontFamily(Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold))
+
+/** The bismillah on the blue cards. */
+val AmiriBold = FontFamily(Font(R.font.amiri_bold, FontWeight.Bold))
+
 /** Quran text. Carries the Uthmani marks and draws them in color. */
 val AmiriQuran = FontFamily(Font(R.font.amiri_regular))
 
-private fun ui(size: Int, lineHeight: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
-    fontFamily = PlexArabic,
-    fontWeight = weight,
-    fontSize = size.sp,
-    lineHeight = lineHeight.sp,
-)
+/** Material's sizes in our fonts. No letter spacing, because it pulls joined Arabic letters apart. */
+private fun TextStyle.ours(weight: FontWeight? = fontWeight) =
+    copy(fontFamily = PlexArabic, fontWeight = weight, letterSpacing = 0.sp)
+
+private fun TextStyle.title() =
+    copy(fontFamily = Thmanyah, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
+
+/** Material 3 type scale. Headlines and large titles use the title font. Read it with `MaterialTheme.typography`. */
+val AppTypography = Typography().run {
+    copy(
+        displayLarge = displayLarge.ours(),
+        displayMedium = displayMedium.ours(),
+        displaySmall = displaySmall.ours(),
+        headlineLarge = headlineLarge.title(),
+        headlineMedium = headlineMedium.title(),
+        headlineSmall = headlineSmall.title(),
+        titleLarge = titleLarge.title(),
+        titleMedium = titleMedium.ours(FontWeight.SemiBold),
+        titleSmall = titleSmall.ours(FontWeight.SemiBold),
+        bodyLarge = bodyLarge.ours(),
+        bodyMedium = bodyMedium.ours(),
+        bodySmall = bodySmall.ours(),
+        labelLarge = labelLarge.ours(),
+        labelMedium = labelMedium.ours(),
+        labelSmall = labelSmall.ours(),
+    )
+}
 
 internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
     fontFamily = AmiriQuran,
@@ -124,23 +64,18 @@ internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
     textDirection = TextDirection.Rtl,
 )
 
-/** Text styles of the design system. Read them with `QuranTheme.typography`. */
+private fun bold(font: FontFamily, size: Int, lineHeight: Int) = TextStyle(
+    fontFamily = font,
+    fontWeight = FontWeight.Bold,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+)
+
+/** Quran text styles that Material 3 has no role for. Read them with `QuranTheme.typography`. */
 @Immutable
 data class QuranTypography(
-    val h4: TextStyle = ui(32, 40, FontWeight.SemiBold),
-    val h5: TextStyle = ui(24, 32, FontWeight.SemiBold),
-    val largeStrong: TextStyle = ui(20, 28, FontWeight.SemiBold),
-    val mediumStrong: TextStyle = ui(16, 24, FontWeight.SemiBold),
-    val medium: TextStyle = ui(16, 24),
-    val smallStrong: TextStyle = ui(14, 20, FontWeight.SemiBold),
-    val small: TextStyle = ui(14, 20),
-    val xSmall: TextStyle = ui(12, 16),
-    val surahName: TextStyle = TextStyle(
-        fontFamily = Amiri,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 48.sp,
-    ),
+    val surahName: TextStyle = bold(Thmanyah, 32, 48),
+    val bismillah: TextStyle = bold(AmiriBold, 24, 40),
 )
 
 /** The five reading sizes of the text size slider, smallest first. */
