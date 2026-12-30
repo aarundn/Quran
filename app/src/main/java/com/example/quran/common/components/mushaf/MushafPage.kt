@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,23 +32,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -77,7 +77,7 @@ internal const val BASELINE = 0.625f
 /**
  * Shows the page as printed, so always from right to left and with Arabic digits. Null keeps the space of a page that is loading.
  * The printed lines fill the width at the medium size, so larger text runs on without them.
- * [recited] is highlighted, and [follow] scrolls to it. The printed lines are drawn with [shapes], or with the font without them.
+ * [recited] lies under glass, and [follow] scrolls to it. The printed lines are drawn with [shapes], or with the font without them.
  */
 @Composable
 fun MushafPage(
@@ -194,7 +194,6 @@ private fun RunningWords(
     onTap: () -> Unit,
     onAyahLongPress: (AyahRef) -> Unit,
 ) {
-    val highlight = MaterialTheme.colorScheme.primaryContainer
     val requester = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -212,22 +211,26 @@ private fun RunningWords(
     }
     val first = words.indexOfFirst { it.ref == recited }
     val last = words.indexOfLast { it.ref == recited }
+    val parts = remember(layout, text, first, last) {
+        // The layout can still be the one of the text before.
+        layout?.takeIf { first >= 0 && it.layoutInput.text.text == text }
+            ?.lineParts(starts[first], starts.getOrNull(last + 1)?.minus(1) ?: text.length)
+            .orEmpty()
+    }
     LaunchedEffect(recited, follow) {
         if (!follow || first < 0) return@LaunchedEffect
         withFrameNanos { }
         layout?.let { requester.showLine(it.getLineTop(it.getLineForOffset(starts[first])), density) }
     }
     Text(
-        text = buildAnnotatedString {
-            append(text)
-            if (first >= 0) addStyle(SpanStyle(background = highlight), starts[first], starts.getOrNull(last + 1)?.minus(1) ?: text.length)
-        },
+        text = text,
         style = textSize.style.copy(fontFamily = font.family),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = if (centered) TextAlign.Center else TextAlign.Justify,
         onTextLayout = { layout = it },
         modifier = Modifier
             .fillMaxWidth()
+            .recitedGlass(parts)
             .bringIntoViewRequester(requester)
             .pointerInput(words, starts) {
                 detectTapGestures(
@@ -240,6 +243,12 @@ private fun RunningWords(
             },
     )
 }
+
+private fun TextLayoutResult.lineParts(start: Int, end: Int): List<Rect> =
+    (getLineForOffset(start)..getLineForOffset(end - 1)).map { line ->
+        val words = getPathForRange(maxOf(start, getLineStart(line)), minOf(end, getLineEnd(line, visibleEnd = true))).getBounds()
+        Rect(words.left, getLineTop(line), words.right, getLineBottom(line))
+    }
 
 private class DrawnLine(val line: MushafLine, val shape: LineShape?)
 
@@ -297,8 +306,9 @@ private fun PageLines(
                 .let { it.size.width / with(it.layoutInput.density) { 100.sp.toPx() } }
         }
     }
-    val firstRecited = lines.indexOfFirst { line -> line is MushafLine.Words && line.words.any { it.ref == recited } }
-    Column(modifier) {
+    val recitedLines = lines.indices.filter { index -> (lines[index] as? MushafLine.Words)?.words.orEmpty().any { it.ref == recited } }
+    val parts = remember(lines) { mutableStateMapOf<Int, Rect>() }
+    Column(modifier.recitedGlass(recitedLines.mapNotNull { parts[it] })) {
         lines.forEachIndexed { index, line ->
             when (line) {
                 is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
@@ -323,7 +333,8 @@ private fun PageLines(
                     line = drawnLines[index].shape,
                     ayahs = line.words.map { it.ref },
                     recited = recited,
-                    follow = follow && index == firstRecited,
+                    follow = follow && index == recitedLines.firstOrNull(),
+                    onRecitedPlaced = { parts[index] = it },
                     onTap = onTap,
                     onAyahLongPress = onAyahLongPress,
                 ) { minOf(it / widest, LARGEST_TEXT * it / MUSHAF_WIDTH) }
@@ -360,16 +371,17 @@ private fun PageLine(
     ayahs: List<AyahRef> = emptyList(),
     recited: AyahRef? = null,
     follow: Boolean = false,
+    onRecitedPlaced: (Rect) -> Unit = {},
     onTap: () -> Unit = {},
     onAyahLongPress: (AyahRef) -> Unit = {},
     fontPx: (width: Float) -> Float,
 ) {
-    val highlight = MaterialTheme.colorScheme.primaryContainer
     val requester = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
     val lineWidth = line?.width ?: MushafShapes.WIDTH
     val lefts = remember(words) { FloatArray(words.size) }
     val rights = remember(words) { FloatArray(words.size) }
+    var top by remember { mutableFloatStateOf(0f) }
     val first = ayahs.indexOfFirst { it == recited }
     val last = ayahs.indexOfLast { it == recited }
     LaunchedEffect(recited, follow) {
@@ -391,6 +403,7 @@ private fun PageLine(
         Modifier
             .fillMaxWidth()
             .aspectRatio(MUSHAF_WIDTH / LINE_HEIGHT * lineWidth / MushafShapes.WIDTH)
+            .onPlaced { top = it.positionInParent().y }
             .bringIntoViewRequester(requester)
             .then(touch)
             .semantics { contentDescription = description }
@@ -428,12 +441,9 @@ private fun PageLine(
                         }
                     }
                 }
-                onDrawBehind {
-                    if (first >= 0) {
-                        drawRoundRect(highlight, Offset(lefts[last], 0f), Size(rights[first] - lefts[last], size.height), CornerRadius(size.height / 6))
-                    }
-                    drawWords()
-                }
+                // The places of the words are only known here.
+                if (first >= 0) onRecitedPlaced(Rect(lefts[last], top, rights[first], top + size.height))
+                onDrawBehind { drawWords() }
             }
     )
 }

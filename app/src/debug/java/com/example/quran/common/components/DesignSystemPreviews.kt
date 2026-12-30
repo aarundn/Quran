@@ -55,6 +55,7 @@ import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranFont
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
+import com.example.quran.domain.model.AyahRef
 import com.example.quran.domain.model.MushafLine
 import com.example.quran.domain.model.MushafPage
 import com.example.quran.domain.model.MushafWord
@@ -170,7 +171,7 @@ fun SettingsPreview() = Sample {
 fun MushafPreview() = Sample {
     var speed by remember { mutableStateOf(AutoScrollSpeed.X1) }
     var playing by remember { mutableStateOf(true) }
-    MushafPage(samplePage.number, samplePage, "سورة الملك", bookmarked = true)
+    MushafPage(samplePage.number, samplePage, "سورة الملك", bookmarked = true, recited = AyahRef(67, 2))
     MushafToolbar({}, {}, {}, {}, {}, bookmarked = true)
     AutoScrollBar(playing, speed, { playing = !playing }, { speed = it }, {}, {}, Modifier.padding(QuranSpacing.lg))
     AutoScrollBar(false, AutoScrollSpeed.X0_5, {}, {}, {}, {}, Modifier.padding(horizontal = QuranSpacing.lg))
@@ -179,7 +180,7 @@ fun MushafPreview() = Sample {
 @Preview(name = "Mushaf, large text", widthDp = 390, locale = "ar")
 @Composable
 fun MushafLargePreview() = Sample {
-    MushafPage(samplePage.number, samplePage, "سورة الملك", textSize = AyahTextSize.Large)
+    MushafPage(samplePage.number, samplePage, "سورة الملك", textSize = AyahTextSize.Large, recited = AyahRef(67, 2))
 }
 
 @Preview(name = "Sheets", widthDp = 390, locale = "ar")
