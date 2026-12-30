@@ -170,7 +170,7 @@ private fun RunningText(
     val font = LocalQuranFont.current
     lines.forEachIndexed { index, line ->
         when (line) {
-            is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
+            is MushafLine.SurahTitle -> SurahTitleFrame(line.surah)
             MushafLine.Basmala -> AyahText(basmala(), textSize, textAlign = TextAlign.Center)
             is MushafLine.Words -> if (lines.getOrNull(index - 1) !is MushafLine.Words) {
                 val words = remember(lines) {
@@ -311,7 +311,7 @@ private fun PageLines(
     Column(modifier.recitedGlass(recitedLines.mapNotNull { parts[it] })) {
         lines.forEachIndexed { index, line ->
             when (line) {
-                is MushafLine.SurahTitle -> SurahTitleFrame("سُورَةُ ${line.surah.name}")
+                is MushafLine.SurahTitle -> SurahTitleFrame(line.surah)
                 MushafLine.Basmala -> PageLine(
                     words = listOf(basmala.forQuranFont(font)),
                     description = basmala,

@@ -14,17 +14,15 @@ import com.example.quran.R
 val PlexArabic = FontFamily(
     Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
     Font(R.font.ibm_plex_sans_arabic_semi_bold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
 )
-
-/**
- * Large titles and names of surahs. The license does not allow sharing the font file, so Git ignores
- * it: a fresh copy of the project needs `res/font/thmanyah_serif_display_bold.otf` added by hand.
- */
-val Thmanyah = FontFamily(Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold))
 
 // The fonts our texts are written for. Their license allows sharing the files, but not changing them.
 val KfgqpcHafs = FontFamily(Font(R.font.kfgqpc_hafs))
 val KfgqpcWarsh = FontFamily(Font(R.font.kfgqpc_warsh))
+
+/** The titles of the surahs as written in the Madinah Mushaf of the King Fahd Complex (QCF4_QBSML). It has no ordinary letters. */
+val SurahTitlesFont = FontFamily(Font(R.font.kfgqpc_surah_titles))
 
 /** Has all the Warsh marks with the usual dots. */
 val ScheherazadeNew = FontFamily(Font(R.font.scheherazade_new))
@@ -39,18 +37,15 @@ enum class QuranFont(val family: FontFamily) {
 private fun TextStyle.ours(weight: FontWeight? = fontWeight) =
     copy(fontFamily = PlexArabic, fontWeight = weight, letterSpacing = 0.sp)
 
-private fun TextStyle.title() =
-    copy(fontFamily = Thmanyah, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
-
 val AppTypography = Typography().run {
     copy(
         displayLarge = displayLarge.ours(),
         displayMedium = displayMedium.ours(),
         displaySmall = displaySmall.ours(),
-        headlineLarge = headlineLarge.title(),
-        headlineMedium = headlineMedium.title(),
-        headlineSmall = headlineSmall.title(),
-        titleLarge = titleLarge.title(),
+        headlineLarge = headlineLarge.ours(FontWeight.Bold),
+        headlineMedium = headlineMedium.ours(FontWeight.Bold),
+        headlineSmall = headlineSmall.ours(FontWeight.Bold),
+        titleLarge = titleLarge.ours(FontWeight.Bold),
         titleMedium = titleMedium.ours(FontWeight.SemiBold),
         titleSmall = titleSmall.ours(FontWeight.SemiBold),
         bodyLarge = bodyLarge.ours(),
@@ -73,7 +68,7 @@ internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
 @Immutable
 data class QuranTypography(
     val surahName: TextStyle = TextStyle(
-        fontFamily = Thmanyah,
+        fontFamily = PlexArabic,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 48.sp,
