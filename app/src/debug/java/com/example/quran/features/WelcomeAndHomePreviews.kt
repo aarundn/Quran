@@ -1,5 +1,6 @@
 package com.example.quran.features
 
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import com.example.quran.features.surah.presentation.details.DetailsState
 import com.example.quran.features.surah.presentation.home.HomeContent
 import com.example.quran.features.surah.presentation.home.HomeState
 import com.example.quran.features.welcome.presentation.getstarted.GetStartedScreen
+import com.example.quran.features.welcome.presentation.getstarted.WelcomePage
 
 private const val NIGHT = 0x21
 
@@ -28,6 +30,21 @@ private const val NIGHT = 0x21
 @Preview(name = "Welcome, English", locale = "en", widthDp = 390, heightDp = 844)
 @Composable
 fun WelcomePreview() = QuranTheme { GetStartedScreen(onStart = {}) }
+
+@Preview(name = "Welcome, listen", locale = "ar", widthDp = 390, heightDp = 844)
+@Composable
+fun WelcomeListenPreview() = WelcomeAt(WelcomePage.Listen)
+
+@Preview(name = "Welcome, prayer", locale = "ar", widthDp = 390, heightDp = 844)
+@Preview(name = "Welcome, prayer, English", locale = "en", widthDp = 390, heightDp = 844)
+@Preview(name = "Welcome, prayer, small phone", locale = "ar", widthDp = 320, heightDp = 568, fontScale = 1.5f)
+@Composable
+fun WelcomePrayerPreview() = WelcomeAt(WelcomePage.Prayer)
+
+@Composable
+private fun WelcomeAt(page: WelcomePage) = QuranTheme {
+    GetStartedScreen(onStart = {}, pagerState = rememberPagerState(page.ordinal) { WelcomePage.entries.size })
+}
 
 @Preview(name = "Home", locale = "ar", widthDp = 390, heightDp = 844)
 @Preview(name = "Home, dark", locale = "ar", widthDp = 390, heightDp = 844, uiMode = NIGHT)
