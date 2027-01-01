@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
+import com.example.quran.common.components.AppName
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranLogo
 import com.example.quran.common.components.openLink
@@ -64,9 +65,10 @@ fun AboutContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             QuranLogo(96.dp)
-            Text(stringResource(R.string.holy_quran), style = type.headlineSmall, color = colors.onSurface)
+            AppName(64.dp)
             Text(stringResource(R.string.app_version, localizedDigits(version)), style = type.bodyMedium, color = colors.onSurfaceVariant)
             Text(stringResource(R.string.about_app), style = type.bodyLarge, color = colors.onSurface, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.dedication), style = type.titleMedium, color = colors.primary, textAlign = TextAlign.Center)
         }
         // TODO: add a contact entry once there is an address for it
         Column(Modifier.glass()) {

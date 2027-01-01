@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
+import com.example.quran.common.components.AppName
 import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
@@ -119,7 +120,7 @@ fun HomeContent(
         QuranScaffold(
             topBar = {
                 QuranTopBar(
-                    title = stringResource(R.string.holy_quran),
+                    title = { AppName(32.dp) },
                     onNavigationClick = { scope.launch { drawerState.open() } },
                     navigationIcon = QuranIcons.Menu,
                     navigationDescription = stringResource(R.string.action_menu),
