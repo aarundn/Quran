@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranIconButton
+import com.example.quran.common.components.glass
 import com.example.quran.common.components.mushaf.ShapedText
 import com.example.quran.common.components.mushaf.rememberMushafShapes
 import com.example.quran.core.ui.icons.QuranIcons
@@ -46,7 +47,7 @@ fun AyahCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier = modifier.fillMaxWidth().cardSurface(playing).padding(QuranSpacing.lg),
+        modifier = modifier.fillMaxWidth().glass(playing).padding(QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,7 +92,7 @@ fun BookmarkCard(
     textSize: AyahTextSize = AyahTextSize.Medium,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().cardSurface().clickable(onClick = onClick).padding(QuranSpacing.lg),
+        modifier = modifier.fillMaxWidth().glass().clickable(onClick = onClick).padding(QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

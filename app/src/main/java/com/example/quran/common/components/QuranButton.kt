@@ -2,6 +2,7 @@ package com.example.quran.common.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -19,10 +20,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.quran.core.ui.theme.LightColors
 import com.example.quran.core.ui.theme.QuranSpacing
 
-enum class QuranButtonType { Primary, Secondary, Tertiary, Text, OnBlueCard }
+enum class QuranButtonType { Primary, Secondary, Tertiary, Text }
 enum class QuranButtonSize(val height: Dp) { Large(48.dp), Medium(40.dp) }
 
 @Composable
@@ -38,23 +38,22 @@ fun QuranButton(
     val colors = MaterialTheme.colorScheme
     val container = when (type) {
         QuranButtonType.Primary -> colors.primary
-        QuranButtonType.Secondary -> colors.secondaryContainer
-        QuranButtonType.OnBlueCard -> LightColors.secondaryContainer
+        QuranButtonType.Secondary -> colors.surface.copy(alpha = 0.45f)
         QuranButtonType.Tertiary, QuranButtonType.Text -> Color.Transparent
     }
     val content = when (type) {
         QuranButtonType.Primary -> colors.onPrimary
-        QuranButtonType.Secondary -> colors.onSecondaryContainer
-        QuranButtonType.OnBlueCard -> LightColors.onSecondaryContainer
-        QuranButtonType.Tertiary -> colors.onSurface
+        QuranButtonType.Secondary, QuranButtonType.Tertiary -> colors.onSurface
         QuranButtonType.Text -> colors.primary
     }
+    val shape = MaterialTheme.shapes.medium
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.3f)
             .heightIn(min = size.height)
-            .clip(MaterialTheme.shapes.large)
+            .clip(shape)
             .background(container)
+            .then(if (type == QuranButtonType.Secondary) Modifier.border(1.5.dp, content, shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = QuranSpacing.sm),
         horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm, Alignment.CenterHorizontally),

@@ -1,6 +1,5 @@
 package com.example.quran.common.components.quran
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +35,7 @@ import com.example.quran.common.components.QuranBottomSheet
 import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.SheetContent
+import com.example.quran.common.components.glass
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
 import kotlin.math.roundToInt
@@ -106,7 +106,7 @@ fun TextSizeSheet(
     val colors = MaterialTheme.colorScheme
     SheetContent(modifier) {
         Text(stringResource(R.string.text_size), style = type.titleLarge, color = colors.onSurface, modifier = Modifier.fillMaxWidth())
-        Column(Modifier.fillMaxWidth().background(colors.primaryContainer, MaterialTheme.shapes.large).padding(QuranSpacing.lg)) {
+        Column(Modifier.fillMaxWidth().glass().padding(QuranSpacing.lg)) {
             AyahText(sample, size, textAlign = TextAlign.Center)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {

@@ -32,7 +32,7 @@ fun QuranBottomSheet(
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = BottomSheetDefaults.ExpandedShape,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = glassBarColor(),
         dragHandle = {
             Box(
                 Modifier

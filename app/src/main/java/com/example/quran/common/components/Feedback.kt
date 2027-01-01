@@ -40,7 +40,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, note: String? = 
     ) {
         Text(
             title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
@@ -63,13 +63,12 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CircleIcon(
-            icon = icon,
-            size = 96.dp,
-            iconSize = 40.dp,
-            container = MaterialTheme.colorScheme.primaryContainer,
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        Box(
+            Modifier.size(96.dp).background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large),
+            contentAlignment = Alignment.Center,
+        ) {
+            QuranIcon(icon, tint = MaterialTheme.colorScheme.onPrimary, size = 40.dp)
+        }
         Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         QuranButton(actionText, onAction, type = actionType)

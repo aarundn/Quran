@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranLogo
+import com.example.quran.common.components.glassBarColor
 import com.example.quran.common.components.quran.QuranMenuItem
 import com.example.quran.core.settings.AppLanguage
 import com.example.quran.core.settings.AppSettings
@@ -43,7 +44,7 @@ enum class DrawerItem(@DrawableRes val icon: Int, @StringRes val label: Int) {
 fun HomeDrawer(settings: AppSettings, recitation: Recitation?, onClick: (DrawerItem) -> Unit) {
     ModalDrawerSheet(
         modifier = Modifier.width(312.dp),
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        drawerContainerColor = glassBarColor(),
     ) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(QuranSpacing.xl),

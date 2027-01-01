@@ -80,11 +80,12 @@
     <!-- Welcome and home -->
     <string name="language_code">ar</string>
     <string name="holy_quran">القرآن الكريم</string>
-    <string name="welcome_read">اقرأ القرآن الكريم</string>
+    <string name="welcome_read">اقـــرأ\nالقرآن الكريم</string>
     <string name="welcome_read_message">بصفحات المصحف كما طُبعت، بروايتي حفص وورش</string>
-    <string name="welcome_listen">استمع وتدبّر</string>
+    <string name="welcome_listen">استمـــع\nوتدبّـــر</string>
     <string name="welcome_listen_message">اختر قارئك، وتابع التلاوة آية آية</string>
-    <string name="welcome_prayer">دعوة لأمي</string>
+    <string name="welcome_reciter">مشاري راشد العفاسي</string>
+    <string name="welcome_prayer">دعـــوة لأمي</string>
     <string name="welcome_prayer_message">صُنع هذا التطبيق بطلب من أمي، وهي مريضة. نرجو منكم الدعاء لها بالشفاء، وأن يحفظها الله هي وأبي.</string>
     <string name="start_reading">ابدأ القراءة</string>
     <string name="continue_where_you_stopped">واصل القراءة من حيث توقفت</string>

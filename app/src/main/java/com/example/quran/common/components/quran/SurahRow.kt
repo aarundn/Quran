@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.common.components.glassRow
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
 
@@ -24,8 +25,10 @@ fun SurahRow(
     details: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    first: Boolean = true,
+    last: Boolean = true,
 ) {
-    Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Column(modifier.fillMaxWidth().glassRow(first, last).clickable(onClick = onClick).padding(horizontal = QuranSpacing.lg)) {
         Row(
             modifier = Modifier.padding(vertical = QuranSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md),
@@ -38,6 +41,6 @@ fun SurahRow(
             }
             QuranIcon(QuranIcons.Forward, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 20.dp)
         }
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        if (!last) HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
     }
 }

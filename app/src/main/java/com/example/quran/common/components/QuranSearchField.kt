@@ -1,7 +1,5 @@
 package com.example.quran.common.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +51,7 @@ fun QuranSearchField(
             Row(
                 modifier = Modifier
                     .heightIn(min = 40.dp)
-                    .background(colors.surface, MaterialTheme.shapes.small)
-                    .border(1.dp, if (focused || value.isNotEmpty()) colors.primary else colors.outlineVariant, MaterialTheme.shapes.small)
+                    .glass(selected = focused || value.isNotEmpty(), shape = MaterialTheme.shapes.medium)
                     .padding(start = QuranSpacing.md),
                 horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,

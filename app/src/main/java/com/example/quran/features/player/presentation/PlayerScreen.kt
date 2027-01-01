@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
 import com.example.quran.common.components.QuranBottomSheet
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.mushaf.SpeedChip
 import com.example.quran.common.components.quran.CurrentAyah
@@ -146,8 +146,7 @@ fun PlayerContent(
     onBookmark: () -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+    QuranScaffold(
         topBar = { QuranTopBar(stringResource(R.string.ayah_playing), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->

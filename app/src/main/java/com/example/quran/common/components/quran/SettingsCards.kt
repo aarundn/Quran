@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.common.components.glass
 import com.example.quran.core.settings.AppTheme
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.BlueCard
@@ -40,7 +41,7 @@ fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit, modifier: 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .cardSurface(selected)
+            .glass(selected)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .heightIn(min = 56.dp)
             .padding(horizontal = QuranSpacing.lg, vertical = QuranSpacing.md),
@@ -57,7 +58,7 @@ fun NumberStyleCard(sample: String, label: String, selected: Boolean, onSelect: 
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = modifier
-            .cardSurface(selected)
+            .glass(selected)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = QuranSpacing.md, vertical = QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs),
@@ -129,7 +130,7 @@ private fun MiniLine(color: Color, width: Float) {
 
 @Composable
 fun LinkGroup(modifier: Modifier = Modifier, rows: @Composable () -> Unit) {
-    Column(modifier.fillMaxWidth().cardSurface()) { rows() }
+    Column(modifier.fillMaxWidth().glass()) { rows() }
 }
 
 @Composable

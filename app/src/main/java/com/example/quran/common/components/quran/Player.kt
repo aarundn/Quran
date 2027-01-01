@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,8 @@ import com.example.quran.common.components.CircleIcon
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.common.components.QuranProgressBar
+import com.example.quran.common.components.glassBar
+import com.example.quran.common.components.glassPaint
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.BlueCard
@@ -66,7 +69,7 @@ fun MiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             .shadow(16.dp)
-            .background(MaterialTheme.colorScheme.surface)
+            .glassBar()
             .clickable(onClick = onOpen)
             .navigationBarsPadding()
             .padding(QuranSpacing.lg),
@@ -88,15 +91,19 @@ fun MiniPlayer(
 
 @Composable
 fun PlayerCover(surahName: String, modifier: Modifier = Modifier) {
+    val paint = glassPaint()
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(184.dp)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(BlueCard)
-            .starRipple(144.dp to 1f, 208.dp to 0.28f, 288.dp to 0.16f, 384.dp to 0.09f),
+            .drawBehind {
+                // Lower than the cover, so that the edge of the screen's content does not cut it.
+                with(paint) { light(center.copy(y = center.y + 40.dp.toPx()), 148.dp.toPx()) }
+            },
         contentAlignment = Alignment.Center,
     ) {
+        Box(Modifier.size(184.dp).background(BlueCard, CircleShape))
+        QuranIcon(QuranIcons.StarFrame, tint = OnBlueCard, size = 144.dp)
         Text(
             surahName,
             style = if (surahName.length <= 6) QuranTheme.typography.surahName else MaterialTheme.typography.titleLarge,
@@ -124,8 +131,8 @@ fun NowPlaying(
         }
         if (onBookmark != null) CircleIcon(
             icon = if (bookmarked) QuranIcons.BookmarkFilled else QuranIcons.Bookmark,
-            container = colors.secondaryContainer,
-            tint = if (bookmarked) colors.primary else colors.onSecondaryContainer,
+            container = colors.primary.copy(alpha = 0.12f),
+            tint = if (bookmarked) colors.primary else colors.onSurface,
             contentDescription = stringResource(if (bookmarked) R.string.action_remove_bookmark else R.string.action_bookmark),
             onClick = onBookmark,
         )
@@ -253,7 +260,7 @@ fun ReciterChip(name: String, onClick: () -> Unit, modifier: Modifier = Modifier
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             .clickable(onClick = onClick)
             .padding(horizontal = QuranSpacing.md, vertical = QuranSpacing.sm),
         horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm),

@@ -1,7 +1,6 @@
 package com.example.quran.common.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +33,6 @@ fun QuranTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .heightIn(min = 56.dp)
             .padding(horizontal = QuranSpacing.sm),

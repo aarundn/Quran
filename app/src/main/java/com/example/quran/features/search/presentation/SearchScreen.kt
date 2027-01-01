@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,13 +41,15 @@ import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonSize
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.QuranIcon
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranSearchField
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
+import com.example.quran.common.components.glass
+import com.example.quran.common.components.glassRow
 import com.example.quran.common.components.message
 import com.example.quran.common.components.quran.AyahText
 import com.example.quran.common.components.quran.SurahRow
-import com.example.quran.common.components.quran.cardSurface
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.common.components.title
 import com.example.quran.core.ui.icons.QuranIcons
@@ -102,8 +104,7 @@ fun SearchContent(
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+    QuranScaffold(
         topBar = {
             Column {
                 QuranTopBar(stringResource(R.string.action_search), onBack)
@@ -150,9 +151,14 @@ private fun RecentList(recent: List<String>, onSelect: (String) -> Unit, onClear
                 QuranButton(stringResource(R.string.action_clear), onClear, type = QuranButtonType.Text, size = QuranButtonSize.Medium)
             }
         }
-        items(recent, key = { it }) { search ->
+        itemsIndexed(recent, key = { _, search -> search }) { index, search ->
             Row(
-                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onSelect(search) }.heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassRow(first = index == 0, last = index == recent.lastIndex)
+                    .clickable(role = Role.Button) { onSelect(search) }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = QuranSpacing.lg),
                 horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -173,9 +179,16 @@ private fun ResultList(
 ) {
     LazyColumn(modifier, contentPadding = PaddingValues(QuranSpacing.lg)) {
         if (results.surahs.isNotEmpty()) {
-            item { SectionHeader(stringResource(R.string.surahs), note = resultCount(results.surahs.size)) }
-            items(results.surahs, key = { it.number }) { surah ->
-                SurahRow(surah.number, surahTitle(surah.name, surah.englishName), surahDetails(surah), onClick = { onOpen(surah.number, 1) })
+            item { SectionHeader(stringResource(R.string.surahs), Modifier.padding(bottom = QuranSpacing.md), note = resultCount(results.surahs.size)) }
+            itemsIndexed(results.surahs, key = { _, surah -> surah.number }) { index, surah ->
+                SurahRow(
+                    number = surah.number,
+                    name = surahTitle(surah.name, surah.englishName),
+                    details = surahDetails(surah),
+                    onClick = { onOpen(surah.number, 1) },
+                    first = index == 0,
+                    last = index == results.surahs.lastIndex,
+                )
             }
         }
         if (results.loading) {
@@ -211,7 +224,7 @@ private fun AyahResult(match: AyahMatch, textSize: AyahTextSize, onClick: () -> 
         modifier = Modifier
             .padding(bottom = QuranSpacing.md)
             .fillMaxWidth()
-            .cardSurface()
+            .glass()
             .clickable(onClick = onClick)
             .padding(QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),
