@@ -1,0 +1,83 @@
+@font-face { font-family: Plex; src: url(fonts/ibm_plex_sans_arabic_regular.ttf); font-display: swap; }
+@font-face { font-family: Plex; font-weight: 700; src: url(fonts/ibm_plex_sans_arabic_bold.ttf); font-display: swap; }
+
+:root { --primary: #3B86FE; --surface: #FEFEFE; --text: #1F2937; --soft: #4B5563; }
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--surface); color: var(--text); font: 18px/1.9 Plex, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+p { color: var(--soft); max-width: 30em; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+section { padding: 88px max(20px, calc(50vw - 540px)); position: relative; }
+
+.title { width: auto; height: clamp(80px, 11vw, 128px); object-fit: contain; }
+.lead { font-size: 24px; font-weight: 700; color: var(--primary); }
+
+.hero, .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.words { display: grid; gap: 16px; justify-items: start; }
+.hero {
+  padding-block: 56px 96px;
+  background:
+    radial-gradient(circle 620px at 100% 0, rgb(59 134 254 / .30), transparent),
+    radial-gradient(circle 560px at 0 100%, rgb(59 134 254 / .24), transparent);
+}
+.hero .title { height: clamp(185px, 23vw, 270px); margin-block: -8px -40px; }
+
+.button { display: inline-block; padding: 10px 24px; border: 0; border-radius: 12px; background: #1D5FCB; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.button:disabled { opacity: .6; cursor: default; }
+
+form { width: 100%; max-width: 480px; display: grid; gap: 8px; margin-top: 12px; }
+label { font-weight: 700; }
+.join { display: flex; flex-wrap: wrap; gap: 8px; }
+.join input { flex: 1 1 220px; min-width: 0; padding: 10px 16px; border: 1.5px solid rgb(59 134 254 / .55); border-radius: 12px; background: #fff; color: inherit; font: inherit; }
+.join .button { flex: 0 1 auto; }
+.join input:focus-visible, .button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.note { font-size: 15px; }
+.note:empty { display: none; }
+.note[role=status] { font-weight: 700; color: #1D5FCB; }
+.note.failed { color: #B42318; }
+.trap { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.art { position: relative; display: grid; justify-items: center; }
+.sun { position: absolute; width: 300px; aspect-ratio: 1; border-radius: 50%; background: var(--primary); top: 12%; left: 4%; box-shadow: 0 0 120px 10px rgb(59 134 254 / .4); }
+.phone {
+  position: relative; width: min(300px, 78vw); padding: 7px; border-radius: 38px;
+  background: linear-gradient(135deg, #fff, #94BDFF 30%, #DCE9FF 60%, #fff);
+  box-shadow: 0 0 0 1px rgb(59 134 254 / .4), 0 24px 60px rgb(20 50 110 / .25);
+}
+.phone img { border-radius: 31px; }
+
+.how { text-align: center; }
+.how .title { margin-inline: auto; }
+.how ol { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; justify-items: center; }
+.how li { position: relative; }
+.how li .phone { width: min(260px, 78vw); margin-inline: auto; }
+.how li p { max-width: 17em; margin-inline: auto; }
+.how h3 { font-size: 22px; margin-top: 24px; }
+.line { position: absolute; inset-inline: 0; top: 330px; width: 100%; height: 300px; fill: none; stroke: var(--primary); stroke-width: 5; }
+.line path { vector-effect: non-scaling-stroke; }
+
+.split .sun { left: auto; right: 4%; top: 30%; }
+.night { background: radial-gradient(circle 620px at 0 0, rgb(98 158 254 / .30), transparent), #010101; }
+.night .sun { background: #629EFE; }
+.night p { color: #C3C9D2; }
+.night .phone { background: linear-gradient(135deg, #8FB6F5, #1C2F52 35%, #16243F 65%, #8FB6F5); }
+
+.mother { background: #1D5FCB; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.mother p { color: #fff; font-size: 20px; }
+
+footer { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: center; padding: 32px 20px; }
+footer span { font-weight: 700; }
+
+.privacy { max-width: 720px; margin: auto; padding: 56px 20px; }
+.privacy h2 { font-size: 22px; margin-top: 32px; }
+.privacy p { max-width: none; }
+
+@media (max-width: 800px) {
+  section { padding-block: 64px; }
+  .hero, .split, .how ol { grid-template-columns: 1fr; }
+  .how ol { gap: 56px; }
+  .line { display: none; }
+  .sun { width: 240px; }
+}
