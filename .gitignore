@@ -16,3 +16,7 @@ local.properties
 
 # Licensed fonts: may be used in the app, but the files must not be shared. See Type.kt.
 /app/src/main/res/font/thmanyah_*.otf
+
+# Secrets of the landing page
+/landing/.env*
+/landing/.vercel

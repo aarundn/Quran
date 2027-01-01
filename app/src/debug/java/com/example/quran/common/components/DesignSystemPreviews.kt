@@ -70,7 +70,7 @@ private const val AYAH_SHARH = "إِنَّ مَعَ الۡعُسۡرِ يُسۡ�
 fun BasicsPreview() = Sample {
     var tab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
-    QuranTopBar("القرآن الكريم", {}, navigationIcon = QuranIcons.Menu) { TopBarAction(QuranIcons.Search, "بحث") {} }
+    QuranTopBar({ AppName(32.dp) }, {}, navigationIcon = QuranIcons.Menu) { TopBarAction(QuranIcons.Search, "بحث") {} }
     QuranTopBar("سورة الملك", {}) {
         TopBarAction(QuranIcons.TextSize, "حجم الخط") {}
         TopBarAction(QuranIcons.Search, "بحث") {}

@@ -9,15 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
+import com.example.quran.common.components.AppName
 import com.example.quran.common.components.QuranLogo
 import com.example.quran.common.components.glassBarColor
 import com.example.quran.common.components.quran.QuranMenuItem
@@ -56,11 +55,7 @@ fun HomeDrawer(settings: AppSettings, recitation: Recitation?, onClick: (DrawerI
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 QuranLogo(48.dp)
-                Text(
-                    stringResource(R.string.holy_quran),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                AppName(36.dp)
             }
             DrawerItem.entries.forEach { item ->
                 QuranMenuItem(

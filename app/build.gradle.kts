@@ -14,7 +14,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.quran"
+        applicationId = "com.aarundn.qurrah"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

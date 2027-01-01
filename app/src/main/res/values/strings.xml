@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">القرآن الكريم</string>
+    <string name="app_name">قُرّة</string>
     <string name="asslamualaikum">السلام عليكم</string>
     <string name="no_data">لا توجد بيانات</string>
 
@@ -179,6 +179,7 @@
 
     <!-- About -->
     <string name="app_version">الإصدار %1$s</string>
+    <string name="dedication">إلى أمي، قُرّة عيني</string>
     <string name="about_app">تطبيق لقراءة القرآن الكريم والاستماع إلى تلاوته وحفظ آياتك المفضلة.</string>
     <string name="rate_app">تقييم التطبيق</string>
     <string name="share_app">مشاركة التطبيق</string>
