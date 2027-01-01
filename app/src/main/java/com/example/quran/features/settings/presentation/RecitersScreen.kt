@@ -1,6 +1,5 @@
 package com.example.quran.features.settings.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +38,7 @@ import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SkeletonBlock
 import com.example.quran.common.components.quran.ReciterRow
 import com.example.quran.common.components.quran.localizedDigits
+import com.example.quran.common.components.screenLight
 import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.domain.model.Recitation
@@ -67,7 +67,7 @@ fun RecitersContent(
     var riwaya by rememberSaveable { mutableStateOf(settings.riwaya) }
     var query by rememberSaveable { mutableStateOf("") }
     val recitations = state.recitations(riwaya)
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).imePadding()) {
+    Column(Modifier.fillMaxSize().screenLight().imePadding()) {
         QuranTopBar(stringResource(R.string.choose_reciter), onBack)
         QuranTabs(Riwaya.entries.map { stringResource(it.label) }, riwaya.ordinal, { riwaya = Riwaya.entries[it] })
         when {

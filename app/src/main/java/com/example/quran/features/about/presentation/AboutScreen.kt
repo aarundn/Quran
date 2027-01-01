@@ -23,7 +23,7 @@ import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranLogo
 import com.example.quran.common.components.openLink
-import com.example.quran.common.components.quran.cardSurface
+import com.example.quran.common.components.glass
 import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.common.components.shareText
 import com.example.quran.core.ui.icons.QuranIcons
@@ -69,11 +69,11 @@ fun AboutContent(
             Text(stringResource(R.string.about_app), style = type.bodyLarge, color = colors.onSurface, textAlign = TextAlign.Center)
         }
         // TODO: add a contact entry once there is an address for it
-        Column(Modifier.cardSurface()) {
+        Column(Modifier.glass()) {
             AboutRow(QuranIcons.StarFrame, stringResource(R.string.rate_app), onRate)
             AboutRow(QuranIcons.Share, stringResource(R.string.share_app), onShare)
         }
-        Column(Modifier.cardSurface()) {
+        Column(Modifier.glass()) {
             AboutRow(QuranIcons.Privacy, stringResource(R.string.privacy), onPrivacy)
             AboutRow(QuranIcons.Book, stringResource(R.string.sources), onSources)
         }

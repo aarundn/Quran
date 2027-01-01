@@ -7,17 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.core.ui.theme.QuranSpacing
 
 @Composable
 fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+    QuranScaffold(
         topBar = { QuranTopBar(title, onBack) },
     ) { innerPadding ->
         Column(

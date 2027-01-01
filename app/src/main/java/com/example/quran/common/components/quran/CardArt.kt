@@ -12,53 +12,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.core.ui.icons.QuranIcons
-import com.example.quran.core.ui.theme.OnBlueCard
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-internal fun Modifier.starRipple(vararg rings: Pair<Dp, Float>, centerFromCorner: Dp? = null): Modifier {
-    // One painter for each ring: a painter keeps only the last size it was drawn at.
-    val stars = rings.map { painterResource(QuranIcons.StarFrame) }
-    return drawBehind {
-        val corner = centerFromCorner?.toPx()
-        val x = when {
-            corner == null -> size.width / 2
-            layoutDirection == LayoutDirection.Rtl -> corner
-            else -> size.width - corner
-        }
-        val y = corner ?: (size.height / 2)
-        rings.forEachIndexed { i, (diameter, alpha) ->
-            val star = Size(diameter.toPx(), diameter.toPx() * 36 / 37)
-            translate(x - star.width / 2, y - star.height / 2) {
-                with(stars[i]) { draw(star, alpha, ColorFilter.tint(OnBlueCard)) }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Modifier.numberRipple(): Modifier =
-    starRipple(112.dp to 0.28f, 176.dp to 0.16f, 256.dp to 0.09f, centerFromCorner = 52.dp)
-
-@Composable
 internal fun SurahNumberStar(number: Int, modifier: Modifier = Modifier) {
-    Box(modifier.size(72.dp), contentAlignment = Alignment.Center) {
-        QuranIcon(QuranIcons.StarFrame, tint = OnBlueCard, size = 72.dp)
-        Text(localizedDigits(number), style = MaterialTheme.typography.titleLarge, color = OnBlueCard)
+    Box(modifier.size(64.dp), contentAlignment = Alignment.Center) {
+        QuranIcon(QuranIcons.StarFrame, tint = MaterialTheme.colorScheme.primary, size = 64.dp)
+        Text(localizedDigits(number), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

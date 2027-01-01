@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.Role
 import com.example.quran.R
 import com.example.quran.common.components.SectionHeader
 import com.example.quran.common.components.openLink
-import com.example.quran.common.components.quran.cardSurface
+import com.example.quran.common.components.glass
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.features.settings.presentation.SettingsPage
 
@@ -45,7 +45,7 @@ fun SourcesScreen(onBack: () -> Unit) {
     SettingsPage(stringResource(R.string.sources), onBack) {
         Source.entries.groupBy { it.group }.forEach { (group, sources) ->
             SectionHeader(stringResource(group.title))
-            Column(Modifier.cardSurface()) {
+            Column(Modifier.glass()) {
                 sources.forEach { source -> SourceRow(source, onClick = { context.openLink(source.url) }) }
             }
         }

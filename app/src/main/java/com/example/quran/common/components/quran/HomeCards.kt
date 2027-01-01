@@ -1,6 +1,5 @@
 package com.example.quran.common.components.quran
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,22 +12,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.quran.R
+import com.example.quran.common.components.FolderCard
 import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranButtonSize
 import com.example.quran.common.components.QuranButtonType
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranProgressBar
+import com.example.quran.common.components.glass
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
-import com.example.quran.core.ui.theme.BlueCard
-import com.example.quran.core.ui.theme.OnBlueCard
 import com.example.quran.core.ui.theme.QuranSpacing
 import com.example.quran.core.ui.theme.QuranTheme
 import com.example.quran.domain.model.DownloadState
@@ -42,31 +40,21 @@ fun LastReadCard(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.blueCard().numberRipple().padding(QuranSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
-    ) {
+    FolderCard(QuranIcons.Book, stringResource(R.string.last_read), modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    QuranIcon(QuranIcons.Book, tint = OnBlueCard, size = 20.dp)
-                    Text(stringResource(R.string.last_read), style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
-                }
-                Text(surahName, style = MaterialTheme.typography.headlineSmall, color = OnBlueCard)
-            }
+            Text(
+                surahName,
+                style = QuranTheme.typography.surahName,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
             SurahNumberStar(surahNumber)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            QuranButton(
-                stringResource(R.string.continue_reading),
-                onContinue,
-                Modifier.weight(1f),
-                type = QuranButtonType.OnBlueCard,
-                size = QuranButtonSize.Medium,
-            )
+            QuranButton(stringResource(R.string.continue_reading), onContinue, Modifier.weight(1f), size = QuranButtonSize.Medium)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm)) {
-                Text(position, style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
-                QuranProgressBar({ progress }, height = 4.dp, color = OnBlueCard, trackColor = OnBlueCard.copy(alpha = 0.35f))
+                Text(position, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                QuranProgressBar({ progress }, height = 4.dp, trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
             }
         }
     }
@@ -77,8 +65,7 @@ fun MushafEntryCard(title: String, details: String, action: String, onClick: () 
     Box(
         modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .glass()
             .clickable(onClick = onClick)
     ) {
         OpenMushafArt(Modifier.align(Alignment.BottomEnd).padding(end = QuranSpacing.lg))
@@ -116,14 +103,16 @@ fun SurahBanner(
     download: DownloadState = DownloadState.NotDownloaded,
     onDownload: () -> Unit = {},
 ) {
-    Column(
-        modifier = modifier.blueCard().numberRipple().padding(QuranSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
-    ) {
+    FolderCard(QuranIcons.Book, stringResource(R.string.holy_quran), modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(QuranSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-                Text(surahName, style = QuranTheme.typography.surahName, color = OnBlueCard, modifier = Modifier.semantics { heading() })
-                Text(details, style = MaterialTheme.typography.bodyMedium, color = OnBlueCard)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    surahName,
+                    style = QuranTheme.typography.surahName,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             SurahNumberStar(surahNumber)
         }
@@ -132,7 +121,6 @@ fun SurahBanner(
                 stringResource(if (playing) R.string.action_pause else R.string.play_surah),
                 onPlay,
                 Modifier.weight(1f),
-                type = QuranButtonType.OnBlueCard,
                 size = QuranButtonSize.Medium,
                 leadingIcon = if (playing) QuranIcons.Pause else QuranIcons.Play,
             )
@@ -151,7 +139,7 @@ private fun DownloadButton(state: DownloadState, onClick: () -> Unit) = QuranBut
         DownloadState.Failed -> stringResource(R.string.action_retry)
     },
     onClick = onClick,
-    type = QuranButtonType.OnBlueCard,
+    type = QuranButtonType.Secondary,
     size = QuranButtonSize.Medium,
     leadingIcon = when (state) {
         is DownloadState.Downloading -> QuranIcons.Close
@@ -168,6 +156,3 @@ private fun DownloadButton(state: DownloadState, onClick: () -> Unit) = QuranBut
 fun Basmala(modifier: Modifier = Modifier) {
     AyahText(basmala(), AyahTextSize.Medium, modifier, TextAlign.Center)
 }
-
-@Composable
-private fun Modifier.blueCard(): Modifier = fillMaxWidth().clip(MaterialTheme.shapes.large).background(BlueCard)

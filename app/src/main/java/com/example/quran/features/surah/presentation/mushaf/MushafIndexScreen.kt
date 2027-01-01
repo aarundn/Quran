@@ -2,13 +2,13 @@ package com.example.quran.features.surah.presentation.mushaf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -89,21 +89,29 @@ private fun IndexList(places: List<MushafPlace>, tab: Int, currentPage: Int, onO
     val listState = rememberLazyListState(places.indexOfLast { it.page <= currentPage }.coerceAtLeast(0))
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().padding(horizontal = QuranSpacing.lg),
-        contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = QuranSpacing.lg,
+            end = QuranSpacing.lg,
+            top = QuranSpacing.lg,
+            bottom = QuranSpacing.lg + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        ),
     ) {
-        items(places) { place -> IndexRow(place, tab, onClick = { onOpenPage(place.page) }) }
+        itemsIndexed(places) { index, place ->
+            IndexRow(place, tab, onClick = { onOpenPage(place.page) }, first = index == 0, last = index == places.lastIndex)
+        }
     }
 }
 
 @Composable
-private fun IndexRow(place: MushafPlace, tab: Int, onClick: () -> Unit) {
+private fun IndexRow(place: MushafPlace, tab: Int, onClick: () -> Unit, first: Boolean, last: Boolean) {
     val surah = surahTitle(place.surah.name, place.surah.englishName)
     val juz = stringResource(R.string.juz_name, localizedDigits(place.juz))
     val page = stringResource(R.string.page_name, localizedDigits(place.page))
-    when (tab) {
-        0 -> SurahRow(place.surah.number, surah, stringResource(R.string.surah_details, surahDetails(place.surah), page), onClick)
-        1 -> SurahRow(place.juz, juz, stringResource(R.string.surah_details, surah, page), onClick)
-        else -> SurahRow(place.page, page, stringResource(R.string.surah_details, surah, juz), onClick)
+    val (number, name, details) = when (tab) {
+        0 -> Triple(place.surah.number, surah, stringResource(R.string.surah_details, surahDetails(place.surah), page))
+        1 -> Triple(place.juz, juz, stringResource(R.string.surah_details, surah, page))
+        else -> Triple(place.page, page, stringResource(R.string.surah_details, surah, juz))
     }
+    SurahRow(number, name, details, onClick, first = first, last = last)
 }

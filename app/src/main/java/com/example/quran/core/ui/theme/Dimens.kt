@@ -16,4 +16,4 @@ object QuranSpacing {
     val huge = 48.dp
 }
 
-val AppShapes = Shapes(extraLarge = RoundedCornerShape(20.dp))
+val AppShapes = Shapes(large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(20.dp))

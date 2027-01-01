@@ -14,5 +14,5 @@
 .cxx
 local.properties
 
-# Licensed font: may be used in the app, but its file must not be shared. See Type.kt.
-/app/src/main/res/font/thmanyah_serif_display_bold.otf
+# Licensed fonts: may be used in the app, but the files must not be shared. See Type.kt.
+/app/src/main/res/font/thmanyah_*.otf

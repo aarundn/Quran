@@ -2,8 +2,12 @@
 // "Arabic Design System" file. Only adds content to a blank divider page, and
 // only ever deletes nodes that it created itself (tagged with plugin data).
 
-const TAG = 'quran-generated';
-const PAGES = ['4:9', '4:10']; // the two blank divider pages
+// "Build glass style" draws the same screens in the style of the glass-style skill, on the other blank page.
+const GLASS = figma.command === 'glass';
+if (GLASS) figma.skipInvisibleInstanceChildren = true; // much faster searches
+const TAG = GLASS ? 'quran-glass' : 'quran-generated';
+const PAGES = GLASS ? ['4:10'] : ['4:9', '4:10']; // the two blank divider pages
+const STYLE_PREFIX = GLASS ? 'Quran Glass/' : 'Quran/';
 const W = 390;
 const H = 844;
 const INNER = 358;
@@ -139,6 +143,8 @@ const SURAH_TITLE = 'سُورَةُ المُلۡكِ';
 const PAGE_W = 362; // text width of a Mushaf page
 const LINE_H = 40;  // every page has 15 lines of this height
 
+const SHEET = GLASS ? { speed: 320, size: 392, notice: 344, check: 464 } : { speed: 296, size: 352, notice: 320, check: 424 };
+
 let step = 'starting';
 let page = null;
 let before = null;           // ids on the page before this run; never deleted on failure
@@ -192,24 +198,26 @@ async function loadFonts() {
   for (const c of [['IBM Plex Sans Arabic', 'SemiBold'], ['IBM Plex Sans Arabic', 'Semi Bold'], ['Noto Sans Arabic', 'SemiBold']]) {
     if (!uiFont && has(c[0], c[1]) && has(c[0], 'Regular')) uiFont = { family: c[0], regular: 'Regular', strong: c[1], native: c[0] === 'IBM Plex Sans Arabic' };
   }
+  if (GLASS) useThmanyah(all);
   if (!uiFont) throw new Error('Neither IBM Plex Sans Arabic nor Noto Sans Arabic is available.');
   uiFont.ayah = pick([['Amiri Quran', 'Regular'], ['Amiri', 'Regular'], ['Scheherazade New', 'Regular']]);
   // Titles use the font of the logo. It is too fine for small text and lacks some Quran marks.
-  uiFont.title = findTitleFont(all) || { family: uiFont.family, style: uiFont.strong };
+  if (!GLASS) uiFont.title = findTitleFont(all) || { family: uiFont.family, style: uiFont.strong };
   await figma.loadFontAsync({ family: uiFont.family, style: uiFont.regular });
   await figma.loadFontAsync({ family: uiFont.family, style: uiFont.strong });
   await figma.loadFontAsync(uiFont.ayah);
   await figma.loadFontAsync(uiFont.title);
+  if (GLASS) await figma.loadFontAsync(uiFont.strongTitle);
 }
 
 async function makeStyles() {
   step = 'creating text styles';
   const existing = await figma.getLocalTextStylesAsync();
   const add = async function (key, name, font, size, lineHeight, bind) {
-    let s = existing.find(function (e) { return e.name === 'Quran/' + name; });
+    let s = existing.find(function (e) { return e.name === STYLE_PREFIX + name; });
     // A reused style may still use a font from an earlier run.
     if (s) await figma.loadFontAsync(s.fontName);
-    else { s = figma.createTextStyle(); s.name = 'Quran/' + name; newStyles.push(s); }
+    else { s = figma.createTextStyle(); s.name = STYLE_PREFIX + name; newStyles.push(s); }
     s.fontName = font;
     s.fontSize = size;
     s.lineHeight = { unit: 'PIXELS', value: lineHeight };
@@ -222,10 +230,18 @@ async function makeStyles() {
   const ui = async function (key, name, size, strong) {
     await add(key, name, { family: uiFont.family, style: strong ? uiFont.strong : uiFont.regular }, size, TYPE[size][2], true);
   };
-  await add('h4', 'Heading/h4', uiFont.title, 32, 40, true);
-  await add('h5', 'Heading/h5', uiFont.title, 24, 32, true);
-  await add('lgb', 'Body/lg-strong', uiFont.title, 20, 28, true);
-  await ui('mdb', 'Body/md-strong', 16, true);
+  if (GLASS) {
+    await add('display', 'Display', uiFont.title, 52, 68, false);
+    await add('h4', 'Heading/h4', uiFont.title, 40, 56, false);
+    await add('h5', 'Heading/h5', uiFont.title, 28, 40, false);
+    await add('lgb', 'Body/lg-strong', uiFont.title, 22, 32, false);
+    await add('mdb', 'Body/md-strong', uiFont.strongTitle, 18, 28, false);
+  } else {
+    await add('h4', 'Heading/h4', uiFont.title, 32, 40, true);
+    await add('h5', 'Heading/h5', uiFont.title, 24, 32, true);
+    await add('lgb', 'Body/lg-strong', uiFont.title, 20, 28, true);
+    await ui('mdb', 'Body/md-strong', 16, true);
+  }
   await ui('md', 'Body/md', 16, false);
   await ui('smb', 'Body/sm-strong', 14, true);
   await ui('sm', 'Body/sm', 14, false);
@@ -272,6 +288,8 @@ async function text(content, style, color, align, name) {
 
 // Auto-layout frame. Rows take their children in reading order (right to left).
 function box(dir, o, kids) {
+  const look = GLASS ? glassLook(o) : null;
+  if (look && look.options) o = Object.assign({}, o, look.options);
   const f = figma.createFrame();
   f.name = o.name || 'Group';
   f.layoutMode = dir === 'H' ? 'HORIZONTAL' : 'VERTICAL';
@@ -292,6 +310,7 @@ function box(dir, o, kids) {
     }
   }
   if (o.stroke) { f.strokes = [paint(o.stroke)]; f.strokeWeight = 1; f.strokeAlign = 'INSIDE'; }
+  if (look && look.kind) glass(f, look.kind);
   f.primaryAxisAlignItems = o.just || (dir === 'H' ? 'MAX' : 'MIN');
   f.counterAxisAlignItems = o.al || (dir === 'H' ? 'CENTER' : 'MAX');
   const ordered = dir === 'H' ? kids.slice().reverse() : kids;
@@ -458,6 +477,7 @@ async function medallion(number, size, style) {
 }
 
 async function circle(size, bg, child) {
+  if (GLASS && bg === 'priBg') { recolor(child, 'white'); return box('H', { name: 'icon tile', w: size, h: size, r: size > 48 ? 20 : 12, fill: 'pri', just: 'CENTER' }, [child]); }
   return box('H', { name: 'circle', w: size, h: size, r: 99, fill: bg, just: 'CENTER' }, [child]);
 }
 
@@ -491,6 +511,7 @@ async function button(label, type, size, iconName) {
   if (iconName) props['LeadingIcon#50:0'] = ICON[iconName];
   const b = await ds('40:74883', ['Type=' + type, 'Size=' + size, 'State=Default'], props, iconName ? (type === 'Primary' ? 'white' : 'heading') : null);
   b.name = 'Button';
+  if (GLASS) glassButton(b, type);
   return b;
 }
 
@@ -503,6 +524,7 @@ async function searchField(value, state, clear) {
   }, 'muted');
   i.name = 'Search field';
   i.resize(INNER, i.height);
+  if (GLASS) glassField(i);
   return i;
 }
 
@@ -514,6 +536,356 @@ async function progress(variant) {
   }
   i.name = 'Progress';
   return i;
+}
+
+// ---------- glass style ----------
+// Frosted glass over soft light, with Thmanyah for all text. The colors are still
+// the variables of the design system, so the dark theme follows by itself.
+
+const GRAIN = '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';
+const QUIET = /Mushaf|[Ss]croll|Check - (listening|mistake)/; // the pages of the Mushaf: a plain background
+const LISTS = ['Surah list', 'Results', 'Juz list', 'Recent searches'];
+let quiet = false;
+let grainHash = null;
+
+// The font files are licensed for use, not for sharing: they have to be installed on the computer.
+function useThmanyah(all) {
+  const need = function (family, style) {
+    const f = all.find(function (x) { return x.family.toLowerCase() === family && x.style === style; });
+    if (!f) throw new Error('Figma cannot see "' + family + '" ' + style + '. Install it, restart the Figma desktop app and try again.');
+    return f;
+  };
+  const regular = need('thmanyah serif text', 'Regular');
+  need('thmanyah serif text', 'Bold');
+  uiFont = { family: regular.family, regular: 'Regular', strong: 'Bold', native: false };
+  uiFont.title = need('thmanyah serif display', 'Black');
+  uiFont.strongTitle = need('thmanyah serif display', 'Bold');
+}
+
+// Figma ignores the opacity of a paint whose color is a variable. See-through paints use the value of
+// the variable instead, and `darkTints` changes them on the dark screens.
+const tintColors = {}; // key -> { light, dark }
+async function loadTints() {
+  step = 'reading the colors for the glass';
+  const tokens = await figma.variables.getVariableCollectionByIdAsync(vars[COLOR.bg].variableCollectionId);
+  for (const key of ['bg', 'pri', 'heading']) {
+    tintColors[key] = {};
+    for (const name of ['light', 'dark']) {
+      const mode = tokens.modes.find(function (m) { return m.name.toLowerCase() === name; });
+      if (!mode) throw new Error('The design system colors have no "' + name + '" mode.');
+      let value = vars[COLOR[key]].valuesByMode[mode.modeId];
+      while (value.type === 'VARIABLE_ALIAS') {
+        const v = await figma.variables.getVariableByIdAsync(value.id);
+        value = v.valuesByMode[mode.modeId] || Object.values(v.valuesByMode)[0];
+      }
+      tintColors[key][name] = { r: value.r, g: value.g, b: value.b };
+    }
+  }
+}
+function tint(key, opacity) {
+  return opacity === 1 ? paint(key) : { type: 'SOLID', color: tintColors[key].light, opacity: opacity };
+}
+function darkTints(root) {
+  const near = function (a, b) { return Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.01; };
+  const swap = function (p) {
+    if (p.type === 'GRADIENT_LINEAR') return Object.assign({}, p, { opacity: 0.35 }); // the white shine of the edges
+    if (p.type !== 'SOLID' || (p.boundVariables && p.boundVariables.color)) return p;
+    const key = Object.keys(tintColors).find(function (k) { return near(p.color, tintColors[k].light); });
+    return key ? Object.assign({}, p, { color: tintColors[key].dark }) : p;
+  };
+  for (const n of root.findAll(function (x) { return 'fills' in x; })) {
+    for (const side of ['fills', 'strokes']) {
+      if (!Array.isArray(n[side]) || !n[side].length) continue;
+      const next = n[side].map(swap);
+      if (JSON.stringify(next) !== JSON.stringify(n[side])) n[side] = next;
+    }
+  }
+}
+function fade(stops, transform, type) {
+  return { type: type || 'GRADIENT_LINEAR', gradientTransform: transform, gradientStops: stops.map(function (s) { return { position: s[0], color: { r: 1, g: 1, b: 1, a: s[1] } }; }) };
+}
+// 'card', 'selected', or 'bar' for bars and sheets, which cover other content and so are less clear.
+function glass(node, kind) {
+  if (!grainHash) grainHash = figma.createImage(figma.base64Decode(GRAIN)).hash;
+  const bar = kind === 'bar';
+  node.fills = [
+    tint('bg', bar ? 0.93 : 0.5), tint('pri', kind === 'selected' ? 0.2 : bar ? 0.06 : 0.1),
+    { type: 'IMAGE', imageHash: grainHash, scaleMode: 'TILE', scalingFactor: 0.5, opacity: bar ? 0.25 : 0.5 }
+  ];
+  // A blue edge that shines white at two corners.
+  node.strokes = kind === 'selected' ? [tint('pri', 1)] : [tint('pri', 0.4), fade([[0, 1], [0.3, 0], [0.65, 0], [1, 0.9]], [[0.5, 0.5, 0], [-0.5, 0.5, 0.5]])];
+  node.strokeWeight = 1.5;
+  node.strokeAlign = 'INSIDE';
+  node.effects = [{ type: 'BACKGROUND_BLUR', blurType: 'NORMAL', radius: 26, visible: true }];
+  return node;
+}
+// Which boxes of the normal design become glass, by what they looked like there.
+function glassLook(o) {
+  if (LISTS.indexOf(o.name) >= 0) return { kind: 'card', options: { p: [4, 16, 4, 16], r: 20 } };
+  if (o.name === 'Page') return { options: { fill: null } };
+  if (o.name === 'Screen' || o.name === 'Frame' || o.name === 'Mini screen') return null;
+  if (o.fill === 'bg' && (o.w === W || o.name === 'Menu')) return { kind: 'bar', options: { stroke: null } };
+  if (o.r === 16 && o.fill !== 'pri' && (o.fill || o.stroke)) return { kind: o.stroke === 'pri' ? 'selected' : 'card', options: { r: 20, stroke: null } };
+  if (o.r === 99 && o.fill === 'sec' && o.w >= 32) return { kind: 'card' };
+  return null;
+}
+function glassButton(b, type) {
+  b.cornerRadius = 12;
+  if (type === 'Primary') return;
+  b.fills = [tint('bg', 0.45)];
+  b.strokes = [tint('heading', 1)];
+  b.strokeWeight = 1.5;
+  b.strokeAlign = 'INSIDE';
+}
+function glassField(field) {
+  const input = field.findOne(function (n) { return n.type === 'FRAME' && Array.isArray(n.strokes) && n.strokes.length > 0; });
+  if (!input) return;
+  glass(input, 'card');
+  input.cornerRadius = 12;
+}
+
+// Puts a layer behind the content of an auto layout frame.
+function behind(frame, node, x, y) {
+  frame.insertChild(0, node);
+  node.layoutPositioning = 'ABSOLUTE';
+  node.x = x;
+  node.y = y;
+  return node;
+}
+function plain(name, w, h, clip) {
+  const f = figma.createFrame();
+  f.name = name;
+  f.resize(w, h);
+  f.fills = [];
+  f.clipsContent = !!clip;
+  return f;
+}
+function put(frame, node, x, y) { frame.appendChild(node); node.x = x; node.y = y; return node; }
+function glow(frame, cx, cy, w, h, opacity, blur) {
+  const e = figma.createEllipse();
+  e.name = 'glow';
+  e.resize(w, h);
+  e.fills = [tint('pri', opacity)];
+  e.effects = [{ type: 'LAYER_BLUR', blurType: 'NORMAL', radius: blur, visible: true }];
+  return put(frame, e, cx - w / 2, cy - h / 2);
+}
+// A blue sun with light around it. It stands half behind a glass card.
+function sun(size) {
+  const f = plain('Sun', size, size);
+  glow(f, size / 2, size / 2, size * 1.35, size * 1.35, 0.5, size * 0.5);
+  const e = figma.createEllipse();
+  e.name = 'sun';
+  e.resize(size, size);
+  e.fills = [tint('pri', 1)];
+  put(f, e, 0, 0);
+  return f;
+}
+// The content of a screen is clipped under the app bar, so the light of a sun goes behind the whole screen.
+function liftGlow(s) {
+  s.findAll(function (n) { return n.name === 'Sun'; }).forEach(function (n) {
+    const light = n.findChild(function (c) { return c.name === 'glow'; });
+    const x = light.absoluteTransform[0][2] - s.absoluteTransform[0][2], y = light.absoluteTransform[1][2] - s.absoluteTransform[1][2];
+    behind(s, light, x, y);
+  });
+}
+function makeScenes(y) {
+  step = 'building the lit backgrounds';
+  const f = plain('Quran/Scene/Light', W, H, true);
+  glow(f, W, 20, 300, 260, 0.34, 130);
+  glow(f, 0, 620, 260, 320, 0.26, 130);
+  glow(f, W, H, 300, 240, 0.3, 130);
+  const c = figma.createComponentFromNode(f);
+  c.description = 'Background of the screens: soft light from the corners. The pages of the Mushaf stay plain.';
+  own(c, 3920, y);
+  Q.sceneLight = { node: c, keys: {} };
+}
+
+function glassPath(name, d, w, h, kind) {
+  const s = figma.createNodeFromSvg('<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="' + d + '" fill="#000000"/></svg>');
+  s.name = name;
+  s.fills = [];
+  s.clipsContent = false;
+  glass(s.findOne(function (v) { return v.type === 'VECTOR'; }), kind || 'card');
+  return s;
+}
+// A glass card with a tab on the right, like a paper folder. The first row of the content is the tab.
+function folder(name, h, kids) {
+  const w = INNER, t = 48, tab = 184, r = 22;
+  const f = box('V', { name: name, w: w, h: h, p: [0, 16, 16, 16], gap: 12 }, kids);
+  const a = w - tab;
+  behind(f, glassPath('glass', 'M' + (w - r) + ' 0H' + (a + r) + 'C' + a + ' 0 ' + a + ' ' + t + ' ' + (a - r) + ' ' + t + 'H' + r + 'Q0 ' + t + ' 0 ' + (t + r) +
+    'V' + (h - r) + 'Q0 ' + h + ' ' + r + ' ' + h + 'H' + (w - r) + 'Q' + w + ' ' + h + ' ' + w + ' ' + (h - r) + 'V' + r + 'Q' + w + ' 0 ' + (w - r) + ' 0Z', w, h), 0, 0);
+  return f;
+}
+async function folderTab(iconName, label) {
+  return box('H', { name: 'Tab', h: 48, gap: 8 }, [await icon(iconName, 'pri', 20), await text(label, 'mdb', 'pri')]);
+}
+
+async function glassHomeKids() {
+  const w = 152, done = Math.round(w * 3 / 30);
+  const bar = plain('Progress', w, 4);
+  [['track', w, 0.25], ['read', done, 1]].forEach(function (x) {
+    const n = box('H', { name: x[0], w: x[1], h: 4, r: 99, fill: 'pri' }, []);
+    n.opacity = x[2];
+    put(bar, n, w - x[1], 0);
+  });
+  const hero = folder('Last read', 212, [
+    await folderTab('book', 'آخر قراءة'),
+    fill(box('H', { name: 'Surah', gap: 16 }, [fill(await text('سورة الملك', 'name', 'heading')), await medallion('٦٧', 64, 'lgb')])),
+    fill(box('H', { name: 'Continue', gap: 16 }, [
+      fill(await button('متابعة القراءة', 'Primary', 'md')),
+      box('V', { name: 'Reading progress', w: w, gap: 8 }, [await text('الآية ٣ من ٣٠', 'sm', 'body'), bar])
+    ]))
+  ]);
+  const mushaf = box('H', { name: 'Open Mushaf', r: 16, fill: 'priBg', clip: true }, []);
+  fillMushafCard(mushaf, await mushafCardParts());
+  const content = body([
+    fill(box('V', { name: 'Greeting' }, [await text('الســـلام عليكم', 'h4', 'heading'), await text('واصل القراءة من حيث توقفت', 'md', 'muted')])),
+    fill(hero), fill(mushaf),
+    await sectionTitle('السور', '١١٤ سورة'),
+    fill(box('V', { name: 'Surah list' }, [
+      surah('١', 'سورة الفاتحة', 'مكية • ٧ آيات'), surah('٢', 'سورة البقرة', 'مدنية • ٢٨٦ آية'), surah('٣', 'سورة آل عمران', 'مدنية • ٢٠٠ آية'),
+      surah('٤', 'سورة النساء', 'مدنية • ١٧٦ آية'), surah('٥', 'سورة المائدة', 'مدنية • ١٢٠ آية'), surah('٦', 'سورة الأنعام', 'مكية • ١٦٥ آية')
+    ]))
+  ]);
+  behind(content, sun(140), 36, 76);
+  return [use(Q.status), appBar('Home', 'القرآن الكريم'), content];
+}
+
+async function glassSurahBanner() {
+  const card = folder('Surah header', 212, [
+    await folderTab('book', 'الجزء ٢٩'),
+    fill(box('H', { name: 'Surah', gap: 16 }, [
+      fill(box('V', { name: 'labels' }, [fill(await text('سورة الملك', 'name', 'heading', 'RIGHT', 'name')), fill(await text('مكية • ٣٠ آية', 'sm', 'body', 'RIGHT', 'meta'))])),
+      await medallion('٦٧', 64, 'lgb')
+    ])),
+    fill(await button('تشغيل السورة', 'Primary', 'md', 'play'))
+  ]);
+  return [fill(card), fill(await basmala())];
+}
+
+async function glassCover() {
+  const w = INNER, h = 184;
+  const cover = box('H', { name: 'Cover', w: w, h: h, just: 'CENTER' }, [await text('الملك', 'name', 'white', 'CENTER', 'name')]);
+  const star = starShape(148, 'white');
+  star.name = 'star';
+  behind(cover, star, (w - star.width) / 2, (h - star.height) / 2);
+  behind(cover, sun(h), (w - h) / 2, 0);
+  return cover;
+}
+
+// ---------- glass style: onboarding ----------
+
+// As on the first screen of the portfolio: the picture in its light, big words under it, one button.
+async function welcome(at, art, title, message, action) {
+  const dots = box('H', { name: 'Pages', gap: 8 }, [0, 1, 2].map(function (i) {
+    const d = box('H', { name: 'dot', w: i === at ? 24 : 8, h: 8, r: 99, fill: 'pri' }, []);
+    d.opacity = i === at ? 1 : 0.3;
+    return d;
+  }));
+  const s = screen([
+    use(Q.status),
+    fill(stretch(box('V', { name: 'Content', p: [420, 24, 0, 24], gap: 8, just: 'CENTER', al: 'CENTER' }, [
+      fill(await text(title, 'display', 'heading', 'CENTER', 'title')),
+      fill(await text(message, at === 2 ? 'md' : 'mdb', at === 2 ? 'body' : 'pri', 'CENTER', 'message'))
+    ]))),
+    dots,
+    fill(box('V', { name: 'Actions', p: [24, 24, 32, 24] }, [fill(await button(action, 'Primary', 'lg'))]))
+  ]);
+  s.insertChild(1, art);
+  art.layoutPositioning = 'ABSOLUTE';
+  art.x = 0;
+  art.y = 48;
+  return s;
+}
+function artwork() {
+  const f = plain('Artwork', W, 420);
+  return f;
+}
+// Turns a layer around its middle.
+function turned(frame, node, cx, cy, degrees) {
+  frame.appendChild(node);
+  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = node.width / 2, h = node.height / 2;
+  node.relativeTransform = [[c, -s, cx - w * c + h * s], [s, c, cy - w * s - h * c]];
+  return node;
+}
+
+// One line through the three pages, from the Mushaf to the small heart. Each page shows its part.
+function joiningLine(art, at) {
+  const H = 420, heart = 0.5 - 88 / W;
+  const p = function (pages, part) { return ((1 - (pages - at)) * W).toFixed(1) + ' ' + (part * H).toFixed(1); };
+  const d = 'M' + p(0.5, 0.75) + 'C' + [p(0.15, 0.98), p(0.6, 1.08), p(1, 0.94), p(1.3, 0.835), p(1.6, 1.06), p(2, 0.94),
+    p(2 + heart * 0.45, 0.94 - heart * 0.135), p(2 + heart, 1.05), p(2 + heart, 0.79)].join(' ');
+  const part = plain('Joining line', W, H + 24, true);
+  [[12, 0.15], [3, 0.7]].forEach(function (s) {
+    const svg = figma.createNodeFromSvg('<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="' + d + '" stroke="#000" stroke-width="' + s[0] + '" stroke-linecap="round"/></svg>');
+    svg.clipsContent = false;
+    svg.findAll(function (n) { return n.type === 'VECTOR'; }).forEach(function (v) { v.strokes = [tint('pri', s[1])]; });
+    put(part, svg, 0, 0);
+  });
+  put(art, part, 0, 0);
+}
+
+// The same page in both riwayat, in front of the sun.
+async function welcomeRead() {
+  const art = artwork();
+  joiningLine(art, 0);
+  put(art, sun(270), 60, 70);
+  const pages = plain('Mushaf pages', W, 420);
+  const mask = figma.createRectangle();
+  mask.name = 'fade';
+  mask.resize(W, 420);
+  mask.fills = [fade([[0, 1], [0.72, 1], [0.97, 0]], [[0, 1, 0], [-1, 0, 1]])];
+  put(pages, mask, 0, 0);
+  mask.isMask = true;
+  [['warsh', 118, 9], [562, 232, -5]].forEach(function (p) {
+    const inside = use(Q.pages[p[0]]);
+    inside.rescale(0.58);
+    const sheet = plain('Page ' + p[0], inside.width, inside.height, true);
+    sheet.fills = [tint('bg', 1)];
+    sheet.cornerRadius = 14;
+    sheet.strokes = [tint('pri', 0.5)];
+    sheet.strokeWeight = 1.5;
+    sheet.effects = [{ type: 'DROP_SHADOW', color: { r: 0.05, g: 0.15, b: 0.4, a: 0.22 }, offset: { x: 0, y: 8 }, radius: 28, spread: 0, visible: true, blendMode: 'NORMAL' }];
+    put(sheet, inside, 0, 0);
+    turned(pages, sheet, p[1], 232, p[2]);
+  });
+  put(art, pages, 0, 0);
+  return welcome(0, art, 'اقـــرأ\nالقرآن الكريم', 'بصفحات المصحف كما طُبعت،\nبروايتي حفص وورش', 'التالي');
+}
+
+// The real components: the chosen reciter, the ayah being recited and the player.
+async function welcomeListen() {
+  const art = artwork();
+  joiningLine(art, 1);
+  glow(art, W / 2, 210, 250, 250, 0.5, 90);
+  const reciter = 'مشاري راشد العفاسي';
+  const player = use(Q.mini, { title: 'سورة الإخلاص • الآية ١', reciter: reciter });
+  player.cornerRadius = 20;
+  const parts = box('V', { name: 'Listening', w: 342, gap: 12 }, [
+    fill(use(Q.reciter, { name: reciter, detail: 'حفص عن عاصم', initial: 'م' }, 'State=Selected')),
+    ayahCard('١', 'قُلۡ هُوَ ٱللَّهُ أَحَدٌ', true),
+    fill(player)
+  ]);
+  put(art, parts, (W - 342) / 2, Math.max(0, (420 - parts.height) / 2));
+  return welcome(1, art, 'استمـــع\nوتدبّـــر', 'اختر قارئك، وتابع التلاوة آية آية', 'التالي');
+}
+
+const HEART = 'M100 176C38 134 0 98 0 55C0 23 24 0 53 0C73 0 91 11 100 29C109 11 127 0 147 0C176 0 200 23 200 55C200 98 162 134 100 176Z';
+function heart(name, w, solid) {
+  const s = glassPath(name, HEART, 200, 176);
+  const v = s.findOne(function (n) { return n.type === 'VECTOR'; });
+  if (solid) { v.fills = [tint('pri', 1)]; v.effects = []; }
+  s.rescale(w / 200);
+  return s;
+}
+async function welcomePrayer() {
+  const art = artwork();
+  joiningLine(art, 2);
+  put(art, sun(190), 158, 50);
+  turned(art, heart('Glass heart', 236), 168, 220, -8);
+  turned(art, heart('Small heart', 96, true), 292, 292, 12);
+  return welcome(2, art, 'دعـــوة لأمي', 'صُنع هذا التطبيق بطلب من أمي، وهي مريضة. نرجو منكم الدعاء لها بالشفاء، وأن يحفظها الله هي وأبي.', 'ابدأ القراءة');
 }
 
 // ---------- reusable Quran components ----------
@@ -573,6 +945,7 @@ function use(def, values, variant) {
 const Q = {};
 
 async function makeComponents(y) {
+  if (GLASS) makeScenes(y);
   step = 'building the status and app bars';
   const status = component(box('H', { w: W, h: 40, p: [0, 24, 0, 24], just: 'SPACE_BETWEEN' }, [
     await text('٩:٤١', 'smb', 'heading'),
@@ -751,7 +1124,7 @@ async function makeComponents(y) {
       await icon('toRight', 'heading'), await circle(48, 'pri', await icon('pause', 'white')), await icon('toLeft', 'heading')
     ]))
   ]), 'Quran/Mini Player', 'Playback bar shown while an ayah is recited.');
-  const shadow = (await figma.getLocalEffectStylesAsync()).find(function (e) { return e.name === 'lg'; });
+  const shadow = GLASS ? null : (await figma.getLocalEffectStylesAsync()).find(function (e) { return e.name === 'lg'; });
   if (shadow) await mini.setEffectStyleIdAsync(shadow.id);
   own(mini, 520, y + 380);
   Q.mini = { node: mini, keys: textProps(mini, { title: 'Title', reciter: 'Reciter' }) };
@@ -786,7 +1159,12 @@ async function makeComponents(y) {
 // ---------- screens ----------
 
 function screen(kids) {
-  return box('V', { name: 'Screen', w: W, h: H, fill: 'bg', clip: true, al: 'CENTER' }, kids);
+  const s = box('V', { name: 'Screen', w: W, h: H, fill: 'bg', clip: true, al: 'CENTER' }, kids);
+  if (GLASS && !quiet) {
+    liftGlow(s);
+    behind(s, use(Q.sceneLight), 0, 0);
+  }
+  return s;
 }
 function body(kids, o) {
   o = o || {};
@@ -799,7 +1177,7 @@ function surah(num, name, meta) { return fill(use(Q.row, { num: num, name: name,
 function ayahCard(num, value, playing, size) { return fill(use(Q.ayah, { num: num, ayah: value }, 'State=' + (playing ? 'Playing' : 'Default') + ', Text=' + (size || 'Medium'))); }
 
 async function sectionTitle(title, note) {
-  return fill(box('H', { name: 'Section title', just: 'SPACE_BETWEEN' }, [await text(title, 'mdb', 'heading'), await text(note, 'sm', 'muted', 'LEFT')]));
+  return fill(box('H', { name: 'Section title', just: 'SPACE_BETWEEN' }, [await text(title, GLASS ? 'lgb' : 'mdb', 'heading'), await text(note, 'sm', 'muted', 'LEFT')]));
 }
 async function emptyState(iconName, title, message, action, type) {
   return body([
@@ -915,6 +1293,7 @@ function fillMushafCard(card, parts) {
 }
 
 async function homeKids() {
+  if (GLASS) return glassHomeKids();
   const hero = box('V', { name: 'Last read', r: 16, fill: 'pri', clip: true }, []);
   const mushaf = box('H', { name: 'Open Mushaf', r: 16, fill: 'priBg', clip: true }, []);
   fillLastRead(hero, await button('متابعة القراءة', 'Secondary', 'md'), await lastReadParts());
@@ -972,6 +1351,7 @@ function starRipple(card) {
 function basmala() { return text(AYAH.bismillah, 'ayah', 'heading', 'CENTER', 'Basmala'); }
 
 async function surahBanner() {
+  if (GLASS) return glassSurahBanner();
   const card = fill(box('V', { name: 'Surah header', p: [16, 16, 16, 16], gap: 16, r: 16, fill: 'pri', clip: true }, [
     await surahCardTop(), fill(await button('تشغيل السورة', 'Secondary', 'md', 'play'))
   ]));
@@ -981,6 +1361,7 @@ async function surahBanner() {
 
 // Player, top to bottom: cover, title, current ayah, timeline, controls, listening tools.
 async function playerCover() {
+  if (GLASS) return glassCover();
   const w = INNER, h = 184;
   const cover = box('H', { name: 'Cover', w: w, h: h, r: 20, fill: 'pri', clip: true, just: 'CENTER' }, [await text('الملك', 'name', 'white', 'CENTER', 'name')]);
   [[144, 1], [208, 0.28], [288, 0.16], [384, 0.09]].forEach(function (r) {
@@ -1119,7 +1500,7 @@ async function speedSheet(offset, speed) {
   const s = autoScroll('Paused', offset, speed);
   const scrim = over(s, box('H', { name: 'Scrim', w: W, h: H, fill: 'inverse' }, []), 0, 0);
   scrim.opacity = 0.5;
-  const sheet = box('V', { name: 'Speed sheet', w: W, h: 296, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
+  const sheet = box('V', { name: 'Speed sheet', w: W, h: SHEET.speed, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
     box('H', { name: 'handle', w: 40, h: 4, r: 99, fill: 'line' }, []),
     fill(await text('سرعة التمرير', 'lgb', 'heading')),
     fill(box('V', { name: 'Speeds', gap: 8 }, [
@@ -1130,14 +1511,14 @@ async function speedSheet(offset, speed) {
     fill(await button('بدء التمرير', 'Primary', 'lg'))
   ]);
   sheet.topLeftRadius = sheet.topRightRadius = 20;
-  over(s, sheet, 0, H - 296);
+  over(s, sheet, 0, H - SHEET.speed);
   return s;
 }
 
 async function textSizeSheet(s) {
   const scrim = box('H', { name: 'Scrim', w: W, h: H, fill: 'inverse' }, []);
   scrim.opacity = 0.5;
-  const sheet = box('V', { name: 'Text size sheet', w: W, h: 352, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
+  const sheet = box('V', { name: 'Text size sheet', w: W, h: SHEET.size, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
     box('H', { name: 'handle', w: 40, h: 4, r: 99, fill: 'line' }, []),
     fill(box('H', { name: 'Title', just: 'SPACE_BETWEEN' }, [await text('حجم الخط', 'lgb', 'heading'), await text('متوسط', 'sm', 'pri', 'LEFT')])),
     fill(box('V', { name: 'Preview', p: [16, 16, 16, 16], r: 16, fill: 'priBg', al: 'CENTER' }, [fill(await text(AYAH.sharh6, 'ayah', 'heading', 'CENTER', 'preview'))])),
@@ -1153,7 +1534,7 @@ async function textSizeSheet(s) {
   s.appendChild(sheet);
   sheet.layoutPositioning = 'ABSOLUTE';
   sheet.x = 0;
-  sheet.y = H - 352;
+  sheet.y = H - SHEET.size;
   return s;
 }
 
@@ -1223,7 +1604,9 @@ const SCREENS = [
       await emptyState('search', 'لا توجد نتائج', 'تحقق من كتابة اسم السورة ثم حاول مرة أخرى', 'مسح البحث', 'Secondary')]);
   }],
   ['08 Surah', async function () {
-    return screen([use(Q.status), appBar('Reader', 'سورة الملك'), body((await surahBanner()).concat([ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2), ayahCard('٣', AYAH.m3)]))]);
+    const content = body((await surahBanner()).concat([ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2), ayahCard('٣', AYAH.m3)]));
+    if (GLASS) behind(content, sun(150), 36, 8);
+    return screen([use(Q.status), appBar('Reader', 'سورة الملك'), content]);
   }],
   ['09 Surah - playing', async function () {
     return screen([use(Q.status), appBar('Reader', 'سورة الملك'), body([ayahCard('١', AYAH.m1), ayahCard('٢', AYAH.m2, true), ayahCard('٣', AYAH.m3)]), use(Q.mini)]);
@@ -1276,7 +1659,7 @@ const SCREENS = [
     const s = await riwayaScreen('warsh');
     const scrim = box('H', { name: 'Scrim', w: W, h: H, fill: 'inverse' }, []);
     scrim.opacity = 0.5;
-    const sheet = box('V', { name: 'Reciter notice', w: W, h: 320, fill: 'bg', p: [24, 16, 24, 16], gap: 16, just: 'CENTER', al: 'CENTER' }, [
+    const sheet = box('V', { name: 'Reciter notice', w: W, h: SHEET.notice, fill: 'bg', p: [24, 16, 24, 16], gap: 16, just: 'CENTER', al: 'CENTER' }, [
       await circle(64, 'priBg', await icon('reciter', 'pri', 32)),
       fill(await text('القارئ غير متاح برواية ورش', 'lgb', 'heading', 'CENTER')),
       fill(await text('لا تتوفر تلاوة مشاري راشد العفاسي بهذه الرواية. اختر قارئًا آخر للمتابعة.', 'md', 'muted', 'CENTER')),
@@ -1290,7 +1673,7 @@ const SCREENS = [
     s.appendChild(sheet);
     sheet.layoutPositioning = 'ABSOLUTE';
     sheet.x = 0;
-    sheet.y = H - 320;
+    sheet.y = H - SHEET.notice;
     return s;
   }],
   ['26 Mushaf - Warsh', async function () { return screen([use(Q.status), appBar('Plain', 'مصحف ورش'), mushafScroll(['warsh']), use(Q.tools)]); }],
@@ -1298,6 +1681,8 @@ const SCREENS = [
   ['28 Mushaf - auto scroll paused', async function () { return autoScroll('Paused', 520); }],
   ['29 Auto scroll speed', async function () { return speedSheet(520, 2); }]
 ];
+
+if (GLASS) SCREENS.splice(0, 1, ['01 Welcome - read', welcomeRead], ['01 Welcome - listen', welcomeListen], ['01 Welcome - prayer', welcomePrayer]);
 
 // Extra frames the prototype needs. They repeat existing screens in other states.
 const STATES = [['P Mushaf text size', async function () {
@@ -1341,7 +1726,7 @@ async function keepCardsWhite(roots) {
   const modes = await themeModes();
   let count = 0;
   for (const root of roots) {
-    for (const n of root.findAll(function (x) { return x.type === 'FRAME' && ['Last read', 'Surah header', 'Cover', 'Logo'].indexOf(x.name) >= 0; })) {
+    for (const n of root.findAll(function (x) { return x.type === 'FRAME' && (GLASS ? ['Cover', 'Logo'] : ['Last read', 'Surah header', 'Cover', 'Logo']).indexOf(x.name) >= 0; })) {
       modes.light(n);
       count++;
     }
@@ -1478,7 +1863,10 @@ async function addSettings(byName, x, y) {
   await put(home.clone(), '37 Home - dark', 2, 1);
   await put(reader.clone(), '38 Surah - dark', 3, 1);
   await put(player.clone(), '39 Player - dark', 4, 1);
-  for (const k of ['36', '37', '38', '39']) modes.dark(out[k]);
+  for (const k of ['36', '37', '38', '39']) {
+    modes.dark(out[k]);
+    if (GLASS) darkTints(out[k]);
+  }
   await put(finish(await aboutScreen()), '40 About', 5, 0);
 
   step = 'linking the settings screens';
@@ -1629,7 +2017,7 @@ async function checkIntro(root) {
   const scrim = over(root, box('H', { name: 'Scrim', w: W, h: H, fill: 'inverse' }, []), 0, 0);
   scrim.opacity = 0.5;
   const point = async function (mark, value) { return fill(box('H', { name: 'Point', gap: 12 }, [mark, fill(await text(value, 'md', 'body'))])); };
-  const sheet = box('V', { name: 'Check sheet', w: W, h: 424, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
+  const sheet = box('V', { name: 'Check sheet', w: W, h: SHEET.check, fill: 'bg', p: [12, 16, 24, 16], gap: 16, al: 'CENTER' }, [
     box('H', { name: 'handle', w: 40, h: 4, r: 99, fill: 'line' }, []),
     await circle(64, 'priBg', lineIcon('microphone', MIC, 'pri', 32)),
     fill(await text('سمّع من حفظك', 'lgb', 'heading', 'CENTER')),
@@ -1642,7 +2030,7 @@ async function checkIntro(root) {
     fill(box('H', { name: 'Actions', gap: 12 }, [fill(await button('تنزيل وبدء', 'Primary', 'lg')), fill(await button('إلغاء', 'Secondary', 'lg'))]))
   ]);
   sheet.topLeftRadius = sheet.topRightRadius = 20;
-  over(root, sheet, 0, H - 424);
+  over(root, sheet, 0, H - SHEET.check);
   return root;
 }
 
@@ -1706,7 +2094,9 @@ async function addCheck(byName, x, y) {
   for (let i = 0; i < CHECK_SCREENS.length; i++) {
     const name = CHECK_SCREENS[i];
     step = 'building screen ' + name;
+    quiet = QUIET.test(name);
     const s = finish(await makers[i]());
+    quiet = false;
     s.name = name;
     own(s, x + i * (W + 80), y);
     own(await text(name, 'mdb', 'muted', 'LEFT'), s.x, y - 40);
@@ -1790,7 +2180,11 @@ async function linkPrototype(byName, mine) {
   };
   const back = function (from, to) { icons(from, 'back', to, 'fade'); };
 
-  label('01', 'ابدأ القراءة', '03', 'fade');
+  if (GLASS) {
+    label('01 Welcome - read', 'التالي', '01 Welcome - listen', 'fade');
+    label('01 Welcome - listen', 'التالي', '01 Welcome - prayer', 'fade');
+    label('01 Welcome - prayer', 'ابدأ القراءة', '03', 'fade');
+  } else label('01', 'ابدأ القراءة', '03', 'fade');
   wait('03', 0.9, '02', 'fade');
   label('04', 'إعادة المحاولة', '03', 'fade');
 
@@ -1894,7 +2288,7 @@ async function linkPrototype(byName, mine) {
   const old = new Set(mine.map(function (n) { return n.id; }));
   const others = page.flowStartingPoints.filter(function (f) { return !old.has(f.nodeId); });
   page.flowStartingPoints = [
-    { nodeId: found('01').id, name: 'Quran app' }, { nodeId: found('18').id, name: 'Mushaf' },
+    { nodeId: found(GLASS ? '01 Welcome - read' : '01').id, name: 'Quran app' }, { nodeId: found('18').id, name: 'Mushaf' },
     { nodeId: found(state(2, 'start')).id, name: 'Auto scroll' },
     { nodeId: found('04').id, name: 'No connection' }, { nodeId: found('13').id, name: 'No bookmarks yet' }
   ].map(function (f) { return { nodeId: f.nodeId, name: f.name }; }).concat(others);
@@ -1906,13 +2300,14 @@ async function build() {
   const target = await choosePage();
   page = target.page;
   before = new Set(page.children.map(function (n) { return n.id; }));
-  if (target.mine.length && figma.command !== 'rebuild') {
+  if (target.mine.length && figma.command !== 'rebuild' && !GLASS) {
     await figma.setCurrentPageAsync(page);
     return 'The screens are already here. To replace them, run "Rebuild screens".';
   }
   await figma.setCurrentPageAsync(page);
   await loadFonts();
   await makeStyles();
+  if (GLASS) await loadTints();
   // Leave room if someone added their own work to this page.
   const offset = target.foreign.reduce(function (m, n) { return Math.max(m, n.y + n.height + 400); }, 0);
   await makeComponents(offset + (Math.ceil(SCREENS.length / 7) + Math.ceil(STATES.length / 7)) * (H + 160) + 300);
@@ -1921,7 +2316,9 @@ async function build() {
   const place = async function (list, firstRow) {
     for (let i = 0; i < list.length; i++) {
       step = 'building screen ' + list[i][0];
+      quiet = QUIET.test(list[i][0]);
       const s = finish(await list[i][1]());
+      quiet = false;
       s.name = list[i][0];
       const x = (i % 7) * (W + 80);
       const y = offset + (firstRow + Math.floor(i / 7)) * (H + 160);

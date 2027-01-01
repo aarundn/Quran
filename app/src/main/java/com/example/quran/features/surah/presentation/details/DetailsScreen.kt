@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
 import com.example.quran.common.components.ErrorState
 import com.example.quran.common.components.KeepScreenOn
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SkeletonBlock
 import com.example.quran.common.components.TopBarAction
@@ -150,9 +150,8 @@ fun DetailsContent(
     var showTextSize by rememberSaveable { mutableStateOf(false) }
     val surah = state.surah
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.surface,
+    QuranScaffold(
+        modifier = modifier,
         topBar = {
             QuranTopBar(
                 title = surah?.let { surahTitle(it.name, it.englishName) }.orEmpty(),

@@ -78,6 +78,7 @@
     <string name="welcome_read_message">On the pages of the printed Mushaf, in Hafs and Warsh</string>
     <string name="welcome_listen">Listen and reflect</string>
     <string name="welcome_listen_message">Choose your reciter and follow the recitation ayah by ayah</string>
+    <string name="welcome_reciter">Mishary Rashid Alafasy</string>
     <string name="welcome_prayer">A prayer for my mother</string>
     <string name="welcome_prayer_message">This app was made at the request of my mother, who is ill. Please pray that Allah heals her, and that He protects her and my father.</string>
     <string name="start_reading">Start reading</string>

@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -27,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
 import com.example.quran.common.components.EmptyState
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTabs
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.quran.BookmarkCard
@@ -78,8 +78,7 @@ fun BookmarksContent(
             }
         }
     }
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+    QuranScaffold(
         topBar = {
             Column {
                 QuranTopBar(stringResource(R.string.menu_bookmarks), onBack)
@@ -132,8 +131,8 @@ private fun SavedAyahs(
 
 @Composable
 private fun MarkedPages(pages: List<MushafPlace>, onOpen: (Int) -> Unit, innerPadding: PaddingValues) {
-    LazyColumn(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = QuranSpacing.lg)) {
-        items(pages, key = { it.page }) { place ->
+    LazyColumn(Modifier.fillMaxSize().padding(innerPadding), contentPadding = PaddingValues(QuranSpacing.lg)) {
+        itemsIndexed(pages, key = { _, place -> place.page }) { index, place ->
             SurahRow(
                 place.page,
                 stringResource(R.string.page_name, localizedDigits(place.page)),
@@ -143,6 +142,8 @@ private fun MarkedPages(pages: List<MushafPlace>, onOpen: (Int) -> Unit, innerPa
                     stringResource(R.string.juz_name, localizedDigits(place.juz)),
                 ),
                 onClick = { onOpen(place.page) },
+                first = index == 0,
+                last = index == pages.lastIndex,
             )
         }
     }

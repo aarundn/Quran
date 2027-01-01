@@ -37,6 +37,7 @@ import com.example.quran.common.components.QuranButton
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranIconButton
 import com.example.quran.common.components.SheetContent
+import com.example.quran.common.components.glassBar
 import com.example.quran.common.components.quran.PlayPauseButton
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.QuranSpacing
@@ -62,7 +63,7 @@ fun MushafToolbar(
     modifier: Modifier = Modifier,
     bookmarked: Boolean = false,
 ) {
-    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+    Column(modifier.fillMaxWidth().glassBar()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.navigationBarsPadding().padding(horizontal = QuranSpacing.sm, vertical = QuranSpacing.xs)) {
             Tool(QuranIcons.Index, stringResource(R.string.mushaf_index), onIndex)
@@ -108,8 +109,8 @@ fun AutoScrollBar(
         modifier = modifier
             .fillMaxWidth()
             .shadow(12.dp, MaterialTheme.shapes.large)
-            .background(colors.surface)
-            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
+            .glassBar()
+            .border(1.5.dp, colors.primary.copy(alpha = 0.4f), MaterialTheme.shapes.large)
             .heightIn(min = 64.dp)
             .padding(start = QuranSpacing.md, end = QuranSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -144,8 +145,8 @@ private fun StepButton(@DrawableRes icon: Int, description: String, target: Auto
         contentDescription = description,
         size = 32.dp,
         iconSize = 16.dp,
-        container = MaterialTheme.colorScheme.secondaryContainer,
-        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        container = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        tint = MaterialTheme.colorScheme.onSurface,
         enabled = target != null,
         onClick = { target?.let(onSpeedChange) },
     )
@@ -179,11 +180,11 @@ fun SpeedChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: M
     Box(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .background(if (selected) colors.primary else colors.secondaryContainer)
+            .background(if (selected) colors.primary else colors.primary.copy(alpha = 0.1f))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSecondaryContainer, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSurface, maxLines = 1)
     }
 }

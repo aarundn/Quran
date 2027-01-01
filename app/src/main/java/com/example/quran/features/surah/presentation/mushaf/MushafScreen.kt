@@ -49,6 +49,7 @@ import com.example.quran.common.components.ErrorState
 import com.example.quran.common.components.KeepScreenOn
 import com.example.quran.common.components.QuranBottomSheet
 import com.example.quran.common.components.QuranTopBar
+import com.example.quran.common.components.glassBar
 import com.example.quran.common.components.mushaf.AutoScrollBar
 import com.example.quran.common.components.mushaf.AutoScrollSpeed
 import com.example.quran.common.components.mushaf.MushafPage
@@ -68,11 +69,11 @@ import com.example.quran.domain.model.Riwaya
 import com.example.quran.features.player.presentation.PlayerBar
 import com.example.quran.features.player.presentation.PlayerViewModel
 import com.example.quran.features.surah.presentation.components.simpleArabic
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val READING_DELAY_MS = 1_000L
 
@@ -136,7 +137,7 @@ fun MushafContent(
                 recited, recitedPage, onListen, messages, playerBar,
             )
             else -> Column {
-                QuranTopBar(mushafTitle(), onBack)
+                QuranTopBar(mushafTitle(), onBack, Modifier.glassBar())
                 state.error?.let { ErrorState(it, onRetry) }
             }
         }
@@ -230,7 +231,7 @@ private fun MushafReader(
             enter = slideInVertically { -it },
             exit = slideOutVertically { -it },
         ) {
-            QuranTopBar(mushafTitle(), onBack)
+            QuranTopBar(mushafTitle(), onBack, Modifier.glassBar())
         }
         Column(Modifier.align(Alignment.BottomCenter)) {
             SnackbarHost(snackbar)

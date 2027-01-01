@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -31,20 +30,22 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quran.R
+import com.example.quran.common.components.QuranScaffold
 import com.example.quran.common.components.QuranTopBar
 import com.example.quran.common.components.SectionHeader
 import com.example.quran.common.components.SkeletonBlock
+import com.example.quran.common.components.StretchedTitle
 import com.example.quran.common.components.SurahRowSkeleton
 import com.example.quran.common.components.TopBarAction
 import com.example.quran.common.components.quran.LastReadCard
 import com.example.quran.common.components.quran.MushafEntryCard
 import com.example.quran.common.components.quran.SurahRow
 import com.example.quran.common.components.quran.TextSizeBottomSheet
+import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.core.settings.AppSettings
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranSpacing
-import com.example.quran.common.components.quran.localizedDigits
 import com.example.quran.features.player.presentation.PlayerBar
 import com.example.quran.features.surah.presentation.components.surahDetails
 import com.example.quran.features.surah.presentation.components.surahTitle
@@ -115,9 +116,7 @@ fun HomeContent(
             }
         },
     ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.surface,
+        QuranScaffold(
             topBar = {
                 QuranTopBar(
                     title = stringResource(R.string.holy_quran),
@@ -155,7 +154,7 @@ private fun SurahList(
     ) {
         item {
             Column(
-                modifier = Modifier.padding(bottom = QuranSpacing.xs),
+                modifier = Modifier.padding(bottom = QuranSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(QuranSpacing.lg),
             ) {
                 Greeting(hasLastRead = state.lastRead != null)
@@ -181,12 +180,14 @@ private fun SurahList(
                 )
             }
         }
-        items(state.surahs, key = { it.number }) { surah ->
+        itemsIndexed(state.surahs, key = { _, surah -> surah.number }) { index, surah ->
             SurahRow(
                 number = surah.number,
                 name = surahTitle(surah.name, surah.englishName),
                 details = surahDetails(surah),
                 onClick = { goToDetails(surah.number, 1) },
+                first = index == 0,
+                last = index == state.surahs.lastIndex,
             )
         }
     }
@@ -195,11 +196,7 @@ private fun SurahList(
 @Composable
 private fun Greeting(hasLastRead: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
-        Text(
-            text = stringResource(R.string.asslamualaikum),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        StretchedTitle(stringResource(R.string.asslamualaikum), MaterialTheme.typography.displaySmall)
         Text(
             text = stringResource(if (hasLastRead) R.string.continue_where_you_stopped else R.string.choose_surah),
             style = MaterialTheme.typography.bodyMedium,

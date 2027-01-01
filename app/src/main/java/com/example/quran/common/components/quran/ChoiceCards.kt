@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.quran.R
 import com.example.quran.common.components.QuranIcon
 import com.example.quran.common.components.QuranIconButton
+import com.example.quran.common.components.glass
 import com.example.quran.core.ui.icons.QuranIcons
 import com.example.quran.core.ui.theme.AyahTextSize
 import com.example.quran.core.ui.theme.QuranFont
@@ -45,17 +46,17 @@ fun ReciterRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .cardSurface(selected)
+            .glass(selected)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = QuranSpacing.lg, vertical = QuranSpacing.md),
         horizontalArrangement = Arrangement.spacedBy(QuranSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).background(if (selected) colors.primary else colors.secondaryContainer, CircleShape),
+            Modifier.size(44.dp).background(if (selected) colors.primary else colors.primary.copy(alpha = 0.12f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(name.take(1), style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSecondaryContainer)
+            Text(name.take(1), style = MaterialTheme.typography.titleMedium, color = if (selected) colors.onPrimary else colors.onSurface)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuranSpacing.xs)) {
             Text(name, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
@@ -86,7 +87,7 @@ fun RiwayaCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .cardSurface(selected)
+            .glass(selected)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(QuranSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(QuranSpacing.sm),

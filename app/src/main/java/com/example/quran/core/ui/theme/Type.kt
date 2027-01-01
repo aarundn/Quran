@@ -11,10 +11,15 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import com.example.quran.R
 
-val PlexArabic = FontFamily(
-    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
-    Font(R.font.ibm_plex_sans_arabic_semi_bold, FontWeight.SemiBold),
-    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+// The license of Thmanyah allows using it in the app, but not sharing the files, so they are not in the repository.
+// Put the four files in res/font to build.
+private val ThmanyahDisplay = FontFamily(
+    Font(R.font.thmanyah_serif_display_bold, FontWeight.Bold),
+    Font(R.font.thmanyah_serif_display_black, FontWeight.Black),
+)
+private val ThmanyahText = FontFamily(
+    Font(R.font.thmanyah_serif_text_regular, FontWeight.Normal),
+    Font(R.font.thmanyah_serif_text_bold, FontWeight.Bold),
 )
 
 // The fonts our texts are written for. Their license allows sharing the files, but not changing them.
@@ -33,27 +38,30 @@ enum class QuranFont(val family: FontFamily) {
     WarshMaghribi(KfgqpcWarsh),
 }
 
-/** Material's sizes in our fonts. No letter spacing, because it pulls joined Arabic letters apart. */
-private fun TextStyle.ours(weight: FontWeight? = fontWeight) =
-    copy(fontFamily = PlexArabic, fontWeight = weight, letterSpacing = 0.sp)
+/** No letter spacing, because it pulls joined Arabic letters apart. */
+private fun TextStyle.display(size: Int, lineHeight: Int, weight: FontWeight = FontWeight.Black) =
+    copy(fontFamily = ThmanyahDisplay, fontWeight = weight, fontSize = size.sp, lineHeight = lineHeight.sp, letterSpacing = 0.sp)
+
+private fun TextStyle.text(weight: FontWeight = FontWeight.Normal) =
+    copy(fontFamily = ThmanyahText, fontWeight = weight, letterSpacing = 0.sp)
 
 val AppTypography = Typography().run {
     copy(
-        displayLarge = displayLarge.ours(),
-        displayMedium = displayMedium.ours(),
-        displaySmall = displaySmall.ours(),
-        headlineLarge = headlineLarge.ours(FontWeight.Bold),
-        headlineMedium = headlineMedium.ours(FontWeight.Bold),
-        headlineSmall = headlineSmall.ours(FontWeight.Bold),
-        titleLarge = titleLarge.ours(FontWeight.Bold),
-        titleMedium = titleMedium.ours(FontWeight.SemiBold),
-        titleSmall = titleSmall.ours(FontWeight.SemiBold),
-        bodyLarge = bodyLarge.ours(),
-        bodyMedium = bodyMedium.ours(),
-        bodySmall = bodySmall.ours(),
-        labelLarge = labelLarge.ours(),
-        labelMedium = labelMedium.ours(),
-        labelSmall = labelSmall.ours(),
+        displayLarge = displayLarge.display(57, 72),
+        displayMedium = displayMedium.display(52, 68),
+        displaySmall = displaySmall.display(40, 56),
+        headlineLarge = headlineLarge.display(32, 48),
+        headlineMedium = headlineMedium.display(28, 40),
+        headlineSmall = headlineSmall.display(28, 40),
+        titleLarge = titleLarge.display(22, 32),
+        titleMedium = titleMedium.display(18, 28, FontWeight.Bold),
+        titleSmall = titleSmall.text(FontWeight.Bold),
+        bodyLarge = bodyLarge.text(),
+        bodyMedium = bodyMedium.text(),
+        bodySmall = bodySmall.text(),
+        labelLarge = labelLarge.text(FontWeight.Bold),
+        labelMedium = labelMedium.text(),
+        labelSmall = labelSmall.text(),
     )
 }
 
@@ -67,12 +75,7 @@ internal fun quranText(size: Int, lineHeight: Int) = TextStyle(
 
 @Immutable
 data class QuranTypography(
-    val surahName: TextStyle = TextStyle(
-        fontFamily = PlexArabic,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 48.sp,
-    ),
+    val surahName: TextStyle = AppTypography.headlineLarge,
 )
 
 enum class AyahTextSize(val style: TextStyle) {
